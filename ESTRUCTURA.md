@@ -16,7 +16,7 @@ CodeSweep/
 │  │  ├─ Options/
 │  │  │  ├─ SweepOptions.cs                          # Todas las opciones (reglas, tipos de archivo, SQL)
 │  │  │  ├─ MemberKinds.cs                           # Tipos de miembro (reglas 3.1 y 5.1)
-│  │  │  └─ SqlFormatterCatalog.cs                   # Las 58 opciones de ScriptDOM con sus defaults (generado)
+│  │  │  └─ SqlFormatterCatalog.cs                   # Las 60 opciones de ScriptDOM con sus defaults (generado)
 │  │  ├─ Routing/
 │  │  │  ├─ CleanupEngine.cs                         # Skip | Roslyn | Editor | Sql
 │  │  │  ├─ DocumentRouter.cs                        # Decide el motor por archivo
@@ -112,7 +112,7 @@ CodeSweep/
    │  ├─ Strings.tsv · VSPackage.tsv                 # clave <TAB> inglés <TAB> español
    │  └─ Update-Resources.ps1                        # Regenera los 4 .resx y valida registration.json
    └─ SqlFormatter/
-      ├─ SqlFormatterOptions.tsv                     # Las 58 opciones: grupo, default, clave .editorconfig, títulos
+      ├─ SqlFormatterOptions.tsv                     # Las 60 opciones: grupo, default, clave .editorconfig, títulos
       └─ Update-SqlFormatterOptions.ps1              # Regenera catálogo, contextos, página clásica, registration.json y textos
 ```
 

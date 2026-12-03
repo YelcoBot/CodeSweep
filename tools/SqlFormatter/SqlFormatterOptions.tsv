@@ -23,6 +23,7 @@ IndentationSize	indentation	4	indentation_size	Indentation size	Tamaño de la sa
 IndentationMode	indentation	Tabs	indentation_mode	Indentation mode	Modo de sangría
 IndentSetClause	indentation	true	indent_set_clause	Indent SET clause	Sangría en la cláusula SET
 IndentViewBody	indentation	true	indent_view_body	Indent VIEW body	Sangría en el cuerpo de VIEW
+IndentJoinClause	indentation	true	indent_join_clause	Indent JOIN clause	Sangría en la cláusula JOIN
 MultilineSelectElementsList	multiline	true	multiline_select_elements_list	SELECT columns on separate lines	Columnas de SELECT en líneas separadas
 MultilineWherePredicatesList	multiline	true	multiline_where_predicates_list	WHERE predicates on separate lines	Predicados de WHERE en líneas separadas
 MultilineGroupByElementsList	multiline	true	multiline_group_by_elements_list	GROUP BY elements on separate lines	Elementos de GROUP BY en líneas separadas
@@ -37,6 +38,7 @@ MultilineInsertSourcesList	multiline	true	multiline_insert_sources_list	INSERT s
 MultilineProcedureParametersList	multiline	true	multiline_procedure_parameters_list	Procedure parameters on separate lines	Parámetros de procedimientos en líneas separadas
 MultilineNestedFunctionCalls	multiline	false	multiline_nested_function_calls	Nested function call parameters on separate lines	Parámetros de llamadas anidadas en líneas separadas
 MultilineWithOptionsList	multiline	false	multiline_with_options_list	WITH / OPTION options on separate lines	Opciones de WITH / OPTION en líneas separadas
+NewLineBeforeSelectElementsList	newLine	false	new_line_before_select_elements_list	New line before SELECT columns	Nueva línea antes de las columnas de SELECT
 NewLineBeforeFromClause	newLine	true	new_line_before_from_clause	New line before FROM	Nueva línea antes de FROM
 NewLineBeforeWhereClause	newLine	true	new_line_before_where_clause	New line before WHERE	Nueva línea antes de WHERE
 NewLineBeforeGroupByClause	newLine	true	new_line_before_group_by_clause	New line before GROUP BY	Nueva línea antes de GROUP BY

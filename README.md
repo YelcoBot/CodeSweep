@@ -51,6 +51,6 @@ After updating ScriptDOM in `Directory.Packages.props`, run `Update-SqlFormatter
 
 ## Known limitations
 
-- **`include_semicolons = false` has no effect:** ScriptDOM 180.117 adds the `;` anyway. This comes from the library, not from CodeSweep.
+- **`include_semicolons = false` has no effect:** ScriptDOM 180.154 adds the `;` anyway. This comes from the library, not from CodeSweep.
 - **XML / `.config`:** they can't be formatted in the background. CodeSweep asks before opening the editor.
 - **SSMS has no JSON or XML formatter:** in SSMS, CodeSweep only cleans `.sql`.

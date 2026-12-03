@@ -32,7 +32,7 @@ Rules never run on files that don't compile, and generated code (`*.designer.cs`
 
 ## T-SQL (Visual Studio and SSMS)
 
-- Formatted with **ScriptDOM 180.117** (the latest), even inside SSMS
+- Formatted with **ScriptDOM 180.154** (the latest), even inside SSMS
 - **58 formatter options**, with this priority for each one:
   1. `.editorconfig`, section `[*.sql]`, with the same keys as SSMS (`keyword_casing`, `indentation_size`…)
   2. The product's own options (SSMS **SQL Formatter**)

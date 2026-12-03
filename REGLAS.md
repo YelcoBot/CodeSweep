@@ -638,7 +638,7 @@ Los archivos `.sql` se formatean con **ScriptDOM**, el mismo motor del *Format S
 
 | Regla | Por defecto | Estado |
 |---|---|---|
-| Formatear T-SQL (las 58 opciones de ScriptDOM) | 🟢 | ✅ |
+| Formatear T-SQL (las 60 opciones de ScriptDOM) | 🟢 | ✅ |
 | Universales (B) | 🟢 | ✅ |
 
 ### Antes / después
@@ -665,7 +665,7 @@ GO
 
 ### De dónde sale cada opción
 
-Para cada una de las 58 propiedades de ScriptDOM, gana la primera fuente que la define:
+Para cada una de las 60 propiedades de ScriptDOM, gana la primera fuente que la define:
 
 1. **`.editorconfig`**, sección `[*.sql]`, con las mismas claves que documenta SSMS: `keyword_casing`, `indentation_size`, `comma_placement`, `new_line_before_from_clause`… ([lista completa](https://learn.microsoft.com/ssms/scripting/format-t-sql)).
    - Las claves se comparan sin `_` ni mayúsculas: `newline_formatted_index_definition` y `new_line_formatted_index_definition` son la misma.
@@ -691,7 +691,7 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 
 ### Protecciones
 
-- **Versión de ScriptDOM:** siempre se usa el de CodeSweep (180.117), también en SSMS, que trae una versión anterior.
+- **Versión de ScriptDOM:** siempre se usa el de CodeSweep (180.154), también en SSMS, que trae una versión anterior.
 - **Scripts que no se formatean:** los que tienen errores de sintaxis o comandos SQLCMD (`:setvar`, `:r`). En el resumen aparece el motivo, con línea y columna, y las reglas universales se aplican igual.
 - **Resultado descartado:** si perdería comentarios o no vuelve a compilar.
 - **Strings y comentarios:** las reglas universales no tocan los strings (`'…'`), los identificadores `"…"` / `[…]` de varias líneas ni los comentarios `/* */` anidados.
@@ -699,7 +699,7 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 
 ### Limitación conocida
 
-`include_semicolons = false` no tiene efecto: ScriptDOM 180.117 agrega el `;` igual. Viene de la librería, no de CodeSweep.
+`include_semicolons = false` no tiene efecto: ScriptDOM 180.154 agrega el `;` igual. Viene de la librería, no de CodeSweep.
 
 ---
 

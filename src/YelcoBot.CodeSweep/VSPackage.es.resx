@@ -96,64 +96,6 @@
   <data name="Category_SqlFormatter_Multiline" xml:space="preserve"><value>Multilínea</value></data>
   <data name="Category_SqlFormatter_NewLine" xml:space="preserve"><value>Nueva línea</value></data>
   <data name="Category_SqlFormatter_Spacing" xml:space="preserve"><value>Espaciado</value></data>
-  <data name="Setting_SqlFmt_SqlVersion" xml:space="preserve"><value>Versión de SQL</value></data>
-  <data name="Setting_SqlFmt_SqlEngineType" xml:space="preserve"><value>Tipo de motor SQL</value></data>
-  <data name="Setting_SqlFmt_AllowExternalLibraryPaths" xml:space="preserve"><value>Permitir rutas de bibliotecas externas</value></data>
-  <data name="Setting_SqlFmt_AllowExternalLanguagePaths" xml:space="preserve"><value>Permitir rutas de lenguajes externos</value></data>
-  <data name="Setting_SqlFmt_AlignClauseBodies" xml:space="preserve"><value>Alinear cuerpos de cláusulas</value></data>
-  <data name="Setting_SqlFmt_AlignColumnDefinitionFields" xml:space="preserve"><value>Alinear campos de definición de columnas</value></data>
-  <data name="Setting_SqlFmt_AlignSetClauseItem" xml:space="preserve"><value>Alinear elementos de la cláusula SET</value></data>
-  <data name="Setting_SqlFmt_ClauseBodyAlignment" xml:space="preserve"><value>Alineación del cuerpo de cláusulas</value></data>
-  <data name="Setting_SqlFmt_AsKeywordOnOwnLine" xml:space="preserve"><value>Palabra clave AS en su propia línea</value></data>
-  <data name="Setting_SqlFmt_KeywordCasing" xml:space="preserve"><value>Mayúsculas de palabras clave</value></data>
-  <data name="Setting_SqlFmt_BuiltInFunctionCasing" xml:space="preserve"><value>Mayúsculas de funciones integradas</value></data>
-  <data name="Setting_SqlFmt_IdentifierCasing" xml:space="preserve"><value>Mayúsculas de identificadores</value></data>
-  <data name="Setting_SqlFmt_IdentifierBracketing" xml:space="preserve"><value>Corchetes en identificadores</value></data>
-  <data name="Setting_SqlFmt_ColumnAliasStyle" xml:space="preserve"><value>Estilo de alias de columna</value></data>
-  <data name="Setting_SqlFmt_CommaPlacement" xml:space="preserve"><value>Posición de las comas</value></data>
-  <data name="Setting_SqlFmt_LeadingCommaSpaceCount" xml:space="preserve"><value>Espacios después de la coma inicial</value></data>
-  <data name="Setting_SqlFmt_IncludeSemicolons" xml:space="preserve"><value>Incluir punto y coma</value></data>
-  <data name="Setting_SqlFmt_TerminateBlockStatements" xml:space="preserve"><value>Terminar sentencias de bloque</value></data>
-  <data name="Setting_SqlFmt_PreserveComments" xml:space="preserve"><value>Conservar comentarios</value></data>
-  <data name="Setting_SqlFmt_PersistTrailingGo" xml:space="preserve"><value>Conservar el GO final</value></data>
-  <data name="Setting_SqlFmt_IndentationSize" xml:space="preserve"><value>Tamaño de la sangría</value></data>
-  <data name="Setting_SqlFmt_IndentationMode" xml:space="preserve"><value>Modo de sangría</value></data>
-  <data name="Setting_SqlFmt_IndentSetClause" xml:space="preserve"><value>Sangría en la cláusula SET</value></data>
-  <data name="Setting_SqlFmt_IndentViewBody" xml:space="preserve"><value>Sangría en el cuerpo de VIEW</value></data>
-  <data name="Setting_SqlFmt_MultilineSelectElementsList" xml:space="preserve"><value>Columnas de SELECT en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineWherePredicatesList" xml:space="preserve"><value>Predicados de WHERE en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineGroupByElementsList" xml:space="preserve"><value>Elementos de GROUP BY en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineHavingPredicatesList" xml:space="preserve"><value>Predicados de HAVING en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineOrderByElementsList" xml:space="preserve"><value>Elementos de ORDER BY en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilinePartitionByElementsList" xml:space="preserve"><value>Elementos de PARTITION BY en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineInValuesList" xml:space="preserve"><value>Valores de IN en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineViewColumnsList" xml:space="preserve"><value>Columnas de VIEW en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineSetClauseItems" xml:space="preserve"><value>Elementos de SET en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineInsertTargetsList" xml:space="preserve"><value>Columnas de INSERT en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineInsertSourcesList" xml:space="preserve"><value>Orígenes de INSERT en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineProcedureParametersList" xml:space="preserve"><value>Parámetros de procedimientos en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineNestedFunctionCalls" xml:space="preserve"><value>Parámetros de llamadas anidadas en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_MultilineWithOptionsList" xml:space="preserve"><value>Opciones de WITH / OPTION en líneas separadas</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeFromClause" xml:space="preserve"><value>Nueva línea antes de FROM</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeWhereClause" xml:space="preserve"><value>Nueva línea antes de WHERE</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeGroupByClause" xml:space="preserve"><value>Nueva línea antes de GROUP BY</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeOrderByClause" xml:space="preserve"><value>Nueva línea antes de ORDER BY</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeHavingClause" xml:space="preserve"><value>Nueva línea antes de HAVING</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeWindowClause" xml:space="preserve"><value>Nueva línea antes de WINDOW</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeJoinClause" xml:space="preserve"><value>Nueva línea antes de JOIN</value></data>
-  <data name="Setting_SqlFmt_NewLineAfterJoinKeyword" xml:space="preserve"><value>Nueva línea después de JOIN</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeOnClause" xml:space="preserve"><value>Nueva línea antes de ON</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeOffsetClause" xml:space="preserve"><value>Nueva línea antes de OFFSET</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeOutputClause" xml:space="preserve"><value>Nueva línea antes de OUTPUT</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeOpenParenthesisInMultilineList" xml:space="preserve"><value>Nueva línea antes de &apos;(&apos; en listas multilínea</value></data>
-  <data name="Setting_SqlFmt_NewLineBeforeCloseParenthesisInMultilineList" xml:space="preserve"><value>Nueva línea antes de &apos;)&apos; en listas multilínea</value></data>
-  <data name="Setting_SqlFmt_NewLineFormattedIndexDefinition" xml:space="preserve"><value>Definiciones de índices en varias líneas</value></data>
-  <data name="Setting_SqlFmt_NewlineFormattedCheckConstraint" xml:space="preserve"><value>Restricciones CHECK en varias líneas</value></data>
-  <data name="Setting_SqlFmt_NumNewlinesAfterStatement" xml:space="preserve"><value>Saltos de línea después de cada sentencia</value></data>
-  <data name="Setting_SqlFmt_NumNewlinesAfterBatchStatement" xml:space="preserve"><value>Saltos de línea después de una sentencia de lote</value></data>
-  <data name="Setting_SqlFmt_NumNewlinesAfterBatches" xml:space="preserve"><value>Saltos de línea después de cada lote (GO)</value></data>
-  <data name="Setting_SqlFmt_SpaceBetweenDataTypeAndParameters" xml:space="preserve"><value>Espacio entre el tipo de dato y sus parámetros</value></data>
-  <data name="Setting_SqlFmt_SpaceBetweenParametersInDataType" xml:space="preserve"><value>Espacio entre parámetros de tipos de datos</value></data>
   <data name="Category_UnusedMethods" xml:space="preserve"><value>Métodos sin usar (C# y VB)</value></data>
   <data name="Setting_RemoveUnusedMethods_Title" xml:space="preserve"><value>Quitar métodos sin usar</value></data>
   <data name="Setting_RemoveUnusedMethods_Description" xml:space="preserve"><value>Quita los métodos que nada en la solución referencia, para los niveles de acceso marcados abajo. Nunca quita métodos override, abstract, virtual, extern o partial, implementaciones de interfaz, Main, métodos de patrón (GetEnumerator, Dispose, Deconstruct…) ni nombres usados en código #if inactivo. No se aplica si el archivo tiene errores de compilación.</value></data>
@@ -183,4 +125,64 @@
   <data name="Setting_UnusedMethodsProtectAttributed_Description" xml:space="preserve"><value>[TestMethod], [HttpGet], [WebMethod], [JSInvokable], [OperationContract]… Los atributos informativos ([Obsolete], [DebuggerStepThrough], [SuppressMessage]…) no protegen.</value></data>
   <data name="Setting_UnusedMethodsProtectStringReferences_Title" xml:space="preserve"><value>Proteger nombres usados en strings</value></data>
   <data name="Setting_UnusedMethodsProtectStringReferences_Description" xml:space="preserve"><value>Conserva los métodos cuyo nombre aparece dentro de un string de C# / VB: reflexión (GetMethod(&quot;Nombre&quot;)), Invoke(&quot;Nombre&quot;), SelectMethod = &quot;Nombre&quot;.</value></data>
+  <data name="Setting_SqlFmt_SqlVersion" xml:space="preserve"><value>Versión de SQL</value></data>
+  <data name="Setting_SqlFmt_SqlEngineType" xml:space="preserve"><value>Tipo de motor SQL</value></data>
+  <data name="Setting_SqlFmt_AllowExternalLibraryPaths" xml:space="preserve"><value>Permitir rutas de bibliotecas externas</value></data>
+  <data name="Setting_SqlFmt_AllowExternalLanguagePaths" xml:space="preserve"><value>Permitir rutas de lenguajes externos</value></data>
+  <data name="Setting_SqlFmt_AlignClauseBodies" xml:space="preserve"><value>Alinear cuerpos de cláusulas</value></data>
+  <data name="Setting_SqlFmt_AlignColumnDefinitionFields" xml:space="preserve"><value>Alinear campos de definición de columnas</value></data>
+  <data name="Setting_SqlFmt_AlignSetClauseItem" xml:space="preserve"><value>Alinear elementos de la cláusula SET</value></data>
+  <data name="Setting_SqlFmt_ClauseBodyAlignment" xml:space="preserve"><value>Alineación del cuerpo de cláusulas</value></data>
+  <data name="Setting_SqlFmt_AsKeywordOnOwnLine" xml:space="preserve"><value>Palabra clave AS en su propia línea</value></data>
+  <data name="Setting_SqlFmt_KeywordCasing" xml:space="preserve"><value>Mayúsculas de palabras clave</value></data>
+  <data name="Setting_SqlFmt_BuiltInFunctionCasing" xml:space="preserve"><value>Mayúsculas de funciones integradas</value></data>
+  <data name="Setting_SqlFmt_IdentifierCasing" xml:space="preserve"><value>Mayúsculas de identificadores</value></data>
+  <data name="Setting_SqlFmt_IdentifierBracketing" xml:space="preserve"><value>Corchetes en identificadores</value></data>
+  <data name="Setting_SqlFmt_ColumnAliasStyle" xml:space="preserve"><value>Estilo de alias de columna</value></data>
+  <data name="Setting_SqlFmt_CommaPlacement" xml:space="preserve"><value>Posición de las comas</value></data>
+  <data name="Setting_SqlFmt_LeadingCommaSpaceCount" xml:space="preserve"><value>Espacios después de la coma inicial</value></data>
+  <data name="Setting_SqlFmt_IncludeSemicolons" xml:space="preserve"><value>Incluir punto y coma</value></data>
+  <data name="Setting_SqlFmt_TerminateBlockStatements" xml:space="preserve"><value>Terminar sentencias de bloque</value></data>
+  <data name="Setting_SqlFmt_PreserveComments" xml:space="preserve"><value>Conservar comentarios</value></data>
+  <data name="Setting_SqlFmt_PersistTrailingGo" xml:space="preserve"><value>Conservar el GO final</value></data>
+  <data name="Setting_SqlFmt_IndentationSize" xml:space="preserve"><value>Tamaño de la sangría</value></data>
+  <data name="Setting_SqlFmt_IndentationMode" xml:space="preserve"><value>Modo de sangría</value></data>
+  <data name="Setting_SqlFmt_IndentSetClause" xml:space="preserve"><value>Sangría en la cláusula SET</value></data>
+  <data name="Setting_SqlFmt_IndentViewBody" xml:space="preserve"><value>Sangría en el cuerpo de VIEW</value></data>
+  <data name="Setting_SqlFmt_IndentJoinClause" xml:space="preserve"><value>Sangría en la cláusula JOIN</value></data>
+  <data name="Setting_SqlFmt_MultilineSelectElementsList" xml:space="preserve"><value>Columnas de SELECT en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineWherePredicatesList" xml:space="preserve"><value>Predicados de WHERE en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineGroupByElementsList" xml:space="preserve"><value>Elementos de GROUP BY en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineHavingPredicatesList" xml:space="preserve"><value>Predicados de HAVING en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineOrderByElementsList" xml:space="preserve"><value>Elementos de ORDER BY en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilinePartitionByElementsList" xml:space="preserve"><value>Elementos de PARTITION BY en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineInValuesList" xml:space="preserve"><value>Valores de IN en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineViewColumnsList" xml:space="preserve"><value>Columnas de VIEW en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineSetClauseItems" xml:space="preserve"><value>Elementos de SET en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineInsertTargetsList" xml:space="preserve"><value>Columnas de INSERT en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineInsertSourcesList" xml:space="preserve"><value>Orígenes de INSERT en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineProcedureParametersList" xml:space="preserve"><value>Parámetros de procedimientos en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineNestedFunctionCalls" xml:space="preserve"><value>Parámetros de llamadas anidadas en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_MultilineWithOptionsList" xml:space="preserve"><value>Opciones de WITH / OPTION en líneas separadas</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeSelectElementsList" xml:space="preserve"><value>Nueva línea antes de las columnas de SELECT</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeFromClause" xml:space="preserve"><value>Nueva línea antes de FROM</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeWhereClause" xml:space="preserve"><value>Nueva línea antes de WHERE</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeGroupByClause" xml:space="preserve"><value>Nueva línea antes de GROUP BY</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeOrderByClause" xml:space="preserve"><value>Nueva línea antes de ORDER BY</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeHavingClause" xml:space="preserve"><value>Nueva línea antes de HAVING</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeWindowClause" xml:space="preserve"><value>Nueva línea antes de WINDOW</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeJoinClause" xml:space="preserve"><value>Nueva línea antes de JOIN</value></data>
+  <data name="Setting_SqlFmt_NewLineAfterJoinKeyword" xml:space="preserve"><value>Nueva línea después de JOIN</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeOnClause" xml:space="preserve"><value>Nueva línea antes de ON</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeOffsetClause" xml:space="preserve"><value>Nueva línea antes de OFFSET</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeOutputClause" xml:space="preserve"><value>Nueva línea antes de OUTPUT</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeOpenParenthesisInMultilineList" xml:space="preserve"><value>Nueva línea antes de &apos;(&apos; en listas multilínea</value></data>
+  <data name="Setting_SqlFmt_NewLineBeforeCloseParenthesisInMultilineList" xml:space="preserve"><value>Nueva línea antes de &apos;)&apos; en listas multilínea</value></data>
+  <data name="Setting_SqlFmt_NewLineFormattedIndexDefinition" xml:space="preserve"><value>Definiciones de índices en varias líneas</value></data>
+  <data name="Setting_SqlFmt_NewlineFormattedCheckConstraint" xml:space="preserve"><value>Restricciones CHECK en varias líneas</value></data>
+  <data name="Setting_SqlFmt_NumNewlinesAfterStatement" xml:space="preserve"><value>Saltos de línea después de cada sentencia</value></data>
+  <data name="Setting_SqlFmt_NumNewlinesAfterBatchStatement" xml:space="preserve"><value>Saltos de línea después de una sentencia de lote</value></data>
+  <data name="Setting_SqlFmt_NumNewlinesAfterBatches" xml:space="preserve"><value>Saltos de línea después de cada lote (GO)</value></data>
+  <data name="Setting_SqlFmt_SpaceBetweenDataTypeAndParameters" xml:space="preserve"><value>Espacio entre el tipo de dato y sus parámetros</value></data>
+  <data name="Setting_SqlFmt_SpaceBetweenParametersInDataType" xml:space="preserve"><value>Espacio entre parámetros de tipos de datos</value></data>
 </root>

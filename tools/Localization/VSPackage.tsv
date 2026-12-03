@@ -92,64 +92,6 @@ Category_SqlFormatter_Indentation	Indentation	Sangría
 Category_SqlFormatter_Multiline	Multiline	Multilínea
 Category_SqlFormatter_NewLine	New line	Nueva línea
 Category_SqlFormatter_Spacing	Spacing	Espaciado
-Setting_SqlFmt_SqlVersion	SQL version	Versión de SQL
-Setting_SqlFmt_SqlEngineType	SQL engine type	Tipo de motor SQL
-Setting_SqlFmt_AllowExternalLibraryPaths	Allow external library paths	Permitir rutas de bibliotecas externas
-Setting_SqlFmt_AllowExternalLanguagePaths	Allow external language paths	Permitir rutas de lenguajes externos
-Setting_SqlFmt_AlignClauseBodies	Align clause bodies	Alinear cuerpos de cláusulas
-Setting_SqlFmt_AlignColumnDefinitionFields	Align column definition fields	Alinear campos de definición de columnas
-Setting_SqlFmt_AlignSetClauseItem	Align SET clause items	Alinear elementos de la cláusula SET
-Setting_SqlFmt_ClauseBodyAlignment	Clause body alignment	Alineación del cuerpo de cláusulas
-Setting_SqlFmt_AsKeywordOnOwnLine	AS keyword on its own line	Palabra clave AS en su propia línea
-Setting_SqlFmt_KeywordCasing	Keyword casing	Mayúsculas de palabras clave
-Setting_SqlFmt_BuiltInFunctionCasing	Built-in function casing	Mayúsculas de funciones integradas
-Setting_SqlFmt_IdentifierCasing	Identifier casing	Mayúsculas de identificadores
-Setting_SqlFmt_IdentifierBracketing	Identifier brackets	Corchetes en identificadores
-Setting_SqlFmt_ColumnAliasStyle	Column alias style	Estilo de alias de columna
-Setting_SqlFmt_CommaPlacement	Comma placement	Posición de las comas
-Setting_SqlFmt_LeadingCommaSpaceCount	Spaces after leading comma	Espacios después de la coma inicial
-Setting_SqlFmt_IncludeSemicolons	Include semicolons	Incluir punto y coma
-Setting_SqlFmt_TerminateBlockStatements	Terminate block statements	Terminar sentencias de bloque
-Setting_SqlFmt_PreserveComments	Preserve comments	Conservar comentarios
-Setting_SqlFmt_PersistTrailingGo	Keep trailing GO	Conservar el GO final
-Setting_SqlFmt_IndentationSize	Indentation size	Tamaño de la sangría
-Setting_SqlFmt_IndentationMode	Indentation mode	Modo de sangría
-Setting_SqlFmt_IndentSetClause	Indent SET clause	Sangría en la cláusula SET
-Setting_SqlFmt_IndentViewBody	Indent VIEW body	Sangría en el cuerpo de VIEW
-Setting_SqlFmt_MultilineSelectElementsList	SELECT columns on separate lines	Columnas de SELECT en líneas separadas
-Setting_SqlFmt_MultilineWherePredicatesList	WHERE predicates on separate lines	Predicados de WHERE en líneas separadas
-Setting_SqlFmt_MultilineGroupByElementsList	GROUP BY elements on separate lines	Elementos de GROUP BY en líneas separadas
-Setting_SqlFmt_MultilineHavingPredicatesList	HAVING predicates on separate lines	Predicados de HAVING en líneas separadas
-Setting_SqlFmt_MultilineOrderByElementsList	ORDER BY elements on separate lines	Elementos de ORDER BY en líneas separadas
-Setting_SqlFmt_MultilinePartitionByElementsList	PARTITION BY elements on separate lines	Elementos de PARTITION BY en líneas separadas
-Setting_SqlFmt_MultilineInValuesList	IN values on separate lines	Valores de IN en líneas separadas
-Setting_SqlFmt_MultilineViewColumnsList	VIEW columns on separate lines	Columnas de VIEW en líneas separadas
-Setting_SqlFmt_MultilineSetClauseItems	SET items on separate lines	Elementos de SET en líneas separadas
-Setting_SqlFmt_MultilineInsertTargetsList	INSERT columns on separate lines	Columnas de INSERT en líneas separadas
-Setting_SqlFmt_MultilineInsertSourcesList	INSERT sources on separate lines	Orígenes de INSERT en líneas separadas
-Setting_SqlFmt_MultilineProcedureParametersList	Procedure parameters on separate lines	Parámetros de procedimientos en líneas separadas
-Setting_SqlFmt_MultilineNestedFunctionCalls	Nested function call parameters on separate lines	Parámetros de llamadas anidadas en líneas separadas
-Setting_SqlFmt_MultilineWithOptionsList	WITH / OPTION options on separate lines	Opciones de WITH / OPTION en líneas separadas
-Setting_SqlFmt_NewLineBeforeFromClause	New line before FROM	Nueva línea antes de FROM
-Setting_SqlFmt_NewLineBeforeWhereClause	New line before WHERE	Nueva línea antes de WHERE
-Setting_SqlFmt_NewLineBeforeGroupByClause	New line before GROUP BY	Nueva línea antes de GROUP BY
-Setting_SqlFmt_NewLineBeforeOrderByClause	New line before ORDER BY	Nueva línea antes de ORDER BY
-Setting_SqlFmt_NewLineBeforeHavingClause	New line before HAVING	Nueva línea antes de HAVING
-Setting_SqlFmt_NewLineBeforeWindowClause	New line before WINDOW	Nueva línea antes de WINDOW
-Setting_SqlFmt_NewLineBeforeJoinClause	New line before JOIN	Nueva línea antes de JOIN
-Setting_SqlFmt_NewLineAfterJoinKeyword	New line after JOIN	Nueva línea después de JOIN
-Setting_SqlFmt_NewLineBeforeOnClause	New line before ON	Nueva línea antes de ON
-Setting_SqlFmt_NewLineBeforeOffsetClause	New line before OFFSET	Nueva línea antes de OFFSET
-Setting_SqlFmt_NewLineBeforeOutputClause	New line before OUTPUT	Nueva línea antes de OUTPUT
-Setting_SqlFmt_NewLineBeforeOpenParenthesisInMultilineList	New line before '(' in multi-line lists	Nueva línea antes de '(' en listas multilínea
-Setting_SqlFmt_NewLineBeforeCloseParenthesisInMultilineList	New line before ')' in multi-line lists	Nueva línea antes de ')' en listas multilínea
-Setting_SqlFmt_NewLineFormattedIndexDefinition	Index definitions on multiple lines	Definiciones de índices en varias líneas
-Setting_SqlFmt_NewlineFormattedCheckConstraint	CHECK constraints on multiple lines	Restricciones CHECK en varias líneas
-Setting_SqlFmt_NumNewlinesAfterStatement	New lines after each statement	Saltos de línea después de cada sentencia
-Setting_SqlFmt_NumNewlinesAfterBatchStatement	New lines after a batch statement	Saltos de línea después de una sentencia de lote
-Setting_SqlFmt_NumNewlinesAfterBatches	New lines after each batch (GO)	Saltos de línea después de cada lote (GO)
-Setting_SqlFmt_SpaceBetweenDataTypeAndParameters	Space between data type and parameters	Espacio entre el tipo de dato y sus parámetros
-Setting_SqlFmt_SpaceBetweenParametersInDataType	Space between parameters in data types	Espacio entre parámetros de tipos de datos
 Category_UnusedMethods	Unused methods (C# and VB)	Métodos sin usar (C# y VB)
 Setting_RemoveUnusedMethods_Title	Remove unused methods	Quitar métodos sin usar
 Setting_RemoveUnusedMethods_Description	Removes methods that nothing in the solution references, for the access levels checked below. Never removes override, abstract, virtual, extern or partial methods, interface implementations, Main, pattern methods (GetEnumerator, Dispose, Deconstruct…) or names used in inactive #if code. Skipped when the file has compile errors.	Quita los métodos que nada en la solución referencia, para los niveles de acceso marcados abajo. Nunca quita métodos override, abstract, virtual, extern o partial, implementaciones de interfaz, Main, métodos de patrón (GetEnumerator, Dispose, Deconstruct…) ni nombres usados en código #if inactivo. No se aplica si el archivo tiene errores de compilación.
@@ -179,3 +121,63 @@ Setting_UnusedMethodsProtectAttributed_Title	Protect methods with attributes	Pro
 Setting_UnusedMethodsProtectAttributed_Description	[TestMethod], [HttpGet], [WebMethod], [JSInvokable], [OperationContract]… Informative attributes ([Obsolete], [DebuggerStepThrough], [SuppressMessage]…) do not protect.	[TestMethod], [HttpGet], [WebMethod], [JSInvokable], [OperationContract]… Los atributos informativos ([Obsolete], [DebuggerStepThrough], [SuppressMessage]…) no protegen.
 Setting_UnusedMethodsProtectStringReferences_Title	Protect names used in strings	Proteger nombres usados en strings
 Setting_UnusedMethodsProtectStringReferences_Description	Keeps methods whose name appears inside a C# / VB string: reflection (GetMethod("Name")), Invoke("Name"), SelectMethod = "Name".	Conserva los métodos cuyo nombre aparece dentro de un string de C# / VB: reflexión (GetMethod("Nombre")), Invoke("Nombre"), SelectMethod = "Nombre".
+Setting_SqlFmt_SqlVersion	SQL version	Versión de SQL
+Setting_SqlFmt_SqlEngineType	SQL engine type	Tipo de motor SQL
+Setting_SqlFmt_AllowExternalLibraryPaths	Allow external library paths	Permitir rutas de bibliotecas externas
+Setting_SqlFmt_AllowExternalLanguagePaths	Allow external language paths	Permitir rutas de lenguajes externos
+Setting_SqlFmt_AlignClauseBodies	Align clause bodies	Alinear cuerpos de cláusulas
+Setting_SqlFmt_AlignColumnDefinitionFields	Align column definition fields	Alinear campos de definición de columnas
+Setting_SqlFmt_AlignSetClauseItem	Align SET clause items	Alinear elementos de la cláusula SET
+Setting_SqlFmt_ClauseBodyAlignment	Clause body alignment	Alineación del cuerpo de cláusulas
+Setting_SqlFmt_AsKeywordOnOwnLine	AS keyword on its own line	Palabra clave AS en su propia línea
+Setting_SqlFmt_KeywordCasing	Keyword casing	Mayúsculas de palabras clave
+Setting_SqlFmt_BuiltInFunctionCasing	Built-in function casing	Mayúsculas de funciones integradas
+Setting_SqlFmt_IdentifierCasing	Identifier casing	Mayúsculas de identificadores
+Setting_SqlFmt_IdentifierBracketing	Identifier brackets	Corchetes en identificadores
+Setting_SqlFmt_ColumnAliasStyle	Column alias style	Estilo de alias de columna
+Setting_SqlFmt_CommaPlacement	Comma placement	Posición de las comas
+Setting_SqlFmt_LeadingCommaSpaceCount	Spaces after leading comma	Espacios después de la coma inicial
+Setting_SqlFmt_IncludeSemicolons	Include semicolons	Incluir punto y coma
+Setting_SqlFmt_TerminateBlockStatements	Terminate block statements	Terminar sentencias de bloque
+Setting_SqlFmt_PreserveComments	Preserve comments	Conservar comentarios
+Setting_SqlFmt_PersistTrailingGo	Keep trailing GO	Conservar el GO final
+Setting_SqlFmt_IndentationSize	Indentation size	Tamaño de la sangría
+Setting_SqlFmt_IndentationMode	Indentation mode	Modo de sangría
+Setting_SqlFmt_IndentSetClause	Indent SET clause	Sangría en la cláusula SET
+Setting_SqlFmt_IndentViewBody	Indent VIEW body	Sangría en el cuerpo de VIEW
+Setting_SqlFmt_IndentJoinClause	Indent JOIN clause	Sangría en la cláusula JOIN
+Setting_SqlFmt_MultilineSelectElementsList	SELECT columns on separate lines	Columnas de SELECT en líneas separadas
+Setting_SqlFmt_MultilineWherePredicatesList	WHERE predicates on separate lines	Predicados de WHERE en líneas separadas
+Setting_SqlFmt_MultilineGroupByElementsList	GROUP BY elements on separate lines	Elementos de GROUP BY en líneas separadas
+Setting_SqlFmt_MultilineHavingPredicatesList	HAVING predicates on separate lines	Predicados de HAVING en líneas separadas
+Setting_SqlFmt_MultilineOrderByElementsList	ORDER BY elements on separate lines	Elementos de ORDER BY en líneas separadas
+Setting_SqlFmt_MultilinePartitionByElementsList	PARTITION BY elements on separate lines	Elementos de PARTITION BY en líneas separadas
+Setting_SqlFmt_MultilineInValuesList	IN values on separate lines	Valores de IN en líneas separadas
+Setting_SqlFmt_MultilineViewColumnsList	VIEW columns on separate lines	Columnas de VIEW en líneas separadas
+Setting_SqlFmt_MultilineSetClauseItems	SET items on separate lines	Elementos de SET en líneas separadas
+Setting_SqlFmt_MultilineInsertTargetsList	INSERT columns on separate lines	Columnas de INSERT en líneas separadas
+Setting_SqlFmt_MultilineInsertSourcesList	INSERT sources on separate lines	Orígenes de INSERT en líneas separadas
+Setting_SqlFmt_MultilineProcedureParametersList	Procedure parameters on separate lines	Parámetros de procedimientos en líneas separadas
+Setting_SqlFmt_MultilineNestedFunctionCalls	Nested function call parameters on separate lines	Parámetros de llamadas anidadas en líneas separadas
+Setting_SqlFmt_MultilineWithOptionsList	WITH / OPTION options on separate lines	Opciones de WITH / OPTION en líneas separadas
+Setting_SqlFmt_NewLineBeforeSelectElementsList	New line before SELECT columns	Nueva línea antes de las columnas de SELECT
+Setting_SqlFmt_NewLineBeforeFromClause	New line before FROM	Nueva línea antes de FROM
+Setting_SqlFmt_NewLineBeforeWhereClause	New line before WHERE	Nueva línea antes de WHERE
+Setting_SqlFmt_NewLineBeforeGroupByClause	New line before GROUP BY	Nueva línea antes de GROUP BY
+Setting_SqlFmt_NewLineBeforeOrderByClause	New line before ORDER BY	Nueva línea antes de ORDER BY
+Setting_SqlFmt_NewLineBeforeHavingClause	New line before HAVING	Nueva línea antes de HAVING
+Setting_SqlFmt_NewLineBeforeWindowClause	New line before WINDOW	Nueva línea antes de WINDOW
+Setting_SqlFmt_NewLineBeforeJoinClause	New line before JOIN	Nueva línea antes de JOIN
+Setting_SqlFmt_NewLineAfterJoinKeyword	New line after JOIN	Nueva línea después de JOIN
+Setting_SqlFmt_NewLineBeforeOnClause	New line before ON	Nueva línea antes de ON
+Setting_SqlFmt_NewLineBeforeOffsetClause	New line before OFFSET	Nueva línea antes de OFFSET
+Setting_SqlFmt_NewLineBeforeOutputClause	New line before OUTPUT	Nueva línea antes de OUTPUT
+Setting_SqlFmt_NewLineBeforeOpenParenthesisInMultilineList	New line before '(' in multi-line lists	Nueva línea antes de '(' en listas multilínea
+Setting_SqlFmt_NewLineBeforeCloseParenthesisInMultilineList	New line before ')' in multi-line lists	Nueva línea antes de ')' en listas multilínea
+Setting_SqlFmt_NewLineFormattedIndexDefinition	Index definitions on multiple lines	Definiciones de índices en varias líneas
+Setting_SqlFmt_NewlineFormattedCheckConstraint	CHECK constraints on multiple lines	Restricciones CHECK en varias líneas
+Setting_SqlFmt_NumNewlinesAfterStatement	New lines after each statement	Saltos de línea después de cada sentencia
+Setting_SqlFmt_NumNewlinesAfterBatchStatement	New lines after a batch statement	Saltos de línea después de una sentencia de lote
+Setting_SqlFmt_NumNewlinesAfterBatches	New lines after each batch (GO)	Saltos de línea después de cada lote (GO)
+Setting_SqlFmt_SpaceBetweenDataTypeAndParameters	Space between data type and parameters	Espacio entre el tipo de dato y sus parámetros
+Setting_SqlFmt_SpaceBetweenParametersInDataType	Space between parameters in data types	Espacio entre parámetros de tipos de datos

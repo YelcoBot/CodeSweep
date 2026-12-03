@@ -9,6 +9,7 @@
   - Protections, all on by default: methods named in markup (XAML, Web Forms, Razor, Ribbon XML), event handlers (including VB `Handles`), naming conventions (`Page_Load`, `Application_Start`, `OnGet`, `ShouldSerializeX`…), framework entry points (controllers, hubs, Razor pages, Blazor components, Web Forms pages, Unity messages), methods with attributes and names used in strings.
   - Never removes override, abstract, virtual, extern or partial methods, interface implementations, `Main`, pattern methods or names used in inactive `#if` code.
 - **`.props` files** (`Directory.Build.props`, `Directory.Packages.props`…) are formatted with the XML / Config group.
+- **ScriptDOM 180.154** (was 180.117), with its two new T-SQL options: *Indent JOIN clause* (`indent_join_clause`, on by default) and *New line before SELECT columns* (`new_line_before_select_elements_list`, off by default). The defaults match the previous behavior.
 
 ## 1.11.4
 

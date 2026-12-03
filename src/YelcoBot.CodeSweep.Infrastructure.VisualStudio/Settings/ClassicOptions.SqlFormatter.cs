@@ -106,6 +106,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool SqlIndentViewBody { get; set; } = true;
 
+        [Category(SqlFormatter), DisplayName("Indent JOIN clause"), Description("editorconfig: indent_join_clause")]
+        [DefaultValue(true)]
+        public bool SqlIndentJoinClause { get; set; } = true;
+
         [Category(SqlFormatter), DisplayName("SELECT columns on separate lines"), Description("editorconfig: multiline_select_elements_list")]
         [DefaultValue(true)]
         public bool SqlMultilineSelectElementsList { get; set; } = true;
@@ -161,6 +165,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [Category(SqlFormatter), DisplayName("WITH / OPTION options on separate lines"), Description("editorconfig: multiline_with_options_list")]
         [DefaultValue(false)]
         public bool SqlMultilineWithOptionsList { get; set; } = false;
+
+        [Category(SqlFormatter), DisplayName("New line before SELECT columns"), Description("editorconfig: new_line_before_select_elements_list")]
+        [DefaultValue(false)]
+        public bool SqlNewLineBeforeSelectElementsList { get; set; } = false;
 
         [Category(SqlFormatter), DisplayName("New line before FROM"), Description("editorconfig: new_line_before_from_clause")]
         [DefaultValue(true)]
@@ -271,6 +279,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
                 ["IndentationMode"] = SqlIndentationMode.ToString(),
                 ["IndentSetClause"] = SqlIndentSetClause ? "true" : "false",
                 ["IndentViewBody"] = SqlIndentViewBody ? "true" : "false",
+                ["IndentJoinClause"] = SqlIndentJoinClause ? "true" : "false",
                 ["MultilineSelectElementsList"] = SqlMultilineSelectElementsList ? "true" : "false",
                 ["MultilineWherePredicatesList"] = SqlMultilineWherePredicatesList ? "true" : "false",
                 ["MultilineGroupByElementsList"] = SqlMultilineGroupByElementsList ? "true" : "false",
@@ -285,6 +294,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
                 ["MultilineProcedureParametersList"] = SqlMultilineProcedureParametersList ? "true" : "false",
                 ["MultilineNestedFunctionCalls"] = SqlMultilineNestedFunctionCalls ? "true" : "false",
                 ["MultilineWithOptionsList"] = SqlMultilineWithOptionsList ? "true" : "false",
+                ["NewLineBeforeSelectElementsList"] = SqlNewLineBeforeSelectElementsList ? "true" : "false",
                 ["NewLineBeforeFromClause"] = SqlNewLineBeforeFromClause ? "true" : "false",
                 ["NewLineBeforeWhereClause"] = SqlNewLineBeforeWhereClause ? "true" : "false",
                 ["NewLineBeforeGroupByClause"] = SqlNewLineBeforeGroupByClause ? "true" : "false",

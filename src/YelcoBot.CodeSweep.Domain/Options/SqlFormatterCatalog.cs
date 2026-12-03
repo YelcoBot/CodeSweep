@@ -25,7 +25,7 @@ namespace YelcoBot.CodeSweep.Domain.Options
     }
 
     /// <summary>
-    /// Las opciones del formateador T-SQL (todas las de ScriptDOM 180.117.0) con los valores por defecto de CodeSweep.
+    /// Las opciones del formateador T-SQL (todas las de ScriptDOM 180.154.0) con los valores por defecto de CodeSweep.
     /// Prioridad de cada valor: .editorconfig [*.sql] → opciones del producto (VS / SSMS) si la tiene → opciones de CodeSweep.
     /// Generado por tools/SqlFormatter/Update-SqlFormatterOptions.ps1 desde SqlFormatterOptions.tsv; no editar a mano.
     /// </summary>
@@ -57,6 +57,7 @@ namespace YelcoBot.CodeSweep.Domain.Options
             new SqlFormatterOption("IndentationMode", "indentation", "Tabs", "indentation_mode"),
             new SqlFormatterOption("IndentSetClause", "indentation", "true", "indent_set_clause"),
             new SqlFormatterOption("IndentViewBody", "indentation", "true", "indent_view_body"),
+            new SqlFormatterOption("IndentJoinClause", "indentation", "true", "indent_join_clause"),
             new SqlFormatterOption("MultilineSelectElementsList", "multiline", "true", "multiline_select_elements_list"),
             new SqlFormatterOption("MultilineWherePredicatesList", "multiline", "true", "multiline_where_predicates_list"),
             new SqlFormatterOption("MultilineGroupByElementsList", "multiline", "true", "multiline_group_by_elements_list"),
@@ -71,6 +72,7 @@ namespace YelcoBot.CodeSweep.Domain.Options
             new SqlFormatterOption("MultilineProcedureParametersList", "multiline", "true", "multiline_procedure_parameters_list"),
             new SqlFormatterOption("MultilineNestedFunctionCalls", "multiline", "false", "multiline_nested_function_calls"),
             new SqlFormatterOption("MultilineWithOptionsList", "multiline", "false", "multiline_with_options_list"),
+            new SqlFormatterOption("NewLineBeforeSelectElementsList", "newLine", "false", "new_line_before_select_elements_list"),
             new SqlFormatterOption("NewLineBeforeFromClause", "newLine", "true", "new_line_before_from_clause"),
             new SqlFormatterOption("NewLineBeforeWhereClause", "newLine", "true", "new_line_before_where_clause"),
             new SqlFormatterOption("NewLineBeforeGroupByClause", "newLine", "true", "new_line_before_group_by_clause"),
