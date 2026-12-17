@@ -95,7 +95,8 @@ CodeSweep/
 │  │  └─ Workspace/VsWorkspaceAccessor.cs            # VisualStudioWorkspace (Roslyn)
 │  │
 │  └─ YelcoBot.CodeSweep/                            # net481 — paquete VSIX (composition root)
-│     ├─ CodeSweepPackage.cs                         # DI, comandos, contextos de SSMS y del formateador SQL
+│     ├─ CodeSweepPackage.cs                         # Servicios, comandos, contextos de SSMS y del formateador SQL
+│     ├─ CodeSweepServices.cs                        # Arma los servicios a mano (sin Microsoft.Extensions.DependencyInjection)
 │     ├─ CodeSweepPackage.vsct                       # Submenús CodeSweep (Tools, Solution Explorer, pestaña, editor)
 │     ├─ Commands/                                   # Comandos delgados: llaman al caso de uso
 │     ├─ Options/ClassicOptionsPage.cs               # Tools → Options clásico (VS 2022)
@@ -165,7 +166,8 @@ Al cambiar `CodeSweep.registration.json` hay que subir el `CacheTag` de `CodeSwe
 ## VSIX
 
 - **Versión:** el manifiesto queda fijo en `1.0.0` y el pipeline pone la real al publicar. Para builds locales: crear `src/YelcoBot.CodeSweep/version.local.props` (ignorado por git) con `<Project><PropertyGroup><LocalVsixVersion>1.10.1</LocalVsixVersion></PropertyGroup></Project>` y subir ese número; el target `ApplyLocalVsixVersion` la aplica solo al manifiesto dentro del VSIX (`obj`), nunca al del repo.
-- **DLLs extra:** DI 10.0.10 y `Microsoft.Bcl.AsyncInterfaces` en la raíz, porque el VSSDK las omite. El motor SQL y sus dependencias van solo en `SqlEngine\`; ver el target `IncludeExtraFilesInVsix` del `.csproj`.
+- **Sin librerías compartidas con el producto:** VS y SSMS traen sus propias copias de librerías como `Microsoft.Extensions.*` o `Microsoft.Bcl.*` y redirigen todas las versiones a la suya. Por eso CodeSweep no usa `Microsoft.Extensions.DependencyInjection` (los servicios se arman en `CodeSweepServices`): con una versión distinta a la del producto, el paquete no cargaba (`MissingMethodException` en SetSite, visto en SSMS 22.8). Lo que sí viene del producto (SDK de VS, Roslyn) se compila contra la versión mínima soportada.
+- **DLLs extra:** el motor SQL y sus dependencias van solo en `SqlEngine\`; ver el target `IncludeExtraFilesInVsix` del `.csproj`.
 - **Dos paquetes, mismo código:** el Marketplace de Visual Studio rechaza el destino `Microsoft.VisualStudio.Ssms` (`Could not find matching sku`). El manifiesto del repo declara Visual Studio y SSMS 22.7+.
   - **Marketplace** (pipeline): antes de compilar quita del manifiesto los destinos que el Marketplace no acepta; queda solo Visual Studio.
   - **GitHub Releases** (https://github.com/YelcoBot/CodeSweep/releases): build normal, con el manifiesto completo. Ese `.vsix` se instala en VS y SSMS.

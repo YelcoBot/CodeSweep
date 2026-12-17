@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
 
   <!-- Imports explícitos: los targets del VSSDK deben ir DESPUÉS de Sdk.targets (necesitan IntermediateOutputPath, etc.) -->
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
@@ -34,9 +34,7 @@
 
   <ItemGroup>
     <PackageReference Include="Community.VisualStudio.Toolkit.17" />
-    <PackageReference Include="Community.VisualStudio.Toolkit.DependencyInjection.Microsoft.17" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 
   <ItemGroup>
@@ -76,9 +74,10 @@
   <!--
     Archivos extra en el VSIX:
     - LICENSE.txt (lo pide el manifiesto), generado desde el LICENSE del repo.
-    - Microsoft.Extensions.DependencyInjection* y Microsoft.Bcl.AsyncInterfaces: el VSSDK los omite.
-      Deben ser 10.0.10 = la versión que trae VS 2026 (devenv.exe.config redirige 0.0.0.0-10.0.0.10 a su copia).
-      Una versión mayor carga dos copias del mismo tipo (MissingMethodException). En VS 2022 se usan estas.
+    Sin Microsoft.Extensions.DependencyInjection (los servicios se arman en CodeSweepServices): VS y SSMS traen su
+    propia copia y la redirigen a su versión; con una distinta a la del producto el paquete no cargaba (MissingMethodException).
+    No agregar librerías que el producto también trae: o se compilan contra la versión del producto más viejo soportado,
+    o van aisladas como el motor T-SQL.
     - SqlEngine\: el motor T-SQL (ScriptDOM + EditorConfig y sus dependencias). Corre en un AppDomain aparte con esa carpeta
       como base, así siempre usa este ScriptDOM (también en SSMS, que trae otro con la misma identidad 18.0.0.0).
   -->
@@ -90,9 +89,6 @@
     <Copy SourceFiles="..\..\LICENSE" DestinationFiles="$(IntermediateOutputPath)LICENSE.txt" SkipUnchangedFiles="true" />
     <ItemGroup>
       <VSIXSourceItem Include="$(IntermediateOutputPath)LICENSE.txt" />
-      <VSIXSourceItem Include="$(OutDir)Microsoft.Extensions.DependencyInjection.dll" />
-      <VSIXSourceItem Include="$(OutDir)Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
-      <VSIXSourceItem Include="$(OutDir)Microsoft.Bcl.AsyncInterfaces.dll" />
       <VSIXSourceItem Include="@(_SqlEngineFiles)" VSIXSubPath="SqlEngine" />
       <VSIXSourceItem Include="@(_SqlEngineSatellites)" VSIXSubPath="SqlEngine\es" />
     </ItemGroup>

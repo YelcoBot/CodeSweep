@@ -1,21 +1,16 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Community.VisualStudio.Toolkit;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
-using YelcoBot.CodeSweep.Application;
 using YelcoBot.CodeSweep.Application.Localization;
-using YelcoBot.CodeSweep.Infrastructure.Roslyn;
-using YelcoBot.CodeSweep.Infrastructure.Sql;
 using YelcoBot.CodeSweep.Infrastructure.VisualStudio;
-using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Events;
 using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings;
 
 namespace YelcoBot.CodeSweep
 {
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
-    [ProvideBindingPath] // VS busca las DLLs de la extensión (Application, Roslyn, DI…) en su carpeta de instalación.
+    [ProvideBindingPath] // VS busca las DLLs de la extensión (Application, Roslyn, Sql…) en su carpeta de instalación.
     // Help → About. Versión fija, igual que la del manifiesto (el pipeline publica con la real).
     [InstalledProductRegistration("CodeSweep", "Fast code cleanup for C#, VB, markup and T-SQL (Visual Studio and SSMS)", "1.0.0")]
     [ProvideMenuResource("Menus.ctmenu", 1)]
@@ -29,7 +24,8 @@ namespace YelcoBot.CodeSweep
     [Guid(PackageGuids.guidCodeSweepPackageString)]
     public sealed class CodeSweepPackage : ToolkitPackage
     {
-        public static IServiceProvider? ServiceProvider { get; private set; }
+        /// <summary>Los servicios de CodeSweep; null hasta que el paquete termina de cargar.</summary>
+        internal static CodeSweepServices? Services { get; private set; }
 
         protected override async System.Threading.Tasks.Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
@@ -48,23 +44,10 @@ namespace YelcoBot.CodeSweep
             // Formateador T-SQL: CodeSweep solo muestra las opciones que el producto (VS / SSMS) no tiene.
             await SqlFormatterVisibility.ApplyAsync();
 
-            ServiceCollection services = new ServiceCollection();
-            services.AddCodeSweepApplication();
-            services.AddCodeSweepRoslyn();
-            services.AddCodeSweepSql();
-            services.AddCodeSweepVisualStudio();
+            Services = new CodeSweepServices();
 
-            ServiceProvider = services.BuildServiceProvider();
-
-            // Register commands
             await this.RegisterCommandsAsync();
-
-            // Register save listener
-            SaveEventListener? saveListener = ServiceProvider.GetService<SaveEventListener>();
-            if (saveListener != null)
-            {
-                await saveListener.RegisterAsync();
-            }
+            await Services.SaveEventListener.RegisterAsync();
         }
     }
 }

@@ -1,5 +1,4 @@
 using Community.VisualStudio.Toolkit;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.Shell;
 using YelcoBot.CodeSweep.Application.Abstractions;
 using YelcoBot.CodeSweep.Application.Localization;
@@ -13,7 +12,7 @@ namespace YelcoBot.CodeSweep.Commands
     {
         protected override async Task ExecuteAsync(OleMenuCmdEventArgs e)
         {
-            ToggleCleanupOnSaveUseCase? useCase = CodeSweepPackage.ServiceProvider?.GetService<ToggleCleanupOnSaveUseCase>();
+            ToggleCleanupOnSaveUseCase? useCase = CodeSweepPackage.Services?.CreateToggleCleanupOnSave();
             if (useCase != null)
             {
                 bool newState = await useCase.ExecuteAsync();
@@ -25,7 +24,7 @@ namespace YelcoBot.CodeSweep.Commands
         {
             Command.Text = Strings.CommandCleanupOnSave;
 
-            ISettingsStore? settingsStore = CodeSweepPackage.ServiceProvider?.GetService<ISettingsStore>();
+            ISettingsStore? settingsStore = CodeSweepPackage.Services?.SettingsStore;
             if (settingsStore != null)
             {
                 YelcoBot.CodeSweep.Domain.Options.SweepOptions options = ThreadHelper.JoinableTaskFactory.Run(async () => await settingsStore.GetOptionsAsync());

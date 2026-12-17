@@ -1,5 +1,4 @@
 using Community.VisualStudio.Toolkit;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.Shell;
 using YelcoBot.CodeSweep.Application.Localization;
 using YelcoBot.CodeSweep.Application.UseCases;
@@ -12,7 +11,7 @@ namespace YelcoBot.CodeSweep.Commands
     {
         protected override async Task ExecuteAsync(OleMenuCmdEventArgs e)
         {
-            CleanupSolutionUseCase? useCase = CodeSweepPackage.ServiceProvider?.GetService<CleanupSolutionUseCase>();
+            CleanupSolutionUseCase? useCase = CodeSweepPackage.Services?.CreateCleanupSolution();
             if (useCase != null)
             {
                 await useCase.ExecuteAsync();

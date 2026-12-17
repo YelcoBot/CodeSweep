@@ -11,6 +11,10 @@
 - **`.props` files** (`Directory.Build.props`, `Directory.Packages.props`…) are formatted with the XML / Config group.
 - **ScriptDOM 180.154** (was 180.117), with its two new T-SQL options: *Indent JOIN clause* (`indent_join_clause`, on by default) and *New line before SELECT columns* (`new_line_before_select_elements_list`, off by default). The defaults match the previous behavior.
 
+### Fixed
+
+- CodeSweep did not load in some SSMS 22 versions (seen in 22.8): `SetSite failed` with `MissingMethodException`. CodeSweep no longer ships `Microsoft.Extensions.DependencyInjection`, whose version had to match the one in each Visual Studio and SSMS version.
+
 ## 1.11.4
 
 ### New
