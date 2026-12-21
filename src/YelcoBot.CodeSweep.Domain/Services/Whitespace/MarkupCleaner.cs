@@ -5,21 +5,21 @@ using YelcoBot.CodeSweep.Domain.Routing;
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
     /// <summary>
-    /// Reglas de markup (Web Forms, Razor, HTML, XML / Config, XAML), después de Format Document:
-    /// 1.8 quitar líneas en blanco justo dentro de una etiqueta y 7.2 quitar comentarios vacíos &lt;!-- --&gt;.
-    /// Lo que protege el <see cref="ITextGuard"/> (&lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt;, CDATA) no se toca.
+    /// Markup rules (Web Forms, Razor, HTML, XML / Config, XAML), after Format Document:
+    /// 1.8 remove blank lines right inside a tag and 7.2 remove empty comments &lt;!-- --&gt;.
+    /// What the <see cref="ITextGuard"/> protects (&lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt;, CDATA) is not touched.
     /// </summary>
     public static class MarkupCleaner
     {
-        /// <summary>La línea termina con una etiqueta que abre (no se cierra sola ni es de cierre): &lt;div class="x"&gt;.</summary>
+        /// <summary>The line ends with an opening tag (not self-closing and not a closing tag): &lt;div class="x"&gt;.</summary>
         private static readonly Regex EndsWithOpeningTag = new Regex(@"<(?<name>[A-Za-z][\w:.\-]*)(\s[^<>]*)?(?<!/)>\s*$", RegexOptions.Compiled);
 
-        /// <summary>La línea empieza con una etiqueta de cierre: &lt;/div&gt;.</summary>
+        /// <summary>The line starts with a closing tag: &lt;/div&gt;.</summary>
         private static readonly Regex StartsWithClosingTag = new Regex(@"^\s*</[A-Za-z]", RegexOptions.Compiled);
 
         private static readonly Regex EmptyComment = new Regex(@"<!--\s*-->", RegexOptions.Compiled);
 
-        /// <summary>Elementos HTML sin cierre (&lt;br&gt;, &lt;input …&gt;): no abren un bloque.</summary>
+        /// <summary>HTML void elements (&lt;br&gt;, &lt;input …&gt;): they do not open a block.</summary>
         private static readonly HashSet<string> VoidElements = new(StringComparer.OrdinalIgnoreCase)
         {
             "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"
@@ -29,7 +29,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 
         public static bool IsAnyEnabled(SweepOptions options) => options.EnableRemoveBlankLinesInsideTags || options.EnableRemoveEmptyComments;
 
-        /// <summary>Cambios a aplicar, sin solaparse y ordenados por posición.</summary>
+        /// <summary>Edits to apply, non-overlapping and sorted by position.</summary>
         public static IReadOnlyList<TextEdit> FindEdits(IReadOnlyList<TextLineInfo> lines, ITextGuard guard, SweepOptions options)
         {
             HashSet<int> removed = new HashSet<int>();
@@ -49,7 +49,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
             return edits.OrderBy(e => e.Start).ToList();
         }
 
-        /// <summary>Si el comentario está solo en su línea se quita la línea; si no, solo el comentario.</summary>
+        /// <summary>If the comment is alone on its line the line is removed; otherwise only the comment.</summary>
         private static void FindEmptyComments(IReadOnlyList<TextLineInfo> lines, ITextGuard guard, HashSet<int> removed, List<TextEdit> edits)
         {
             for (int i = 0; i < lines.Count; i++)

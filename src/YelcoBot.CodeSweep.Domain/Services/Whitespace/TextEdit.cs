@@ -1,6 +1,6 @@
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
-    /// <summary>Reemplazo de <see cref="Length"/> caracteres desde <see cref="Start"/> por <see cref="NewText"/>.</summary>
+    /// <summary>Replacement of <see cref="Length"/> characters from <see cref="Start"/> with <see cref="NewText"/>.</summary>
     public sealed class TextEdit
     {
         public TextEdit(int start, int length, string newText)

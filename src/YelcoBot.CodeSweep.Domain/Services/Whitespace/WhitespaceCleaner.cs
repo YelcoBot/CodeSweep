@@ -3,11 +3,11 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
     /// <summary>
-    /// Reglas universales (cualquier archivo, en las tres vías: Roslyn, editor invisible y editor visible):
-    /// 1.1 líneas en blanco consecutivas, 1.2 al inicio, 1.3 al final, 2.1 espacios al final de línea
-    /// y 2.2 exactamente un salto de línea al final.
-    /// Solo calcula los cambios; cada vía los aplica sobre su propio texto (SourceText de Roslyn o buffer del editor).
-    /// Lo que el <see cref="ITextGuard"/> protege (strings, código deshabilitado, &lt;pre&gt;…) nunca se toca.
+    /// Universal rules (any file, in the three paths: Roslyn, invisible editor and visible editor):
+    /// 1.1 consecutive blank lines, 1.2 at the start, 1.3 at the end, 2.1 trailing whitespace
+    /// and 2.2 exactly one line break at the end.
+    /// It only computes the edits; each path applies them to its own text (Roslyn SourceText or editor buffer).
+    /// What the <see cref="ITextGuard"/> protects (strings, disabled code, &lt;pre&gt;…) is never touched.
     /// </summary>
     public static class WhitespaceCleaner
     {
@@ -20,7 +20,10 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
                 || options.EnableSingleFinalNewline;
         }
 
-        /// <summary>Cambios a aplicar, sin solaparse y ordenados por posición.</summary>
+        /// <summary>
+        /// Edits to apply, non-overlapping and sorted by position. An empty file or one with only blank lines has nothing
+        /// to sort, and what the end-of-file rules (1.3 / 2.2) remove is no longer trimmed line by line.
+        /// </summary>
         public static IReadOnlyList<TextEdit> FindEdits(IReadOnlyList<TextLineInfo> lines, ITextGuard guard, SweepOptions options)
         {
             List<TextEdit> edits = new List<TextEdit>();
@@ -30,7 +33,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
             bool[] removed = new bool[lines.Count];
             int firstContent = FindFirstContentLine(lines);
 
-            // Archivo vacío o solo líneas en blanco: no hay nada que ordenar.
             if (firstContent < 0)
                 return edits;
 
@@ -46,7 +48,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
                 MarkConsecutiveBlankLines(lines, guard, removed, firstContent, lastContent, Math.Max(0, options.MaxConsecutiveBlankLines));
             }
 
-            // Lo que borra el final del archivo (1.3 / 2.2) ya no se recorta línea por línea.
             int endOfFileDeletionStart = AddEndOfFileEdits(lines, guard, lastContent, options, edits);
 
             for (int i = 0; i < lines.Count && lines[i].Start < endOfFileDeletionStart; i++)
@@ -101,9 +102,9 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
         }
 
         /// <summary>
-        /// 1.3: quita las líneas en blanco del final (se conserva el salto de línea de la última línea con contenido).
-        /// 2.2: lo mismo, y además agrega el salto de línea final si falta.
-        /// Devuelve dónde empieza lo borrado (int.MaxValue si no se borra nada).
+        /// 1.3: removes the trailing blank lines (the line break of the last line with content is kept).
+        /// 2.2: the same, and also adds the final line break if it is missing.
+        /// Returns where the removed text starts (int.MaxValue if nothing is removed).
         /// </summary>
         private static int AddEndOfFileEdits(IReadOnlyList<TextLineInfo> lines, ITextGuard guard, int lastContent, SweepOptions options, List<TextEdit> edits)
         {
@@ -161,7 +162,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
             return -1;
         }
 
-        /// <summary>El salto de línea que ya usa el archivo (CRLF si no tiene ninguno).</summary>
+        /// <summary>The line break the file already uses (CRLF if it has none).</summary>
         private static string GetPreferredLineBreak(IReadOnlyList<TextLineInfo> lines)
         {
             return lines.FirstOrDefault(l => l.LineBreak.Length > 0)?.LineBreak ?? "\r\n";

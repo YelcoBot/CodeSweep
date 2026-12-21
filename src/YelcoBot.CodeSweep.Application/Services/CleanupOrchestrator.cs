@@ -6,6 +6,11 @@ using YelcoBot.CodeSweep.Domain.Selection;
 
 namespace YelcoBot.CodeSweep.Application.Services
 {
+    /// <summary>
+    /// Runs a cleanup in phases: Roslyn (background, in parallel), T-SQL with ScriptDOM (background),
+    /// the VS editor (sequential, on the UI thread) and, optionally, a single final regeneration of the
+    /// .designer.cs files of the Web Forms that changed.
+    /// </summary>
     public class CleanupOrchestrator
     {
         private readonly IDocumentProvider _documentProvider;
@@ -65,7 +70,6 @@ namespace YelcoBot.CodeSweep.Application.Services
 
             SweepSummary summary = new SweepSummary();
 
-            // Fase 1: Roslyn, en background y en paralelo.
             if (roslynFiles.Count > 0)
             {
                 SweepSummary roslynSummary = await _codeCleaner.CleanAsync(DocumentSelection.Files(roslynFiles), options, progress, cancellationToken);
@@ -78,7 +82,6 @@ namespace YelcoBot.CodeSweep.Application.Services
                 return summary;
             }
 
-            // Fase 1b: T-SQL con ScriptDOM, en background.
             if (sqlFiles.Count > 0)
             {
                 SweepSummary sqlSummary = await _sqlCleaner.CleanAsync(sqlFiles, options, progress, cancellationToken);
@@ -91,14 +94,12 @@ namespace YelcoBot.CodeSweep.Application.Services
                 return summary;
             }
 
-            // Fase 2: editor de VS, secuencial en el hilo de UI.
             if (editorFiles.Count > 0)
             {
                 SweepSummary editorSummary = await _editorFormatter.FormatAsync(editorFiles, progress, cancellationToken);
                 summary.Merge(editorSummary);
             }
 
-            // Fase 3 (opcional): regenerar los .designer.cs de los Web Forms que cambiaron, una sola vez al final.
             if (options.RegenerateWebFormsDesigner && !summary.IsCancelled && !cancellationToken.IsCancellationRequested)
             {
                 List<string> changedWebForms = summary.ChangedFilePaths

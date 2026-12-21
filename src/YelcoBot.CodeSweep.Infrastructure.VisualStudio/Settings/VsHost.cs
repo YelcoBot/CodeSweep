@@ -3,12 +3,12 @@ using System.IO;
 
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
-    /// <summary>Producto en el que corre la extensión: Visual Studio o SQL Server Management Studio (SSMS 22.7+).</summary>
+    /// <summary>Product the extension runs in: Visual Studio or SQL Server Management Studio (SSMS 22.7+).</summary>
     public static class VsHost
     {
         /// <summary>
-        /// UIContext que el paquete activa al cargar en SSMS. CodeSweep.registration.json lo usa en "visibleWhen"
-        /// para ocultar en SSMS las opciones de C#, VB, markup y demás lenguajes que SSMS no usa.
+        /// UIContext the package activates when it loads in SSMS. CodeSweep.registration.json uses it in "visibleWhen"
+        /// to hide in SSMS the options for C#, VB, markup and the other languages SSMS does not use.
         /// </summary>
         public const string SsmsUIContextString = "48de90ae-eb39-443f-8cb2-6cc39c85ad20";
         public static readonly Guid SsmsUIContext = new Guid(SsmsUIContextString);
@@ -26,7 +26,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             }
         });
 
-        /// <summary>SSMS: solo se limpia SQL (las reglas universales también aplican).</summary>
+        /// <summary>SSMS: only SQL is cleaned (the universal rules apply too).</summary>
         public static bool IsSsms => IsSsmsProcess.Value;
     }
 }

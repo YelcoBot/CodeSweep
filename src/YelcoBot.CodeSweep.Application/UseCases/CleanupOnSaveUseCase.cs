@@ -6,6 +6,10 @@ using YelcoBot.CodeSweep.Domain.Selection;
 
 namespace YelcoBot.CodeSweep.Application.UseCases
 {
+    /// <summary>
+    /// Cleans a file when it is saved. Saves made by a running cleanup are ignored. Each run is written to
+    /// Output → CodeSweep: if a file is formatted on save and it does not show up there, it was not CodeSweep.
+    /// </summary>
     public class CleanupOnSaveUseCase
     {
         private readonly CleanupOrchestrator _orchestrator;
@@ -27,7 +31,6 @@ namespace YelcoBot.CodeSweep.Application.UseCases
 
         public async Task ExecuteAsync(string filePath, CancellationToken cancellationToken = default)
         {
-            // Los guardados hechos por un cleanup en curso no deben disparar otro cleanup.
             if (_activity.IsRunning || string.IsNullOrWhiteSpace(filePath))
             {
                 return;
@@ -39,7 +42,6 @@ namespace YelcoBot.CodeSweep.Application.UseCases
                 return;
             }
 
-            // Output → CodeSweep: si el archivo se formatea al guardar y aquí no aparece, no fue CodeSweep.
             await _log.WriteLineAsync(Strings.Format(Strings.LogCleanupOnSave, filePath));
 
             DocumentSelection selection = DocumentSelection.File(filePath);

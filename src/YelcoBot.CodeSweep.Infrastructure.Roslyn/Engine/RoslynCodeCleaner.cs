@@ -13,8 +13,8 @@ using YelcoBot.CodeSweep.Infrastructure.Roslyn.Abstractions;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
 {
     /// <summary>
-    /// Limpia documentos C#/VB en paralelo y en background sobre una foto inmutable de la solución,
-    /// y aplica todos los cambios en un único TryApplyChanges.
+    /// Cleans C#/VB documents in parallel and in the background on an immutable snapshot of the solution,
+    /// and applies all the changes in a single TryApplyChanges. Cancelled documents are reported as cancelled.
     /// </summary>
     public class RoslynCodeCleaner : ICodeCleaner
     {
@@ -114,7 +114,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                 }
                 catch (OperationCanceledException)
                 {
-                    // Se reporta abajo como cancelado.
                 }
             }
 
@@ -263,6 +262,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
             return _generatedCodeDetector.IsGeneratedCode(filePath, header);
         }
 
+        /// <summary>
+        /// A linked file (multi-target, shared project) has several DocumentIds: one is enough.
+        /// The same file in several projects is processed only once.
+        /// </summary>
         private List<DocumentId> GetTargetDocumentIds(Solution solution, DocumentSelection selection)
         {
             List<DocumentId> result = new List<DocumentId>();
@@ -284,7 +287,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                 case DocumentSelectionType.Files:
                     foreach (string filePath in selection.FilePaths)
                     {
-                        // Un archivo enlazado (multi-target, shared project) tiene varios DocumentId: basta con uno.
                         DocumentId? documentId = solution.GetDocumentIdsWithFilePath(filePath).FirstOrDefault();
                         if (documentId != null)
                         {
@@ -294,7 +296,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                     break;
             }
 
-            // Mismo archivo en varios proyectos → procesarlo una sola vez.
             return result
                 .GroupBy(id => solution.GetDocument(id)?.FilePath ?? id.Id.ToString(), StringComparer.OrdinalIgnoreCase)
                 .Select(g => g.First())

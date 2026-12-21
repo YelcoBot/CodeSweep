@@ -5,8 +5,8 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Opciones para VS 2022 (Tools → Options clásico). En VS 2026 no se muestra: la reemplaza la página moderna
-    /// (CodeSweep.registration.json declara "legacyOptionPageId" con el GUID de esta página).
+    /// Options for VS 2022 (classic Tools → Options). Not shown in VS 2026: the modern page replaces it
+    /// (CodeSweep.registration.json declares "legacyOptionPageId" with the GUID of this page).
     /// </summary>
     public partial class ClassicOptions : BaseOptionModel<ClassicOptions>
     {

@@ -8,8 +8,10 @@ using VB = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Elimina usings (C#, CS8019) e Imports (VB, BC50000 / BC50001) innecesarios,
-    /// conservando comentarios y directivas que estén encima (ej. el header del archivo).
+    /// Removes unnecessary usings (C#, CS8019) and Imports (VB, BC50000 / BC50001),
+    /// keeping comments and directives above them (e.g. the file header); the rest are removed with their whole line.
+    /// Skipped when XML comments are not parsed (a using only used in a see cref would look unnecessary)
+    /// and when there are compile errors (a needed using can look unnecessary).
     /// </summary>
     public class RemoveUnusedUsingsRule : ISweepRule
     {
@@ -21,7 +23,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 
         public async Task<Document> ApplyAsync(Document document, SweepOptions options, CancellationToken cancellationToken = default)
         {
-            // Sin parsear los comentarios XML, un using usado solo en <see cref="..."/> se vería como innecesario.
             if (document.Project.ParseOptions?.DocumentationMode == DocumentationMode.None)
                 return document;
 
@@ -33,7 +34,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 
             ImmutableArray<Diagnostic> diagnostics = semanticModel.GetDiagnostics(cancellationToken: cancellationToken);
 
-            // Con errores de compilación un using necesario puede parecer innecesario: no tocar nada.
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
                 return document;
 
@@ -47,7 +47,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             if (nodesToRemove.Count == 0)
                 return document;
 
-            // Los usings con comentarios/directivas encima conservan esa trivia; el resto se elimina con toda su línea.
             List<SyntaxNode> withMeaningfulTrivia = nodesToRemove.Where(HasMeaningfulLeadingTrivia).ToList();
             List<SyntaxNode> plain = nodesToRemove.Except(withMeaningfulTrivia).ToList();
 
@@ -70,8 +69,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
         }
 
         /// <summary>
-        /// BC50001: todo el Imports sobra. BC50000: sobra una cláusula de "Imports A, B";
-        /// si sobran todas sus cláusulas se quita el Imports completo.
+        /// BC50001: the whole Imports is unnecessary. BC50000: one clause of "Imports A, B" is unnecessary;
+        /// if all of its clauses are unnecessary the whole Imports is removed.
         /// </summary>
         private static List<SyntaxNode> FindUnusedImports(SyntaxNode syntaxRoot, ImmutableArray<Diagnostic> diagnostics)
         {
@@ -111,7 +110,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             return statements.Cast<SyntaxNode>().Concat(clauses).ToList();
         }
 
-        /// <summary>Comentarios o directivas encima (la trivia de espacios y saltos de línea no cuenta).</summary>
+        /// <summary>Comments or directives above (whitespace and line-break trivia does not count).</summary>
         private static bool HasMeaningfulLeadingTrivia(SyntaxNode node)
         {
             return node.GetLeadingTrivia().Any(t => !string.IsNullOrWhiteSpace(t.ToFullString()));

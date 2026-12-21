@@ -1,15 +1,15 @@
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
     /// <summary>
-    /// Protege el contenido donde los espacios y saltos de línea son texto: strings multilínea, template strings,
-    /// código deshabilitado, &lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt;, CDATA…
+    /// Protects content where spaces and line breaks are text: multi-line strings, template strings,
+    /// disabled code, &lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt;, CDATA…
     /// </summary>
     public interface ITextGuard
     {
-        /// <summary>La línea (en blanco) se puede borrar completa.</summary>
+        /// <summary>The (blank) line can be removed entirely.</summary>
         bool CanRemoveLine(int lineIndex);
 
-        /// <summary>Los espacios al final de la línea se pueden quitar.</summary>
+        /// <summary>Trailing spaces of the line can be removed.</summary>
         bool CanTrimLineEnd(int lineIndex);
     }
 }

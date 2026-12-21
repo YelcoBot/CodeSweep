@@ -5,11 +5,12 @@ using YelcoBot.CodeSweep.SqlEngine;
 namespace YelcoBot.CodeSweep.Infrastructure.Sql
 {
     /// <summary>
-    /// Formatea T-SQL con el motor de CodeSweep (YelcoBot.CodeSweep.SqlEngine) en un AppDomain aparte,
-    /// cargado desde la subcarpeta SqlEngine\ de la extensión:
-    /// - Siempre se usa nuestro ScriptDOM (la última versión), también en SSMS, que trae otro con la misma identidad.
-    /// - EditorConfig y sus dependencias no chocan con las del producto (ese dominio no usa SSMS.exe.config ni devenv.exe.config).
-    /// El dominio se crea una vez y se reutiliza.
+    /// Formats T-SQL with the CodeSweep engine (YelcoBot.CodeSweep.SqlEngine) in a separate AppDomain,
+    /// loaded from the extension's SqlEngine\ subfolder:
+    /// - Our ScriptDOM (the latest version) is always used, also in SSMS, which ships another one with the same identity.
+    /// - EditorConfig and its dependencies do not clash with the product's (that domain does not use SSMS.exe.config or devenv.exe.config).
+    /// The domain is created once and reused. The engine is created by type name, so its type (which uses ScriptDOM)
+    /// is never loaded in this domain.
     /// </summary>
     public sealed class IsolatedSqlFormatter : ISqlFormatter, IDisposable
     {
@@ -72,7 +73,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Sql
 
                 _domain = AppDomain.CreateDomain("CodeSweep.SqlEngine", null, setup);
 
-                // Por nombre: el tipo del motor (que usa ScriptDOM) nunca se carga en este dominio.
                 _engine = (ISqlEngine)_domain.CreateInstanceAndUnwrap(typeof(ISqlEngine).Assembly.FullName, EngineTypeName);
 
                 return _engine;

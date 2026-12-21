@@ -11,9 +11,10 @@ using VBKind = Microsoft.CodeAnalysis.VisualBasic.SyntaxKind;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Regiones de C# (#region / #endregion) y VB (#Region / #End Region):
-    /// 4.1 quitar todas (se conserva el contenido), 4.2 poner el nombre en el cierre, 4.3 quitar las vacías.
-    /// Solo se tocan directivas que están solas en su línea.
+    /// C# (#region / #endregion) and VB (#Region / #End Region) regions:
+    /// 4.1 remove all of them (the content is kept), 4.2 put the name on the end directive, 4.3 remove empty ones.
+    /// Only directives alone on their line are touched. Regions are processed inside out, so removing an empty one
+    /// can leave its container empty. VB allows no text after #End Region, so there the name goes as a comment.
     /// </summary>
     public class RegionsRule : ISweepRule
     {
@@ -59,7 +60,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
         {
             HashSet<int> removedLines = new HashSet<int>();
 
-            // Las regiones vienen de adentro hacia afuera: al quitar una vacía, la que la contiene puede quedar vacía.
             foreach (RegionPair region in regions)
             {
                 bool isEmpty = Enumerable.Range(region.StartLine + 1, region.EndLine - region.StartLine - 1)
@@ -81,7 +81,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
                     string endLine = plan.GetText(region.EndLine);
                     string indentation = endLine.Substring(0, endLine.Length - endLine.TrimStart().Length);
 
-                    // VB no admite texto después de #End Region: el nombre va como comentario.
                     plan.ReplaceLine(region.EndLine, language == LanguageNames.CSharp
                         ? indentation + "#endregion " + region.Name
                         : indentation + "#End Region ' " + region.Name);
@@ -89,7 +88,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             }
         }
 
-        /// <summary>Pares #region / #endregion solos en su línea, de adentro hacia afuera.</summary>
+        /// <summary>#region / #endregion pairs alone on their line, inside out.</summary>
         private static List<RegionPair> FindRegions(SyntaxNode root, SourceText text, bool isCSharp)
         {
             List<RegionPair> regions = new List<RegionPair>();

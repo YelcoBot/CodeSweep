@@ -9,9 +9,11 @@ using Newtonsoft.Json.Linq;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// settings.json de la instancia de VS (%LOCALAPPDATA%\Microsoft\VisualStudio\18.0_xxx\settings.json):
-    /// ahí guarda Tools → Options moderno (Unified Settings) lo que el usuario cambia, con la clave del registration.json
-    /// (ej. "codeSweep.fileTypes.includeWebForms": false). Si una clave no está, vale su default.
+    /// settings.json of the VS instance (%LOCALAPPDATA%\Microsoft\VisualStudio\18.0_xxx\settings.json), in the local
+    /// folder of THIS instance (including the "Exp" suffix of the experimental instance): the modern Tools → Options
+    /// (Unified Settings) stores there what the user changes, with the registration.json key
+    /// (e.g. "codeSweep.fileTypes.includeWebForms": false). A missing key means its default.
+    /// A file in use or invalid means the defaults are used; it never breaks a cleanup.
     /// </summary>
     internal sealed class UnifiedSettingsFile
     {
@@ -38,7 +40,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             }
             catch (Exception ex) when (ex is IOException || ex is JsonException || ex is UnauthorizedAccessException)
             {
-                // Archivo en uso o inválido: se usan los defaults, nunca se rompe un cleanup.
                 return new JObject();
             }
         }
@@ -61,7 +62,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
-            // Carpeta local de ESTA instancia de VS (incluye el sufijo "Exp" en la instancia experimental).
             ShellSettingsManager settingsManager = new ShellSettingsManager(ServiceProvider.GlobalProvider);
             string folder = settingsManager.GetApplicationDataFolder(ApplicationDataFolder.LocalSettings);
 

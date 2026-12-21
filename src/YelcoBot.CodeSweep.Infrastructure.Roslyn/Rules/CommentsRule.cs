@@ -9,13 +9,14 @@ using VBKind = Microsoft.CodeAnalysis.VisualBasic.SyntaxKind;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Comentarios de una línea de C# (//) y VB ('):
-    /// 6.2 espacio después del prefijo (//Texto → // Texto) y 6.1 partir los que pasan del ancho configurado.
-    /// No toca comentarios XML (/// y '''), separadores (////, '''') ni comentarios al final de una línea de código (6.1).
+    /// C# (//) and VB (') single-line comments:
+    /// 6.2 space after the prefix (//Text → // Text) and 6.1 wrap the ones longer than the configured width.
+    /// Only comments with the exact prefix: it does not touch XML comments (/// and '''), separators (////, ''''), REM,
+    /// or comments at the end of a code line (6.1).
     /// </summary>
     public class CommentsRule : ISweepRule
     {
-        /// <summary>Un tab cuenta como 4 columnas al medir el ancho.</summary>
+        /// <summary>A tab counts as 4 columns when measuring the width.</summary>
         private const int TabWidth = 4;
 
         public string Id => "COMMENTS";
@@ -42,7 +43,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             {
                 string comment = trivia.ToString();
 
-                // Solo comentarios con el prefijo exacto: no ///, ////, ''', REM…
                 if (!comment.StartsWith(prefix) || comment.Length == prefix.Length || comment.Substring(prefix.Length).StartsWith(prefix.Substring(0, 1)))
                     continue;
 
@@ -74,8 +74,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
         }
 
         /// <summary>
-        /// Parte el comentario en varias líneas con la misma sangría y prefijo, sin cortar palabras.
-        /// Solo parte (no une líneas cortas): así no se pierde el formato que el autor le dio.
+        /// Wraps the comment into several lines with the same indentation and prefix, without breaking words.
+        /// It only splits (it does not join short lines), so the author's formatting is not lost.
         /// </summary>
         private static string Wrap(SourceText text, SyntaxTrivia trivia, string comment, string prefix, int column, string lineBreak)
         {

@@ -3,12 +3,12 @@ using Microsoft.VisualStudio.Shell;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Qué opciones del formateador T-SQL muestra CodeSweep en Tools → Options:
-    /// solo las que el producto no tiene. Si el producto las tiene todas, no se muestra ninguna; si no tiene ninguna (VS), todas.
+    /// Which T-SQL formatter options CodeSweep shows in Tools → Options:
+    /// only those the product does not have. If the product has all of them, none is shown; if it has none (VS), all of them.
     /// </summary>
     public static class SqlFormatterVisibility
     {
-        /// <summary>Activa el UIContext de cada opción que el producto ya tiene (CodeSweep.registration.json la oculta).</summary>
+        /// <summary>Activates the UIContext of each option the product already has (CodeSweep.registration.json hides it).</summary>
         public static async Task ApplyAsync()
         {
             IReadOnlyDictionary<string, HostSetting> hostSettings = await HostSqlFormatterSettings.Shared.GetAsync();

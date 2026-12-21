@@ -13,22 +13,22 @@ using TextEdit = YelcoBot.CodeSweep.Domain.Services.Whitespace.TextEdit;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
-    /// Envía el comando Format Document (Ctrl+K, Ctrl+D) directo a una vista, sin necesidad de que esté activa.
-    /// Antes espera a que el editor termine de cargar (servicio de lenguaje / LSP): no formatea "a medias".
+    /// Sends the Format Document command (Ctrl+K, Ctrl+D) straight to a view, without it having to be active.
+    /// It first waits for the editor to finish loading (language service / LSP), so it does not format "halfway".
     /// </summary>
     internal static class FormatDocumentCommand
     {
-        /// <summary>Editor real (ventana o documento ya abierto): puede tardar en arrancar (Razor/HTML usan LSP).</summary>
+        /// <summary>Real editor (window or already open document): it can take a while to start (Razor/HTML use LSP).</summary>
         public static readonly TimeSpan RealEditorTimeout = TimeSpan.FromSeconds(5);
 
-        /// <summary>Editor invisible: si no se habilita pronto, ese editor no formatea sin ventana (se cachea por extensión).</summary>
+        /// <summary>Invisible editor: if it is not enabled soon, that editor does not format without a window (cached per extension).</summary>
         public static readonly TimeSpan InvisibleEditorTimeout = TimeSpan.FromSeconds(2);
 
         private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);
 
         /// <param name="options">
-        /// Tras formatear se aplican las reglas universales activas (líneas en blanco, espacios finales, salto final),
-        /// en el mismo buffer y antes de que se guarde.
+        /// After formatting, the active universal rules (blank lines, trailing spaces, final line break) are applied
+        /// to the same buffer, before it is saved.
         /// </param>
         public static async Task<EditorFormatOutcome> ExecuteAsync(
             IVsTextView view,
@@ -71,7 +71,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 : EditorFormatOutcome.Unchanged;
         }
 
-        /// <summary>Aplica un grupo de reglas en una sola edición (un solo paso de deshacer).</summary>
+        /// <summary>Applies a group of rules in a single edit (a single undo step).</summary>
         private static void ApplyEdits(
             ITextBuffer buffer,
             string extension,
@@ -99,8 +99,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
         }
 
         /// <summary>
-        /// Espera hasta que el comando Format Document esté soportado y habilitado en la vista.
-        /// Si ya lo está, responde al instante (sin costo).
+        /// Waits until the Format Document command is supported and enabled in the view.
+        /// If it already is, it returns at once (no cost). While waiting it yields the UI thread so the editor can finish initializing.
         /// </summary>
         private static async Task<bool> WaitUntilReadyAsync(IOleCommandTarget commandTarget, TimeSpan timeout, CancellationToken cancellationToken)
         {
@@ -116,7 +116,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 if (stopwatch.Elapsed >= timeout)
                     return false;
 
-                // Ceder el hilo de UI para que el editor pueda terminar de inicializarse.
                 await Task.Delay(PollInterval, cancellationToken);
             }
         }

@@ -10,13 +10,14 @@ using VBSyntaxFactory = Microsoft.CodeAnalysis.VisualBasic.SyntaxFactory;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// 5.1: ordena los miembros de cada clase / módulo / interfaz por tipo (campos, constructores, propiedades…)
-    /// y dentro de cada tipo por acceso (public, internal, protected, private). Orden configurable.
-    /// Para no cambiar el comportamiento:
-    /// - Los campos conservan su orden relativo (el orden de inicialización importa).
-    /// - No toca structs ni tipos con [StructLayout] (el orden de los campos es el layout en memoria).
-    /// - No toca tipos con directivas (#region, #if) entre sus miembros.
-    /// - Dentro del mismo grupo se conserva el orden original.
+    /// 5.1: sorts the members of each class / module / interface by kind (fields, constructors, properties…)
+    /// and within each kind by accessibility (public, internal, protected, private). The order is configurable.
+    /// To keep behavior unchanged:
+    /// - Fields keep their relative order (initialization order matters).
+    /// - Structs and types with [StructLayout] are not touched (field order is the memory layout).
+    /// - Types with directives (#region, #if) between their members are not touched.
+    /// - Within the same group the original order is kept.
+    /// The first member gets no blank line above it; the others do (3.1 / 1.1 adjust it afterwards).
     /// </summary>
     public class ReorganizeMembersRule : ISweepRule
     {
@@ -89,7 +90,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             });
         }
 
-        /// <summary>Devuelve los miembros ordenados, o null si no hay nada que cambiar o no es seguro.</summary>
+        /// <summary>Returns the sorted members, or null if there is nothing to change or it is not safe.</summary>
         private static List<TMember>? Sort<TMember>(
             SyntaxList<TMember> members,
             System.Func<TMember, MemberKind> getKind,
@@ -115,7 +116,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             if (sorted.SequenceEqual(original))
                 return null;
 
-            // El primer miembro no lleva línea en blanco arriba; los demás sí (3.1 / 1.1 ajustan después).
             SyntaxTriviaList firstLeading = original[0].GetLeadingTrivia();
             for (int i = 0; i < sorted.Count; i++)
             {
@@ -133,7 +133,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             return sorted;
         }
 
-        /// <summary>Agrega una línea en blanco al principio si no la tiene (copiando el salto de línea de otro miembro).</summary>
+        /// <summary>Adds a blank line at the start if it has none (copying the line break of another member).</summary>
         private static SyntaxTriviaList WithBlankLine<TMember>(SyntaxTriviaList trivia, TMember sample) where TMember : SyntaxNode
         {
             SyntaxTrivia? endOfLine = sample.GetTrailingTrivia().LastOrDefault(t => IsEndOfLine(t));
@@ -258,7 +258,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             _ => default
         };
 
-        /// <summary>"protected" + "internal" (en cualquier orden) → "protected internal"; "private" + "protected" → "private protected".</summary>
+        /// <summary>"protected" + "internal" (in any order) → "protected internal"; "private" + "protected" → "private protected".</summary>
         private static string NormalizeAccess(List<string> modifiers)
         {
             if (modifiers.Contains("protected") && modifiers.Contains("internal"))

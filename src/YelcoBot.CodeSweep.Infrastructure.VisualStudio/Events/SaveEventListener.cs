@@ -7,8 +7,9 @@ using YelcoBot.CodeSweep.Application.UseCases;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Events
 {
     /// <summary>
-    /// Escucha la Running Document Table y limpia el documento ANTES de guardarlo,
-    /// así lo que se escribe en disco ya está limpio y el documento no queda modificado.
+    /// Listens to the Running Document Table and cleans the document BEFORE it is saved,
+    /// so what is written to disk is already clean and the document is not left modified.
+    /// The save waits for the cleanup to finish (like CodeMaid), and a cleanup failure never prevents the user from saving.
     /// </summary>
     public class SaveEventListener : IVsRunningDocTableEvents3
     {
@@ -39,12 +40,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Events
 
             try
             {
-                // El guardado espera a que termine el cleanup (igual que CodeMaid).
                 ThreadHelper.JoinableTaskFactory.Run(() => _cleanupOnSaveUseCase.ExecuteAsync(filePath!));
             }
             catch (Exception ex)
             {
-                // Un fallo del cleanup nunca debe impedir que el usuario guarde.
                 ex.Log();
             }
 

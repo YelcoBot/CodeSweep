@@ -7,6 +7,10 @@ using static YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout.LayoutSyntax;
 
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
 {
+    /// <summary>
+    /// C# layout analysis. An [assembly: …] attribute is not treated as an attribute end line:
+    /// the blank line that separates it from the namespace is normal.
+    /// </summary>
     internal sealed class CSharpLayoutSyntax : ILayoutSyntax
     {
         public LayoutAnalysis Analyze(SyntaxNode root, SourceText text, MemberKind blankLineKinds)
@@ -43,7 +47,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
                     analysis.CloserLines.Add(LineOf(text, token.SpanStart));
                     break;
 
-                // [assembly: …] no: la línea en blanco que lo separa del namespace es normal.
                 case SyntaxKind.CloseBracketToken when token.Parent is AttributeListSyntax { Target: null } && IsLastOnLine(text, token):
                     analysis.AttributeEndLines.Add(LineOf(text, token.SpanStart));
                     break;
@@ -101,7 +104,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
             }
         }
 
-        /// <summary>Comentario solo en su línea, encima de una sentencia o un miembro (no dentro de argumentos, inicializadores…).</summary>
+        /// <summary>Comment alone on its line, above a statement or a member (not inside arguments, initializers…).</summary>
         private static bool IsCommentAboveStatementOrMember(SourceText text, SyntaxTrivia trivia)
         {
             SyntaxToken token = trivia.Token;

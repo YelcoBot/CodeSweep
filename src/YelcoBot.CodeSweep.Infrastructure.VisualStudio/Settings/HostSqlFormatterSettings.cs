@@ -10,10 +10,13 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Opciones de formato T-SQL que el producto (VS / SSMS) ya tiene en Tools → Options.
-    /// Nada fijo en el código: se leen los manifiestos de Unified Settings registrados ([$RootKey$\SettingsManifests])
-    /// y se toman las propiedades de un manifiesto de SQL (prefijo con "sql", como sqlFormatter.formatting.keywordCasing)
-    /// cuyo nombre es una propiedad de ScriptDOM. Si SSMS agrega opciones en una actualización, CodeSweep las detecta sola.
+    /// T-SQL formatting options the product (VS / SSMS) already has in Tools → Options.
+    /// Nothing is hard-coded: the registered Unified Settings manifests ([$RootKey$\SettingsManifests]) are read
+    /// and the properties of a SQL manifest (prefix with "sql", like sqlFormatter.formatting.keywordCasing) whose name
+    /// is a ScriptDOM property are taken. Manifests of CodeSweep and same-named options of other editors (like
+    /// indentationSize) are ignored. If SSMS adds options in an update, CodeSweep detects them by itself.
+    /// Only VS 2026 / SSMS 22+ have Unified Settings; VS 2022 has no SQL formatting options. A malformed collection
+    /// means no product options (the CodeSweep ones are used).
     /// </summary>
     internal sealed class HostSqlFormatterSettings
     {
@@ -28,7 +31,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         private static readonly HashSet<string> OptionNames = new HashSet<string>(
             SqlFormatterCatalog.Options.Select(o => o.Name), StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>Una sola detección por sesión: la usan las opciones y el paquete (visibilidad en Tools → Options).</summary>
+        /// <summary>A single detection per session: used by the options and the package (visibility in Tools → Options).</summary>
         public static readonly HostSqlFormatterSettings Shared = new HostSqlFormatterSettings();
 
         private readonly AsyncLazy<IReadOnlyDictionary<string, HostSetting>> _settings;
@@ -38,14 +41,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             _settings = new AsyncLazy<IReadOnlyDictionary<string, HostSetting>>(DiscoverAsync, ThreadHelper.JoinableTaskFactory);
         }
 
-        /// <summary>Propiedad de ScriptDOM → opción del producto (moniker y valor por defecto).</summary>
+        /// <summary>ScriptDOM property → product option (moniker and default value).</summary>
         public Task<IReadOnlyDictionary<string, HostSetting>> GetAsync() => _settings.GetValueAsync();
 
         private static async Task<IReadOnlyDictionary<string, HostSetting>> DiscoverAsync()
         {
             Dictionary<string, HostSetting> result = new Dictionary<string, HostSetting>(StringComparer.OrdinalIgnoreCase);
 
-            // Solo VS 2026 / SSMS 22+ tienen Unified Settings; VS 2022 no tiene opciones de formato SQL.
             if (!VsVersion.HasUnifiedSettings)
                 return result;
 
@@ -82,7 +84,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             }
             catch (ArgumentException)
             {
-                // Colección mal formada: sin opciones del producto (se usan las de CodeSweep).
             }
 
             return paths;
@@ -109,7 +110,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
                 string prefix = moniker.Split('.')[0];
                 string name = moniker.Substring(moniker.LastIndexOf('.') + 1);
 
-                // Solo manifiestos de SQL (no los de CodeSweep ni opciones homónimas de otros editores, como indentationSize).
                 if (prefix.IndexOf("sql", StringComparison.OrdinalIgnoreCase) < 0
                     || prefix.Equals("codeSweep", StringComparison.OrdinalIgnoreCase)
                     || !OptionNames.Contains(name))
@@ -135,7 +135,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         }
     }
 
-    /// <summary>Opción del producto: su clave en settings.json y su valor por defecto en el manifiesto.</summary>
+    /// <summary>Product option: its key in settings.json and its default value in the manifest.</summary>
     internal sealed class HostSetting
     {
         public HostSetting(string moniker, string? defaultValue)

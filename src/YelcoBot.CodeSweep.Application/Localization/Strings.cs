@@ -4,15 +4,16 @@ using System.Resources;
 namespace YelcoBot.CodeSweep.Application.Localization
 {
     /// <summary>
-    /// Textos de la extensión en inglés (Strings.resx) y español (Strings.es.resx).
-    /// El idioma sale de VS: el paquete asigna <see cref="Culture"/> al cargar.
+    /// Extension texts in English (Strings.resx) and Spanish (Strings.es.resx).
+    /// The language comes from VS: the package sets <see cref="Culture"/> when it loads.
+    /// The constants are keys of texts with placeholders ({0}, {1}…): use them with <see cref="Format"/>.
     /// </summary>
     public static class Strings
     {
         private static readonly ResourceManager Manager =
             new ResourceManager("YelcoBot.CodeSweep.Application.Localization.Strings", typeof(Strings).Assembly);
 
-        /// <summary>Idioma de la interfaz de VS. Null = CurrentUICulture del hilo.</summary>
+        /// <summary>VS UI language. Null = the thread's CurrentUICulture.</summary>
         public static CultureInfo? Culture { get; set; }
 
         public static string Get(string key) => Manager.GetString(key, Culture) ?? key;
@@ -20,7 +21,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
         public static string Format(string key, params object[] args) =>
             string.Format(Culture ?? CultureInfo.CurrentUICulture, Get(key), args);
 
-        // Menús
         public static string CommandCleanupActiveDocument => Get(nameof(CommandCleanupActiveDocument));
 
         public static string CommandCleanupOpenCode => Get(nameof(CommandCleanupOpenCode));
@@ -31,7 +31,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string CommandCleanupSelectedCode => Get(nameof(CommandCleanupSelectedCode));
 
-        // Progreso
         public static string ProgressActiveDocument => Get(nameof(ProgressActiveDocument));
 
         public static string ProgressOpenDocuments => Get(nameof(ProgressOpenDocuments));
@@ -40,7 +39,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string ProgressSolution => Get(nameof(ProgressSolution));
 
-        // Confirmaciones
         public static string CommonContinue => Get(nameof(CommonContinue));
 
         public static string SolutionConfirmTitle => Get(nameof(SolutionConfirmTitle));
@@ -57,7 +55,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string SelectedItemsOptionCancel => Get(nameof(SelectedItemsOptionCancel));
 
-        // Tipos de contenedor
         public static string KindSolution => Get(nameof(KindSolution));
 
         public static string KindSolutionFolder => Get(nameof(KindSolutionFolder));
@@ -66,7 +63,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string KindFolder => Get(nameof(KindFolder));
 
-        // Resumen y errores
         public static string SummaryTitle => Get(nameof(SummaryTitle));
 
         public static string SummaryCancelled => Get(nameof(SummaryCancelled));
@@ -85,7 +81,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string EditorCannotFormat => Get(nameof(EditorCannotFormat));
 
-        // Con formato ({0}, {1}…): usar Format(nameof(...), args)
         public const string SelectedItemsOptionNo = nameof(SelectedItemsOptionNo);
         public const string SelectedItemsContainerLine = nameof(SelectedItemsContainerLine);
         public const string SelectedItemsMore = nameof(SelectedItemsMore);

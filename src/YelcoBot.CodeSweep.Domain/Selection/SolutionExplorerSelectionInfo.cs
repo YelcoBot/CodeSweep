@@ -1,6 +1,6 @@
 namespace YelcoBot.CodeSweep.Domain.Selection
 {
-    /// <summary>Contenedor seleccionado en el Explorador de soluciones (solución, proyecto, carpeta).</summary>
+    /// <summary>Container selected in Solution Explorer (solution, project, folder).</summary>
     public sealed class SelectedContainer
     {
         public string Kind { get; }
@@ -17,17 +17,17 @@ namespace YelcoBot.CodeSweep.Domain.Selection
         }
     }
 
-    /// <summary>Qué hay en la selección del Explorador de soluciones: archivos sueltos y contenedores.</summary>
+    /// <summary>What the Solution Explorer selection contains: loose files and containers.</summary>
     public sealed class SolutionExplorerSelectionInfo
     {
-        /// <summary>Archivos seleccionados directamente (incluye sus hijos, ej. Default.aspx → .aspx.cs / .designer.cs).</summary>
+        /// <summary>Files selected directly (includes their children, e.g. Default.aspx → .aspx.cs / .designer.cs).</summary>
         public IReadOnlyList<string> SelectedFilePaths { get; }
 
         public IReadOnlyList<SelectedContainer> Containers { get; }
 
         public int SelectedFileCount => SelectedFilePaths.Count;
 
-        /// <summary>Hay al menos un contenedor (solución, carpeta de solución, proyecto o carpeta): se pide confirmación.</summary>
+        /// <summary>There is at least one container (solution, solution folder, project or folder): confirmation is asked.</summary>
         public bool HasContainers => Containers.Count > 0;
 
         public SolutionExplorerSelectionInfo(IReadOnlyList<string> selectedFilePaths, IReadOnlyList<SelectedContainer> containers)

@@ -1,8 +1,8 @@
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Claves de Unified Settings: deben coincidir con las propiedades de CodeSweep.registration.json
-    /// (son las que VS escribe en settings.json).
+    /// Unified Settings keys: they must match the properties in CodeSweep.registration.json
+    /// (they are the ones VS writes to settings.json).
     /// </summary>
     internal static class SettingKeys
     {
@@ -81,7 +81,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         public const string IncludeSql = FileTypes + "includeSql";
         public const string FormatSql = Sql + "formatSql";
 
-        /// <summary>codeSweep.sqlFormatter.formatting.keywordCasing (igual que en CodeSweep.registration.json).</summary>
+        /// <summary>codeSweep.sqlFormatter.formatting.keywordCasing (same as in CodeSweep.registration.json).</summary>
         public static string SqlFormatter(Domain.Options.SqlFormatterOption option)
             => "codeSweep.sqlFormatter." + option.Group + "." + char.ToLowerInvariant(option.Name[0]) + option.Name.Substring(1);
 

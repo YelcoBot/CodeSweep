@@ -4,7 +4,7 @@ using Microsoft.SqlServer.TransactSql.ScriptDom;
 
 namespace YelcoBot.CodeSweep.SqlEngine
 {
-    /// <summary>Resultado de formatear (viaja entre AppDomains: solo tipos serializables).</summary>
+    /// <summary>Formatting result (it travels between AppDomains: serializable types only).</summary>
     [Serializable]
     public sealed class SqlFormatResult
     {
@@ -12,20 +12,20 @@ namespace YelcoBot.CodeSweep.SqlEngine
 
         public string Text { get; set; } = string.Empty;
 
-        /// <summary>Error de sintaxis (línea, columna, mensaje de ScriptDOM en el idioma de la interfaz).</summary>
+        /// <summary>Syntax error (line, column, ScriptDOM message in the UI language).</summary>
         public int ErrorLine { get; set; }
 
         public int ErrorColumn { get; set; }
 
         public string? ErrorMessage { get; set; }
 
-        /// <summary>El resultado se descartó: perdería comentarios o no sería T-SQL válido.</summary>
+        /// <summary>The result was discarded: it would lose comments or would not be valid T-SQL.</summary>
         public bool Discarded { get; set; }
     }
 
     /// <summary>
-    /// Lo que ve el AppDomain principal: solo tipos simples. Así ese dominio nunca carga ScriptDOM ni EditorConfig
-    /// (en SSMS cargaría el ScriptDOM de SSMS, con la misma identidad).
+    /// What the main AppDomain sees: simple types only. That way that domain never loads ScriptDOM or EditorConfig
+    /// (in SSMS it would load the SSMS ScriptDOM, which has the same identity).
     /// </summary>
     public interface ISqlEngine
     {
@@ -33,29 +33,32 @@ namespace YelcoBot.CodeSweep.SqlEngine
     }
 
     /// <summary>
-    /// Motor de formato T-SQL: ScriptDOM (el mismo motor del "Format SQL" de SSMS) + .editorconfig.
-    /// Se crea en un AppDomain aparte (ver SqlEngineDomain en Infrastructure.Sql).
-    /// Prioridad de cada opción: .editorconfig [*.sql] → <c>settings</c> (opciones del producto o de CodeSweep, ya resueltas).
+    /// T-SQL formatting engine: ScriptDOM (the same engine as the SSMS "Format SQL") plus .editorconfig.
+    /// It is created in a separate AppDomain (see SqlEngineDomain in Infrastructure.Sql).
+    /// Priority of each option: .editorconfig [*.sql] → <c>settings</c> (product or CodeSweep options, already resolved).
     /// </summary>
     public sealed class SqlEngine : MarshalByRefObject, ISqlEngine
     {
         private const SqlVersion DefaultVersion = SqlVersion.Sql170;
 
-        /// <summary>Clave normalizada (sin "_", minúsculas) → propiedad: keyword_casing / KeywordCasing → "keywordcasing".</summary>
+        /// <summary>Normalized key (no "_", lowercase) → property: keyword_casing / KeywordCasing → "keywordcasing".</summary>
         private static readonly Dictionary<string, PropertyInfo> Properties = typeof(SqlScriptGeneratorOptions)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.CanWrite)
             .ToDictionary(p => Normalize(p.Name));
 
-        /// <summary>Vive mientras viva el AppDomain (sin esto, el proxy remoto caduca a los 5 minutos sin uso).</summary>
+        /// <summary>Lives as long as the AppDomain (without this, the remote proxy expires after 5 minutes without use).</summary>
         public override object? InitializeLifetimeService() => null;
 
-        /// <param name="settings">Propiedad de ScriptDOM → valor ("KeywordCasing" → "Uppercase"), ya resuelto por CodeSweep.</param>
+        /// <summary>
+        /// Formats the script. The .editorconfig wins over everything else. For safety, the result must be valid T-SQL
+        /// and keep every comment; otherwise it is discarded.
+        /// </summary>
+        /// <param name="settings">ScriptDOM property → value ("KeywordCasing" → "Uppercase"), already resolved by CodeSweep.</param>
         public SqlFormatResult Format(string text, string filePath, Dictionary<string, string> settings)
         {
             Dictionary<string, string> values = settings.ToDictionary(s => Normalize(s.Key), s => s.Value);
 
-            // 1. .editorconfig gana sobre todo lo demás.
             foreach (KeyValuePair<string, string> property in ReadEditorConfig(filePath))
             {
                 values[Normalize(property.Key)] = property.Value;
@@ -77,7 +80,6 @@ namespace YelcoBot.CodeSweep.SqlEngine
 
             CreateGenerator(version, options).GenerateScript(fragment, out string script);
 
-            // Seguridad: el resultado debe ser T-SQL válido y conservar todos los comentarios.
             TSqlFragment check = TSqlParser.CreateParser(version, true).Parse(new StringReader(script), out IList<ParseError> checkErrors);
             if (checkErrors.Count > 0 || CountComments(check) != CountComments(fragment))
             {
@@ -87,15 +89,17 @@ namespace YelcoBot.CodeSweep.SqlEngine
             return new SqlFormatResult { Success = true, Text = NormalizeLineBreaks(script, DetectLineBreak(text)) };
         }
 
+        /// <summary>
+        /// An unsaved SSMS query window may have no full path: then there is no .editorconfig to read.
+        /// One parser per file, so its cache does not hide an .editorconfig created or changed during the session.
+        /// </summary>
         private IReadOnlyDictionary<string, string> ReadEditorConfig(string filePath)
         {
             try
             {
-                // Una ventana de consulta de SSMS sin guardar puede no tener ruta completa: no hay .editorconfig que leer.
                 if (!Path.IsPathRooted(filePath))
                     return new Dictionary<string, string>();
 
-                // Un parser por archivo: su caché no debe esconder un .editorconfig creado o cambiado durante la sesión.
                 return new EditorConfigParser().Parse(new[] { filePath }).FirstOrDefault()?.Properties ?? new Dictionary<string, string>();
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
@@ -104,7 +108,7 @@ namespace YelcoBot.CodeSweep.SqlEngine
             }
         }
 
-        /// <summary>Asigna la opción si existe y el valor es válido; si no, la ignora (queda el valor de la fuente anterior).</summary>
+        /// <summary>Sets the option if it exists and the value is valid; otherwise ignores it (the value from the previous source stays).</summary>
         private static void Set(SqlScriptGeneratorOptions options, string key, string value)
         {
             if (!Properties.TryGetValue(key, out PropertyInfo? property))
@@ -133,7 +137,7 @@ namespace YelcoBot.CodeSweep.SqlEngine
             return result != null;
         }
 
-        /// <summary>Sql170 → Sql170ScriptGenerator (el generador de la misma versión que el parser).</summary>
+        /// <summary>Sql170 → Sql170ScriptGenerator (the generator of the same version as the parser).</summary>
         private static SqlScriptGenerator CreateGenerator(SqlVersion version, SqlScriptGeneratorOptions options)
         {
             Type? generatorType = typeof(SqlScriptGenerator).Assembly.GetType($"Microsoft.SqlServer.TransactSql.ScriptDom.{version}ScriptGenerator");

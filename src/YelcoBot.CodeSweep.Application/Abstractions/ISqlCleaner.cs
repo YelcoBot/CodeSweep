@@ -4,8 +4,8 @@ using YelcoBot.CodeSweep.Domain.Results;
 namespace YelcoBot.CodeSweep.Application.Abstractions
 {
     /// <summary>
-    /// Limpia archivos .sql en segundo plano: formato con <see cref="ISqlFormatter"/> + reglas universales.
-    /// Si el archivo está abierto se cambia su buffer (el usuario guarda); si no, el archivo en disco.
+    /// Cleans .sql files in the background: formatting with <see cref="ISqlFormatter"/> plus the universal rules.
+    /// If the file is open its buffer is changed (the user saves); otherwise the file on disk.
     /// </summary>
     public interface ISqlCleaner
     {

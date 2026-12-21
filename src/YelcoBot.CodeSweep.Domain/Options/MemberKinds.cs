@@ -1,6 +1,6 @@
 namespace YelcoBot.CodeSweep.Domain.Options
 {
-    /// <summary>Tipos de miembro para las reglas 3.1 (línea en blanco entre miembros) y 5.1 (reorganizar).</summary>
+    /// <summary>Member kinds for rules 3.1 (blank line between members) and 5.1 (reorganize).</summary>
     [Flags]
     public enum MemberKind
     {
@@ -20,7 +20,7 @@ namespace YelcoBot.CodeSweep.Domain.Options
         public const string DefaultOrder = "Fields;Constructors;Properties;Events;Methods;Enums;Types";
         public const string DefaultAccessOrder = "public;internal;protected internal;protected;private protected;private";
 
-        /// <summary>"Methods;Properties" → Methods | Properties. Se ignoran los nombres desconocidos.</summary>
+        /// <summary>"Methods;Properties" → Methods | Properties. Unknown names are ignored.</summary>
         public static MemberKind Parse(string? value)
         {
             MemberKind result = MemberKind.None;
@@ -35,7 +35,7 @@ namespace YelcoBot.CodeSweep.Domain.Options
             return result;
         }
 
-        /// <summary>Lista ordenada; los tipos que falten van al final en el orden por defecto.</summary>
+        /// <summary>Ordered list; missing kinds go at the end in the default order.</summary>
         public static IReadOnlyList<MemberKind> ParseOrder(string? value)
         {
             List<MemberKind> order = new List<MemberKind>();
@@ -50,7 +50,7 @@ namespace YelcoBot.CodeSweep.Domain.Options
             return order;
         }
 
-        /// <summary>Accesos en minúscula ("protected internal"); los que falten van al final en el orden por defecto.</summary>
+        /// <summary>Lowercase accessibilities ("protected internal"); missing ones go at the end in the default order.</summary>
         public static IReadOnlyList<string> ParseAccessOrder(string? value)
         {
             List<string> order = new List<string>();

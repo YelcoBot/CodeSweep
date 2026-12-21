@@ -36,13 +36,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Workspace
             return openDocIds;
         }
 
+        /// <summary>VisualStudioWorkspace.TryApplyChanges must run on the UI thread.</summary>
         public async Task<bool> TryApplyChangesAsync(RoslynSolution newSolution, CancellationToken cancellationToken = default)
         {
             VisualStudioWorkspace? workspace = Workspace;
             if (workspace == null)
                 return false;
 
-            // VisualStudioWorkspace.TryApplyChanges debe ejecutarse en el hilo de UI.
             await Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
             return workspace.TryApplyChanges(newSolution);
         }

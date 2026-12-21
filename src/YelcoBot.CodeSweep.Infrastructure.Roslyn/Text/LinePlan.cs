@@ -4,8 +4,8 @@ using YelcoBot.CodeSweep.Domain.Services.Whitespace;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Text
 {
     /// <summary>
-    /// Junta cambios por línea (quitar líneas en blanco, asegurar una línea en blanco, quitar o reemplazar una línea)
-    /// y los convierte en un solo conjunto de TextChange. Nunca toca lo que protege el <see cref="SyntaxTextGuard"/>.
+    /// Collects per-line changes (remove blank lines, ensure a blank line, remove or replace a line)
+    /// and turns them into a single set of TextChange. Never touches what the <see cref="SyntaxTextGuard"/> protects.
     /// </summary>
     internal sealed class LinePlan
     {
@@ -27,16 +27,16 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Text
 
         public string GetText(int line) => Lines[line].Text;
 
-        /// <summary>Quita las líneas en blanco que siguen inmediatamente a la línea.</summary>
+        /// <summary>Removes the blank lines right after the line.</summary>
         public void RemoveBlankLinesAfter(int line) => _removeBlankLinesAfter.Add(line);
 
-        /// <summary>Quita las líneas en blanco que preceden inmediatamente a la línea.</summary>
+        /// <summary>Removes the blank lines right before the line.</summary>
         public void RemoveBlankLinesBefore(int line) => _removeBlankLinesBefore.Add(line);
 
-        /// <summary>Si la línea anterior no está en blanco, agrega una.</summary>
+        /// <summary>If the previous line is not blank, adds one.</summary>
         public void EnsureBlankLineBefore(int line) => _ensureBlankLineBefore.Add(line);
 
-        /// <summary>Si la línea siguiente no está en blanco, agrega una.</summary>
+        /// <summary>If the next line is not blank, adds one.</summary>
         public void EnsureBlankLineAfter(int line)
         {
             if (line + 1 < Lines.Count && !Lines[line + 1].IsBlank)
@@ -47,9 +47,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Text
 
         public void RemoveLine(int line) => _removeLines.Add(line);
 
-        /// <summary>Reemplaza el texto de la línea (sin su salto de línea).</summary>
+        /// <summary>Replaces the text of the line (without its line break).</summary>
         public void ReplaceLine(int line, string text) => _replaceLines[line] = text;
 
+        /// <summary>Builds the changes sorted by position; insertions (length 0) go before a replacement that starts at the same position.</summary>
         public IReadOnlyList<TextChange> Build()
         {
             HashSet<int> removed = new HashSet<int>(_removeLines);
@@ -104,7 +105,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Text
                 }
             }
 
-            // Inserciones (largo 0) antes que el reemplazo que empieza en la misma posición.
             return changes.OrderBy(c => c.Span.Start).ThenBy(c => c.Span.Length).ToList();
         }
     }

@@ -8,9 +8,10 @@ using YelcoBot.CodeSweep.Infrastructure.Roslyn.Text;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Líneas en blanco de C# y VB:
-    /// 1.4 después de abrir un bloque, 1.5 antes de cerrarlo, 1.6 después de atributos, 1.7 entre llamadas encadenadas (se quitan);
-    /// 3.1 entre miembros, 3.2 alrededor de regiones, 3.3 antes de cada case, 3.4 antes de comentarios, 3.5 después de usings (se asegura una).
+    /// C# and VB blank lines:
+    /// 1.4 after opening a block, 1.5 before closing it, 1.6 after attributes, 1.7 between chained calls (removed);
+    /// 3.1 between members, 3.2 around regions, 3.3 before each case, 3.4 before comments, 3.5 after usings (one is ensured).
+    /// Next to the brace or block that opens or closes, 1.4 and 1.5 take precedence.
     /// </summary>
     public class BlankLineLayoutRule : ISweepRule
     {
@@ -83,7 +84,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             {
                 foreach (int line in analysis.RegionLines)
                 {
-                    // Pegado a la llave / bloque que abre o cierra: ahí mandan 1.4 y 1.5.
                     if (!analysis.OpenerLines.Contains(line - 1))
                     {
                         plan.EnsureBlankLineBefore(line);
@@ -122,7 +122,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
         }
 
         /// <summary>
-        /// No se separa un comentario que va justo después de abrir un bloque, de un case, de otro comentario o de una directiva.
+        /// A comment right after opening a block, a case, another comment or a directive is not separated.
         /// </summary>
         private static bool CanPadComment(LayoutAnalysis analysis, LinePlan plan, int line)
         {

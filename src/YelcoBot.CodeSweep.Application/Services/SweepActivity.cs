@@ -1,8 +1,8 @@
 namespace YelcoBot.CodeSweep.Application.Services
 {
     /// <summary>
-    /// Indica si hay un cleanup en curso. Evita que los guardados que hace el propio cleanup
-    /// (archivos cerrados, estrategia invisible) disparen un "cleanup on save" anidado.
+    /// Tells whether a cleanup is running. Prevents the saves made by the cleanup itself
+    /// (closed files, invisible strategy) from triggering a nested "cleanup on save".
     /// </summary>
     public sealed class SweepActivity
     {

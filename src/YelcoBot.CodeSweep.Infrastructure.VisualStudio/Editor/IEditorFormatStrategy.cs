@@ -6,7 +6,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     public enum EditorFormatOutcome
     {
-        /// <summary>La estrategia no aplica o no pudo formatear: se intenta con la siguiente.</summary>
+        /// <summary>The strategy does not apply or could not format: the next one is tried.</summary>
         NotHandled,
         Unchanged,
         Changed
@@ -16,15 +16,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
     {
         int Order { get; }
 
-        /// <summary>Se ejecuta en el hilo de UI.</summary>
+        /// <summary>Runs on the UI thread.</summary>
         Task<EditorFormatOutcome> TryFormatAsync(string filePath, SweepOptions options, CancellationToken cancellationToken);
     }
 
     internal static class EditorFormatRules
     {
         /// <summary>
-        /// Web Forms con designer y "Regenerate Web Forms designer" activo: se formatean en el editor real
-        /// (ventana), porque al guardar ahí VS regenera el .designer.cs. Todo lo demás, solo en el editor invisible.
+        /// Web Forms with a designer and "Regenerate Web Forms designer" on: formatted in the real editor
+        /// (window), because saving there makes VS regenerate the .designer.cs. Everything else, only in the invisible editor.
         /// </summary>
         public static bool UsesRealEditor(string filePath, SweepOptions options)
         {

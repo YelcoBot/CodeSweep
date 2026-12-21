@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
-    /// <summary>Versión de Visual Studio en la que corre la extensión.</summary>
+    /// <summary>Visual Studio version the extension runs in.</summary>
     public static class VsVersion
     {
         private static readonly Lazy<int> Major = new Lazy<int>(() =>
@@ -18,8 +18,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         });
 
         /// <summary>
-        /// VS 2026 (18.x) o superior: Tools → Options moderno (Unified Settings, settings.json).
-        /// VS 2022 (17.x): Tools → Options clásico (página de propiedades).
+        /// VS 2026 (18.x) or later: modern Tools → Options (Unified Settings, settings.json).
+        /// VS 2022 (17.x): classic Tools → Options (property page).
         /// </summary>
         public static bool HasUnifiedSettings => Major.Value >= 18;
     }

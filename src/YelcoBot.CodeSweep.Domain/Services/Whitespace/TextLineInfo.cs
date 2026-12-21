@@ -1,6 +1,6 @@
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
-    /// <summary>Una línea del archivo: posición absoluta, texto sin el salto de línea y el salto de línea ("" en la última).</summary>
+    /// <summary>A file line: absolute position, text without the line break, and the line break ("" on the last one).</summary>
     public sealed class TextLineInfo
     {
         public TextLineInfo(int start, string text, string lineBreak)

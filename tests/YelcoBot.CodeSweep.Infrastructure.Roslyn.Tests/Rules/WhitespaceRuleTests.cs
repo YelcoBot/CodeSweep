@@ -18,7 +18,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.Rules
             {
                 Project project = workspace.AddProject("TestProject", LanguageNames.CSharp);
 
-                // project.AddDocument (no workspace.AddDocument): así el documento queda en el proyecto con sus referencias.
                 Document document = project.AddDocument("TestDoc.cs", SourceText.From(code));
 
                 WhitespaceRule rule = new WhitespaceRule();

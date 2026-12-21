@@ -11,10 +11,10 @@ using TextEdit = YelcoBot.CodeSweep.Domain.Services.Whitespace.TextEdit;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Sql
 {
     /// <summary>
-    /// Limpia .sql sin abrir editores: formato con ScriptDOM (si está activo) y luego las reglas universales.
-    /// El cálculo corre en segundo plano y en paralelo; el resultado se aplica:
-    /// - Archivo abierto (VS o ventana de consulta de SSMS): en su buffer, en una sola edición. El usuario guarda.
-    /// - Archivo cerrado: en disco, con la misma codificación (y BOM) que tenía.
+    /// Cleans .sql files without opening editors: ScriptDOM formatting (if on) and then the universal rules.
+    /// The computation runs in the background, in parallel and off the UI thread; the result is applied:
+    /// - Open file (VS or SSMS query window): in its buffer, in a single edit. The user saves.
+    /// - Closed file: on disk, with the same encoding (and BOM) it had.
     /// </summary>
     public class VsSqlCleaner : ISqlCleaner
     {
@@ -86,7 +86,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Sql
 
                 string original = file.Text;
 
-                // Formato + reglas universales, fuera del hilo de UI.
                 (string cleaned, string? reason) = await Task.Run(() => Clean(original, filePath, options), cancellationToken);
 
                 if (reason != null)

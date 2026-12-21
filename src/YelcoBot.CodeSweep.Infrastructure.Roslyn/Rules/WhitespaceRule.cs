@@ -8,8 +8,8 @@ using YelcoBot.CodeSweep.Infrastructure.Roslyn.Text;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Reglas universales (1.1, 1.2, 1.3, 2.1, 2.2) en C# y VB, después de formatear.
-    /// Nunca modifica strings multilínea, raw strings, literales XML de VB ni código deshabilitado (#if false / #If False).
+    /// Universal rules (1.1, 1.2, 1.3, 2.1, 2.2) in C# and VB, after formatting.
+    /// Never changes multi-line strings, raw strings, VB XML literals or disabled code (#if false / #If False).
     /// </summary>
     public class WhitespaceRule : ISweepRule
     {

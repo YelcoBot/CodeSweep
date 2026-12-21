@@ -69,8 +69,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
         }
 
         /// <summary>
-        /// SSMS: una ventana de consulta nueva (SQLQuery1.sql) no existe en disco hasta que se guarda;
-        /// igual se limpia, porque el cleaner de SQL trabaja sobre su buffer.
+        /// SSMS: a new query window (SQLQuery1.sql) does not exist on disk until it is saved;
+        /// it is cleaned anyway, because the SQL cleaner works on its buffer.
         /// </summary>
         private static bool IsUnsavedSqlQuery(string path)
         {
@@ -97,8 +97,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
         }
 
         /// <summary>
-        /// Lo seleccionado en el Explorador de soluciones: solución, carpetas de solución, proyectos,
-        /// carpetas o archivos (también selección múltiple). Se recorre de forma recursiva.
+        /// The Solution Explorer selection: solution, solution folders, projects,
+        /// folders or files (multiple selection too). It is walked recursively.
         /// </summary>
         private static async Task<IReadOnlyList<string>> GetSelectedItemsFilePathsAsync(CancellationToken cancellationToken)
         {
@@ -142,7 +142,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
             {
                 if (item.Type == SolutionItemType.PhysicalFile)
                 {
-                    // El archivo y sus hijos (Default.aspx → .aspx.cs / .designer.cs).
                     if (!string.IsNullOrWhiteSpace(item.FullPath))
                     {
                         selectedFiles.Add(item.FullPath!);
@@ -204,6 +203,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
             }
         }
 
+        /// <summary>Files can have children too (e.g. Default.aspx → Default.aspx.cs / .designer.cs).</summary>
         private static void CollectPhysicalFiles(SolutionItem item, List<string> paths)
         {
             foreach (SolutionItem? child in item.Children)
@@ -216,7 +216,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                     paths.Add(child.FullPath!);
                 }
 
-                // Los archivos pueden tener hijos (ej. Default.aspx → Default.aspx.cs / .designer.cs).
                 CollectPhysicalFiles(child, paths);
             }
         }

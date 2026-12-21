@@ -8,10 +8,11 @@ using YelcoBot.CodeSweep.Infrastructure.Roslyn.Abstractions;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// 5.2 (C#): los accessors de una propiedad, indexer o evento quedan todos en una línea o todos multilínea.
-    /// Si todos tienen como máximo una sentencia, van en una línea ("get { return _edad; }"); si no, todos multilínea.
-    /// No toca accessors con comentarios o directivas adentro, ni los de expresión (get => …) o sin cuerpo (get;).
-    /// En VB Get / Set siempre son multilínea: no aplica.
+    /// 5.2 (C#): the accessors of a property, indexer or event are all on one line or all multi-line.
+    /// If all of them have at most one statement they go on one line ("get { return _age; }"); otherwise all multi-line.
+    /// Accessors with comments or directives inside, expression-bodied (get => …) or bodiless (get;) are not touched.
+    /// In VB Get / Set are always multi-line: it does not apply. Only the multi-line form needs the formatter
+    /// (indentation); on one line the formatter would open the braces again.
     /// </summary>
     public class UniformAccessorsRule : ISweepRule
     {
@@ -47,7 +48,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
                     accessors.Where((_, i) => singleLine[i] != toSingleLine),
                     (original, _) => toSingleLine ? ToSingleLine(original) : ToMultiLine(original));
 
-                // Solo multilínea necesita el formateador (sangría); en una línea el formateador volvería a abrir las llaves.
                 replacements[accessorList] = toSingleLine ? updated : updated.WithAdditionalAnnotations(Formatter.Annotation);
             }
 
@@ -68,7 +68,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             return body.DescendantTrivia().Any(t => !t.IsKind(SyntaxKind.WhitespaceTrivia) && !t.IsKind(SyntaxKind.EndOfLineTrivia));
         }
 
-        /// <summary>get { return _edad; }</summary>
+        /// <summary>get { return _age; }</summary>
         private static AccessorDeclarationSyntax ToSingleLine(AccessorDeclarationSyntax accessor)
         {
             BlockSyntax body = accessor.Body!;
@@ -87,7 +87,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
         /// <summary>
         /// set
         /// {
-        ///     _edad = value;
+        ///     _age = value;
         /// }
         /// </summary>
         private static AccessorDeclarationSyntax ToMultiLine(AccessorDeclarationSyntax accessor)

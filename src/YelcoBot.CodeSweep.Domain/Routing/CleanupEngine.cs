@@ -6,7 +6,7 @@ namespace YelcoBot.CodeSweep.Domain.Routing
         Roslyn,
         Editor,
 
-        /// <summary>T-SQL: se formatea con ScriptDOM en segundo plano, sin abrir editores.</summary>
+        /// <summary>T-SQL: formatted with ScriptDOM in the background, without opening editors.</summary>
         Sql
     }
 }

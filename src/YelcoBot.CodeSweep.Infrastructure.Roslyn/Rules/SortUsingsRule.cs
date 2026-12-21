@@ -9,9 +9,9 @@ using VBSyntaxFactory = Microsoft.CodeAnalysis.VisualBasic.SyntaxFactory;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Ordena los usings (C#: del archivo y de cada namespace) y los Imports (VB).
-    /// C#: global → normales → static → alias. VB: normales → alias → XML.
-    /// En ambos: System.* primero; luego alfabético. El comentario de encabezado del primero se queda arriba.
+    /// Sorts the usings (C#: of the file and of each namespace) and the Imports (VB).
+    /// C#: global → regular → static → alias. VB: regular → alias → XML.
+    /// In both: System.* first, then alphabetical. The header comment of the first one stays on top.
     /// </summary>
     public class SortUsingsRule : ISweepRule
     {
@@ -65,7 +65,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
                 : compilationUnit.WithImports(VBSyntaxFactory.List(KeepHeaderOnTop(imports, sorted)));
         }
 
-        /// <summary>Devuelve la lista ordenada, o null si no hay nada que cambiar o no es seguro reordenar.</summary>
+        /// <summary>Returns the sorted list, or null if there is nothing to change or it is not safe to reorder.</summary>
         private static SyntaxList<UsingDirectiveSyntax>? SortUsings(SyntaxList<UsingDirectiveSyntax> usings)
         {
             if (!CanSort(usings))
@@ -85,13 +85,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             return SyntaxFactory.List(KeepHeaderOnTop(usings, sorted));
         }
 
-        /// <summary>Directivas (#if, #region) entre usings: reordenar rompería la estructura.</summary>
+        /// <summary>Directives (#if, #region) between usings: reordering would break the structure.</summary>
         private static bool CanSort<TNode>(SyntaxList<TNode> usings) where TNode : SyntaxNode
         {
             return usings.Count > 1 && !usings.Skip(1).Any(u => u.GetLeadingTrivia().Any(t => t.IsDirective));
         }
 
-        /// <summary>El header (comentarios encima del primer using) se queda arriba aunque ese using cambie de lugar.</summary>
+        /// <summary>The header (comments above the first using) stays on top even if that using moves.</summary>
         private static List<TNode> KeepHeaderOnTop<TNode>(SyntaxList<TNode> original, List<TNode> sorted) where TNode : SyntaxNode
         {
             SyntaxTriviaList header = original[0].GetLeadingTrivia();

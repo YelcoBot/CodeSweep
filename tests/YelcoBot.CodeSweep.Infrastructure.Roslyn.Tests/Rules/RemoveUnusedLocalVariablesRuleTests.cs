@@ -39,7 +39,6 @@ namespace TestNamespace
                 Project project = workspace.AddProject("TestProject", LanguageNames.CSharp)
                     .WithMetadataReferences(GetMetadataReferences());
 
-                // project.AddDocument (no workspace.AddDocument): así el documento queda en el proyecto con sus referencias.
                 Document document = project.AddDocument("TestDoc.cs", SourceText.From(code));
 
                 RemoveUnusedLocalVariablesRule rule = new RemoveUnusedLocalVariablesRule();

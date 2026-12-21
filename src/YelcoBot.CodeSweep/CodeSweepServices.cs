@@ -18,25 +18,21 @@ using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Workspace;
 namespace YelcoBot.CodeSweep
 {
     /// <summary>
-    /// Arma los servicios de CodeSweep a mano (sin Microsoft.Extensions.DependencyInjection).
-    /// VS y SSMS traen su propia copia de esa librería y redirigen todas las versiones a la suya: con una versión
-    /// distinta a la del producto, el paquete no cargaba (MissingMethodException en SetSite).
-    /// Singletons: una instancia, creada al primer uso. Casos de uso, orquestador y limpiador Roslyn: uno nuevo por uso.
+    /// Builds the CodeSweep services by hand (without Microsoft.Extensions.DependencyInjection).
+    /// VS and SSMS ship their own copy of that library and redirect every version to theirs: with a version
+    /// different from the product's, the package did not load (MissingMethodException in SetSite).
+    /// Singletons: one instance, created on first use. Use cases, orchestrator and Roslyn cleaner: a new one per use.
     /// </summary>
     internal sealed class CodeSweepServices
     {
-        // Domain / Application
         private readonly Lazy<GeneratedCodeDetector> _generatedCodeDetector;
         private readonly Lazy<DocumentRouter> _documentRouter;
         private readonly Lazy<SweepActivity> _sweepActivity;
 
-        // Roslyn
         private readonly Lazy<DocumentSweeper> _documentSweeper;
 
-        // SQL
         private readonly Lazy<ISqlFormatter> _sqlFormatter;
 
-        // Visual Studio
         private readonly Lazy<IWorkspaceAccessor> _workspaceAccessor;
         private readonly Lazy<ILooseFileStore> _looseFileStore;
         private readonly Lazy<IEditorContext> _editorContext;
@@ -123,9 +119,9 @@ namespace YelcoBot.CodeSweep
             return new RoslynCodeCleaner(_workspaceAccessor.Value, _documentSweeper.Value, _generatedCodeDetector.Value, _looseFileStore.Value);
         }
 
+        /// <summary>The execution order comes from ISweepRule.Order (DocumentSweeper sorts them).</summary>
         private static DocumentSweeper CreateDocumentSweeper()
         {
-            // El orden de ejecución lo da ISweepRule.Order (DocumentSweeper ordena).
             ISweepRule[] rules =
             {
                 new RemoveUnusedMethodsRule(new MarkupIdentifierIndex(), new SolutionNameIndex()),
@@ -144,10 +140,12 @@ namespace YelcoBot.CodeSweep
             return new DocumentSweeper(rules);
         }
 
+        /// <summary>
+        /// The order comes from IEditorFormatStrategy.Order (VsEditorFormatter sorts them). The window strategy is the same
+        /// instance in the list and as a separate parameter (the formatter uses it alone when the user accepts it).
+        /// </summary>
         private IEditorFormatter CreateEditorFormatter()
         {
-            // El orden lo da IEditorFormatStrategy.Order (VsEditorFormatter ordena). La de ventana es la misma instancia
-            // en la lista y como parámetro aparte (el formateador la usa sola cuando el usuario lo acepta).
             WindowFormatStrategy windowStrategy = new WindowFormatStrategy();
             IEditorFormatStrategy[] strategies =
             {

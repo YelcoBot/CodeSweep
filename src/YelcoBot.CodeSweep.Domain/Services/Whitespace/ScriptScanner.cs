@@ -3,10 +3,12 @@ using System.Text;
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
     /// <summary>
-    /// Recorre un archivo JS/TS para saber qué líneas están dentro de un template string (`…`, con ${…} anidados)
-    /// o de un string con continuación de línea: ahí los espacios y las líneas en blanco son texto.
-    /// Reconoce comentarios y literales de regex para no confundir sus comillas.
-    /// Si el archivo no termina en un estado coherente, protege todo (no se toca nada).
+    /// Scans a JS/TS file to find which lines are inside a template string (`…`, with nested ${…})
+    /// or a string with line continuation: there spaces and blank lines are text.
+    /// Recognizes comments and regex literals so their quotes are not misread.
+    /// A string, template or regex acts as a value, so a "/" after it is a division; comments are not tokens.
+    /// An unclosed string or regex at the end of a line is a syntax error.
+    /// If the file does not end in a consistent state, everything is protected (nothing is touched).
     /// </summary>
     internal static class ScriptScanner
     {
@@ -22,7 +24,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
             RegexClass
         }
 
-        /// <summary>Tokens después de los cuales "/" abre una regex (y no es una división).</summary>
+        /// <summary>Tokens after which "/" opens a regex (and is not a division).</summary>
         private static readonly HashSet<string> RegexPrefixes = new HashSet<string>
         {
             "(", ",", "=", ":", "[", "!", "&", "|", "?", "{", "}", ";", "+", "-", "*", "%", "<", ">", "~", "^",
@@ -34,7 +36,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
             bool[] result = new bool[lines.Count];
             State state = State.Code;
 
-            // Por cada ${ abierto dentro de un template: cuántas llaves de código hay abiertas dentro de él.
             List<int> templateBraces = new List<int>();
             StringBuilder word = new StringBuilder();
             string? lastToken = null;
@@ -111,8 +112,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
                                 }
                             }
 
-                            // Un string, template o regex funciona como un valor: un "/" después es una división.
-                            // Los comentarios no cuentan como token.
                             if (state is not (State.LineComment or State.BlockComment))
                             {
                                 lastToken = state is State.Code ? c.ToString() : "value";
@@ -200,7 +199,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
                 bool endsInString = IsString(state) && (state == State.Template || EndsWithLineContinuation(line));
                 result[lineIndex] = startsInString || endsInString;
 
-                // Al final de la línea: el comentario de línea termina; un string o regex sin cerrar es un error de sintaxis.
                 if (state is State.LineComment or State.Regex or State.RegexClass
                     || (state is State.SingleQuote or State.DoubleQuote && !endsInString))
                 {
@@ -223,7 +221,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 
         private static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '$';
 
-        /// <summary>Termina en una cantidad impar de "\" (la última escapa el salto de línea).</summary>
+        /// <summary>Ends with an odd number of "\" (the last one escapes the line break).</summary>
         private static bool EndsWithLineContinuation(string line)
         {
             int backslashes = 0;

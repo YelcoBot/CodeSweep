@@ -4,34 +4,34 @@ using YelcoBot.CodeSweep.Domain.Options;
 
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
 {
-    /// <summary>Líneas relevantes del archivo (índices 0-based), calculadas por el lenguaje.</summary>
+    /// <summary>Relevant lines of the file (0-based indexes), computed by the language.</summary>
     internal sealed class LayoutAnalysis
     {
-        /// <summary>Línea que abre un bloque: termina en "{" (C#) o es el encabezado de un bloque (VB: Sub, If, For…).</summary>
+        /// <summary>Line that opens a block: ends with "{" (C#) or is a block header (VB: Sub, If, For…).</summary>
         public List<int> OpenerLines { get; } = new List<int>();
 
-        /// <summary>Línea que cierra un bloque: empieza con "}" (C#) o con End/Next/Loop/Else/Catch/Finally (VB).</summary>
+        /// <summary>Line that closes a block: starts with "}" (C#) or with End/Next/Loop/Else/Catch/Finally (VB).</summary>
         public List<int> CloserLines { get; } = new List<int>();
 
-        /// <summary>Línea donde termina una lista de atributos y sigue el miembro en otra línea.</summary>
+        /// <summary>Line where an attribute list ends and the member follows on another line.</summary>
         public List<int> AttributeEndLines { get; } = new List<int>();
 
-        /// <summary>Línea que empieza con ".Metodo()" de una llamada encadenada.</summary>
+        /// <summary>Line that starts with ".Method()" of a chained call.</summary>
         public List<int> ChainedCallLines { get; } = new List<int>();
 
-        /// <summary>Primera línea (incluye comentarios encima) de un miembro que debe separarse del anterior.</summary>
+        /// <summary>First line (including the comments above) of a member that must be separated from the previous one.</summary>
         public List<int> MemberStartLines { get; } = new List<int>();
 
-        /// <summary>Líneas de #region / #endregion.</summary>
+        /// <summary>#region / #endregion lines.</summary>
         public List<int> RegionLines { get; } = new List<int>();
 
-        /// <summary>Primera línea de cada case (excepto el primero) de un switch / Select Case.</summary>
+        /// <summary>First line of each case (except the first one) of a switch / Select Case.</summary>
         public List<int> CaseStartLines { get; } = new List<int>();
 
-        /// <summary>Líneas con un comentario de una línea que está encima de una sentencia o un miembro.</summary>
+        /// <summary>Lines with a single-line comment above a statement or a member.</summary>
         public List<int> CommentLines { get; } = new List<int>();
 
-        /// <summary>Línea del último using / Imports de cada bloque de usings.</summary>
+        /// <summary>Line of the last using / Imports of each usings block.</summary>
         public List<int> LastUsingLines { get; } = new List<int>();
     }
 
@@ -54,14 +54,14 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
 
         public static int LineOf(SourceText text, int position) => text.Lines.GetLineFromPosition(position).LineNumber;
 
-        /// <summary>El token es lo último de su línea (lo que sigue está en otra línea).</summary>
+        /// <summary>The token is the last thing on its line (what follows is on another line).</summary>
         public static bool IsLastOnLine(SourceText text, SyntaxToken token)
         {
             SyntaxToken next = token.GetNextToken();
             return next.RawKind == 0 || LineOf(text, next.SpanStart) > LineOf(text, token.Span.End);
         }
 
-        /// <summary>El token es lo primero de su línea (solo hay espacios antes).</summary>
+        /// <summary>The token is the first thing on its line (only spaces before it).</summary>
         public static bool IsFirstOnLine(SourceText text, SyntaxToken token)
         {
             TextLine line = text.Lines.GetLineFromPosition(token.SpanStart);
@@ -69,8 +69,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
         }
 
         /// <summary>
-        /// Primera línea de un nodo contando los comentarios que tiene encima. null si encima hay directivas (#if, #region):
-        /// ahí no se agrega nada para no mover código entre directivas.
+        /// First line of a node counting the comments above it. Null if there are directives above it (#if, #region):
+        /// nothing is added there so code is not moved between directives.
         /// </summary>
         public static int? StartLineWithComments(SourceText text, SyntaxNode node)
         {
@@ -90,7 +90,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
             return LineOf(text, position);
         }
 
-        /// <summary>Agrega la línea de inicio de cada miembro (salvo el primero) que debe separarse del anterior.</summary>
+        /// <summary>Adds the start line of each member (except the first one) that must be separated from the previous one.</summary>
         public static void AddMemberStartLines<TMember>(
             LayoutAnalysis analysis,
             SourceText text,

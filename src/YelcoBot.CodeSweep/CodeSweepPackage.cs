@@ -9,22 +9,27 @@ using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings;
 
 namespace YelcoBot.CodeSweep
 {
+    /// <summary>
+    /// CodeSweep package. VS looks for the extension DLLs (Application, Roslyn, Sql…) in its install folder.
+    /// Help → About shows a fixed version, the same as the manifest (the pipeline publishes with the real one).
+    /// The classic Tools → Options page is for VS 2022; in VS 2026 the modern page replaces it (legacyOptionPageId in the registration.json).
+    /// It loads when a solution opens, so the menu texts are in the VS language and "cleanup on save" works without running a command first.
+    /// It also loads at startup: in SSMS there is almost never a solution open (loose query windows), and the SSMS UIContext
+    /// must be active before Tools → Options opens to hide the options of the other languages.
+    /// On load it takes the VS UI language (English or Spanish), restricts SSMS to SQL and shows only the T-SQL formatter
+    /// options the product (VS / SSMS) does not have.
+    /// </summary>
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
-    [ProvideBindingPath] // VS busca las DLLs de la extensión (Application, Roslyn, Sql…) en su carpeta de instalación.
-    // Help → About. Versión fija, igual que la del manifiesto (el pipeline publica con la real).
+    [ProvideBindingPath]
     [InstalledProductRegistration("CodeSweep", "Fast code cleanup for C#, VB, markup and T-SQL (Visual Studio and SSMS)", "1.0.0")]
     [ProvideMenuResource("Menus.ctmenu", 1)]
-    // Tools → Options clásico (VS 2022). En VS 2026 lo reemplaza la página moderna (legacyOptionPageId en el registration.json).
     [ProvideOptionPage(typeof(Options.ClassicOptionsPage), "CodeSweep", "General", 0, 0, true)]
-    // Cargar al abrir una solución: textos del menú en el idioma de VS y "cleanup on save" activo sin usar antes un comando.
     [ProvideAutoLoad(VSConstants.UICONTEXT.SolutionExistsAndFullyLoaded_string, PackageAutoLoadFlags.BackgroundLoad)]
-    // Y al iniciar: en SSMS casi nunca hay solución abierta (ventanas de consulta sueltas), y el UIContext de SSMS
-    // debe estar activo antes de abrir Tools → Options para ocultar las opciones de los demás lenguajes.
     [ProvideAutoLoad(VSConstants.UICONTEXT.ShellInitialized_string, PackageAutoLoadFlags.BackgroundLoad)]
     [Guid(PackageGuids.guidCodeSweepPackageString)]
     public sealed class CodeSweepPackage : ToolkitPackage
     {
-        /// <summary>Los servicios de CodeSweep; null hasta que el paquete termina de cargar.</summary>
+        /// <summary>The CodeSweep services; null until the package finishes loading.</summary>
         internal static CodeSweepServices? Services { get; private set; }
 
         protected override async System.Threading.Tasks.Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
@@ -32,16 +37,13 @@ namespace YelcoBot.CodeSweep
             await base.InitializeAsync(cancellationToken, progress);
             await JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
-            // Idioma de la interfaz de VS (en el hilo principal): inglés o español.
             Strings.Culture = CultureInfo.CurrentUICulture;
 
-            // SSMS: solo SQL. Tools → Options oculta lo demás (visibleWhen en CodeSweep.registration.json).
             if (VsHost.IsSsms)
             {
                 UIContext.FromUIContextGuid(VsHost.SsmsUIContext).IsActive = true;
             }
 
-            // Formateador T-SQL: CodeSweep solo muestra las opciones que el producto (VS / SSMS) no tiene.
             await SqlFormatterVisibility.ApplyAsync();
 
             Services = new CodeSweepServices();

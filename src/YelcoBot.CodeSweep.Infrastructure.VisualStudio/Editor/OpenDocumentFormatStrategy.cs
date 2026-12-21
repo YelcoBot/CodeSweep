@@ -8,7 +8,7 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
-    /// Estrategia 1: el documento ya está abierto → formatear su vista. No se guarda (es el documento del usuario).
+    /// Strategy 1: the document is already open → format its view. It is not saved (it is the user's document).
     /// </summary>
     public class OpenDocumentFormatStrategy : IEditorFormatStrategy
     {

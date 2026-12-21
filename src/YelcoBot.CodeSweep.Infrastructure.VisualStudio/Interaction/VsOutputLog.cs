@@ -3,7 +3,7 @@ using YelcoBot.CodeSweep.Application.Abstractions;
 
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Interaction
 {
-    /// <summary>Escribe en la ventana Output, panel "CodeSweep".</summary>
+    /// <summary>Writes to the Output window, "CodeSweep" pane. Logging never breaks a cleanup.</summary>
     public class VsOutputLog : ISweepLog
     {
         private OutputWindowPane? _pane;
@@ -17,7 +17,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Interaction
             }
             catch (Exception ex)
             {
-                // El log nunca debe romper un cleanup.
                 await ex.LogAsync();
             }
         }

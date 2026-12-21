@@ -6,7 +6,7 @@ namespace YelcoBot.CodeSweep.Application.Abstractions
     {
         Task<IReadOnlyList<string>> GetFilePathsAsync(DocumentSelection selection, CancellationToken cancellationToken = default);
 
-        /// <summary>Describe la selección actual del Explorador de soluciones (archivos sueltos vs. contenedores).</summary>
+        /// <summary>Describes the current Solution Explorer selection (loose files vs. containers).</summary>
         Task<SolutionExplorerSelectionInfo> DescribeSolutionExplorerSelectionAsync(CancellationToken cancellationToken = default);
     }
 }

@@ -11,9 +11,9 @@ using YelcoBot.CodeSweep.Domain.Results;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
-    /// Regenera los .designer.cs de Web Forms con el comando "Convert to Web Application" de VS
-    /// (clic derecho en un .aspx de un proyecto Web Application). No hay API pública para esto:
-    /// se seleccionan los archivos en el Explorador de soluciones y se ejecuta el comando, una vez por proyecto.
+    /// Regenerates the Web Forms .designer.cs files with the VS "Convert to Web Application" command
+    /// (right click on an .aspx of a Web Application project). There is no public API for this:
+    /// the files are selected in Solution Explorer and the command runs once per project.
     /// </summary>
     public class VsWebFormsDesignerGenerator : IWebFormsDesignerGenerator
     {
@@ -34,7 +34,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 return failures;
             }
 
-            // Ubicar cada archivo en su proyecto (hierarchy + itemid).
             List<(string Path, IVsUIHierarchy Hierarchy, uint ItemId)> items = new();
             foreach (string filePath in filePaths)
             {
@@ -52,7 +51,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 }
             }
 
-            // El comando actúa sobre la selección: un proyecto a la vez.
             foreach (IGrouping<IVsUIHierarchy, (string Path, IVsUIHierarchy Hierarchy, uint ItemId)> project in items.GroupBy(i => i.Hierarchy))
             {
                 cancellationToken.ThrowIfCancellationRequested();

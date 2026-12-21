@@ -158,7 +158,7 @@ foreach ($row in $rows) {
 $enumCode = New-Object Text.StringBuilder
 foreach ($name in $enums.Keys) {
     $typeName = Get-EnumTypeName ($properties.Values | Where-Object { $_.PropertyType.Name -eq $name } | Select-Object -First 1).PropertyType
-    [void]$enumCode.Append("    /// <summary>Mismos valores que ScriptDOM ($name).</summary>$nl    public enum $typeName$nl    {$nl")
+    [void]$enumCode.Append("    /// <summary>Same values as ScriptDOM ($name).</summary>$nl    public enum $typeName$nl    {$nl")
     [void]$enumCode.Append((($enums[$name] | ForEach-Object { "        $_" }) -join ",$nl") + "$nl    }$nl$nl")
 }
 
@@ -168,7 +168,7 @@ $generatedBy = 'Generado por tools/SqlFormatter/Update-SqlFormatterOptions.ps1 d
 $catalogFile = @"
 namespace YelcoBot.CodeSweep.Domain.Options
 {
-    /// <summary>Una opción del formateador T-SQL (propiedad de ScriptDOM SqlScriptGeneratorOptions).</summary>
+    /// <summary>A T-SQL formatter option (a ScriptDOM SqlScriptGeneratorOptions property).</summary>
     public sealed class SqlFormatterOption
     {
         public SqlFormatterOption(string name, string group, string defaultValue, string editorConfigKey)
@@ -179,22 +179,22 @@ namespace YelcoBot.CodeSweep.Domain.Options
             EditorConfigKey = editorConfigKey;
         }
 
-        /// <summary>Nombre de la propiedad de ScriptDOM (KeywordCasing).</summary>
+        /// <summary>ScriptDOM property name (KeywordCasing).</summary>
         public string Name { get; }
 
-        /// <summary>Grupo, igual que en SSMS: general, alignment, formatting, indentation, multiline, newLine, spacing.</summary>
+        /// <summary>Group, as in SSMS: general, alignment, formatting, indentation, multiline, newLine, spacing.</summary>
         public string Group { get; }
 
-        /// <summary>Valor por defecto de CodeSweep (se usa cuando ni el .editorconfig ni el producto lo definen).</summary>
+        /// <summary>CodeSweep default value (used when neither the .editorconfig nor the product defines it).</summary>
         public string DefaultValue { get; }
 
-        /// <summary>Clave en .editorconfig, sección [*.sql] (keyword_casing), como la documenta SSMS.</summary>
+        /// <summary>Key in .editorconfig, section [*.sql] (keyword_casing), as documented by SSMS.</summary>
         public string EditorConfigKey { get; }
     }
 
     /// <summary>
-    /// Las opciones del formateador T-SQL (todas las de ScriptDOM $version) con los valores por defecto de CodeSweep.
-    /// Prioridad de cada valor: .editorconfig [*.sql] → opciones del producto (VS / SSMS) si la tiene → opciones de CodeSweep.
+    /// The T-SQL formatter options (all of ScriptDOM $version) with the CodeSweep default values.
+    /// Priority of each value: .editorconfig [*.sql] → product options (VS / SSMS) if it has it → CodeSweep options.
     /// $generatedBy
     /// </summary>
     public static class SqlFormatterCatalog
@@ -213,9 +213,9 @@ $contextsFile = @"
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Un UIContext por opción del formateador T-SQL. El paquete activa el de cada opción que el producto ya tiene
-    /// en Tools → Options (por ejemplo, las sqlFormatter.* de SSMS), y CodeSweep.registration.json la oculta
-    /// con "visibleWhen". $generatedBy
+    /// One UIContext per T-SQL formatter option. The package activates the one of each option the product already has
+    /// in Tools → Options (for example, the SSMS sqlFormatter.* ones), and CodeSweep.registration.json hides it
+    /// with "visibleWhen". $generatedBy
     /// </summary>
     internal static class SqlFormatterUIContexts
     {
@@ -235,7 +235,7 @@ using System.ComponentModel;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Formateador T-SQL en la página clásica (VS 2022). VS no tiene opciones de formato SQL propias: se muestran todas.
+    /// T-SQL formatter on the classic page (VS 2022). VS has no SQL formatting options of its own: all of them are shown.
     /// $generatedBy
     /// </summary>
     public partial class ClassicOptions
@@ -244,7 +244,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 
 $($classic.ToString().TrimEnd())
 
-        /// <summary>Propiedad de ScriptDOM → valor.</summary>
+        /// <summary>ScriptDOM property → value.</summary>
         private Dictionary<string, string> GetSqlFormatterValues()
         {
             return new Dictionary<string, string>

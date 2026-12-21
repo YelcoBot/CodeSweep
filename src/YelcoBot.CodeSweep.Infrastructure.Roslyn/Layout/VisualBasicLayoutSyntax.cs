@@ -7,6 +7,10 @@ using static YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout.LayoutSyntax;
 
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
 {
+    /// <summary>
+    /// VB layout analysis. End …, Next, Loop, Else, ElseIf, Catch and Finally close the previous body.
+    /// An &lt;Assembly: …&gt; attribute is not treated as an attribute end line: the blank line after it is normal.
+    /// </summary>
     internal sealed class VisualBasicLayoutSyntax : ILayoutSyntax
     {
         public LayoutAnalysis Analyze(SyntaxNode root, SourceText text, MemberKind blankLineKinds)
@@ -35,14 +39,12 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
 
             switch (node)
             {
-                // Cierran el cuerpo anterior: End …, Next, Loop, Else, ElseIf, Catch, Finally.
                 case EndBlockStatementSyntax or NextStatementSyntax or LoopStatementSyntax
                     or ElseStatementSyntax or ElseIfStatementSyntax or CatchStatementSyntax or FinallyStatementSyntax
                     when IsFirstOnLine(text, node.GetFirstToken()):
                     analysis.CloserLines.Add(LineOf(text, node.SpanStart));
                     break;
 
-                // <Assembly: …> no: la línea en blanco que lo separa del resto es normal.
                 case AttributeListSyntax attributes when attributes.Parent is not AttributesStatementSyntax
                     && IsLastOnLine(text, attributes.GreaterThanToken):
                     analysis.AttributeEndLines.Add(LineOf(text, attributes.GreaterThanToken.SpanStart));
@@ -93,7 +95,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
             }
         }
 
-        /// <summary>Comentario solo en su línea, encima de una sentencia (en VB los miembros también son sentencias).</summary>
+        /// <summary>Comment alone on its line, above a statement (in VB members are statements too).</summary>
         private static bool IsCommentAboveStatement(SourceText text, SyntaxTrivia trivia)
         {
             SyntaxToken token = trivia.Token;
@@ -107,7 +109,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Layout
             return owner != null && owner.GetFirstToken() == token;
         }
 
-        /// <summary>Encabezado de un bloque (Sub, Class, If, For, Try, Case…): lo que viene después es el cuerpo.</summary>
+        /// <summary>Header of a block (Sub, Class, If, For, Try, Case…): what comes after it is the body.</summary>
         private static SyntaxNode? GetBeginStatement(SyntaxNode node) => node switch
         {
             MethodBlockBaseSyntax block => block.BlockStatement,

@@ -9,9 +9,9 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
-    /// Estrategia 3: abrir en el editor real → formatear → guardar → cerrar.
-    /// Automático SOLO para Web Forms con "Regenerate Web Forms designer" activo (al guardar en el editor real VS regenera el designer).
-    /// Para el resto, solo si el usuario lo acepta cuando el editor invisible no pudo (ver VsEditorFormatter).
+    /// Strategy 3: open in the real editor → format → save → close.
+    /// Automatic ONLY for Web Forms with "Regenerate Web Forms designer" on (saving in the real editor makes VS regenerate the designer).
+    /// For the rest, only if the user accepts it when the invisible editor could not (see VsEditorFormatter).
     /// </summary>
     public class WindowFormatStrategy : IEditorFormatStrategy
     {
@@ -24,12 +24,14 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 : Task.FromResult(EditorFormatOutcome.NotHandled);
         }
 
-        /// <summary>Formatea en el editor real sin importar el tipo de archivo (el usuario lo pidió).</summary>
+        /// <summary>
+        /// Formats in the real editor whatever the file type (the user asked for it). A document the user already had open
+        /// is never closed. The text view is created when the frame is shown.
+        /// </summary>
         public async Task<EditorFormatOutcome> FormatInEditorAsync(string filePath, SweepOptions options, CancellationToken cancellationToken)
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
 
-            // Nunca cerrar un documento que el usuario ya tenía abierto.
             if (VsShellUtilities.IsDocumentOpen(ServiceProvider.GlobalProvider, filePath, Guid.Empty, out _, out _, out _))
                 return EditorFormatOutcome.NotHandled;
 
@@ -46,7 +48,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 
             try
             {
-                // La vista de texto se crea al mostrar el frame.
                 frame.Show();
 
                 IVsTextView? view = VsShellUtilities.GetTextView(frame);

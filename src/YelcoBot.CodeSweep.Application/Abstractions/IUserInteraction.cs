@@ -2,7 +2,7 @@ using YelcoBot.CodeSweep.Domain.Results;
 
 namespace YelcoBot.CodeSweep.Application.Abstractions
 {
-    /// <summary>Respuesta de un diálogo Sí / No / Cancelar.</summary>
+    /// <summary>Answer of a Yes / No / Cancel dialog.</summary>
     public enum UserChoice
     {
         Yes,
@@ -14,7 +14,7 @@ namespace YelcoBot.CodeSweep.Application.Abstractions
     {
         Task<bool> ConfirmAsync(string title, string message);
 
-        /// <summary>Diálogo Sí / No / Cancelar. Cerrar el diálogo equivale a Cancelar.</summary>
+        /// <summary>Yes / No / Cancel dialog. Closing the dialog counts as Cancel.</summary>
         Task<UserChoice> AskYesNoCancelAsync(string title, string message);
 
         Task ShowSummaryAsync(SweepSummary summary);

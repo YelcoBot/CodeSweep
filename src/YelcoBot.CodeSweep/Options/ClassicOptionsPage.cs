@@ -5,9 +5,9 @@ using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings;
 namespace YelcoBot.CodeSweep.Options
 {
     /// <summary>
-    /// Página clásica de Tools → Options para VS 2022.
-    /// En VS 2026 la reemplaza la página moderna: CodeSweep.registration.json declara
-    /// "legacyOptionPageId" con este mismo GUID.
+    /// Classic Tools → Options page for VS 2022.
+    /// In VS 2026 the modern page replaces it: CodeSweep.registration.json declares
+    /// "legacyOptionPageId" with this same GUID.
     /// </summary>
     [ComVisible(true)]
     [Guid(PageGuid)]

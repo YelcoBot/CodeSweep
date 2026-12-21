@@ -15,10 +15,10 @@ using OleServiceProvider = Microsoft.VisualStudio.OLE.Interop.IServiceProvider;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
-    /// Estrategia 2: documento cerrado → cargarlo con IVsInvisibleEditorManager (sin ventana),
-    /// crear una vista oculta, formatear, guardar y liberar. Es la vía para todos los archivos del editor,
-    /// excepto los Web Forms que deben pasar por el editor real (ver EditorFormatRules).
-    /// Si para una extensión no funciona, se recuerda para no reintentar (y se informa en el resumen; no se abren ventanas).
+    /// Strategy 2: closed document → load it with IVsInvisibleEditorManager (no window),
+    /// create a hidden view, format, save and release. It is the path for all editor files,
+    /// except the Web Forms that must go through the real editor (see EditorFormatRules).
+    /// If it does not work for an extension, that is remembered so it is not retried (and reported in the summary; no windows are opened).
     /// </summary>
     public class InvisibleEditorFormatStrategy : IEditorFormatStrategy
     {
@@ -102,6 +102,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
             }
         }
 
+        /// <summary>Uses the editable document roles, so the language services hook up their commands (formatting included).</summary>
         private static IVsTextView? CreateHiddenView(
             IVsTextLines textLines,
             IVsEditorAdaptersFactoryService adapters,
@@ -111,7 +112,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 
             OleServiceProvider oleServiceProvider = (OleServiceProvider)Package.GetGlobalService(typeof(OleServiceProvider));
 
-            // Roles de documento editable: así los servicios de lenguaje enganchan sus comandos (formato incluido).
             ITextViewRoleSet roles = editorFactory.CreateTextViewRoleSet(
                 PredefinedTextViewRoles.Document,
                 PredefinedTextViewRoles.Editable,

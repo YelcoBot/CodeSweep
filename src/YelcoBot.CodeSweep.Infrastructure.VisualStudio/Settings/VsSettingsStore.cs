@@ -5,9 +5,9 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
 {
     /// <summary>
-    /// Opciones de CodeSweep según la versión de VS:
-    /// - VS 2026+: settings.json (Unified Settings, Tools → Options moderno). Clave ausente = default.
-    /// - VS 2022: página clásica de Tools → Options (ClassicOptions).
+    /// CodeSweep options according to the VS version:
+    /// - VS 2026+: settings.json (Unified Settings, modern Tools → Options). Missing key = default.
+    /// - VS 2022: classic Tools → Options page (ClassicOptions).
     /// </summary>
     public class VsSettingsStore : ISettingsStore
     {
@@ -113,8 +113,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         }
 
         /// <summary>
-        /// Opciones del formateador T-SQL: las de CodeSweep (o su default) y, encima, las del producto para las que tiene
-        /// (valor guardado en settings.json o el default de su manifiesto). El .editorconfig gana después, en el motor.
+        /// T-SQL formatter options: the CodeSweep ones (or their default) and, on top, the product ones for those it has
+        /// (value saved in settings.json or the default of its manifest). The .editorconfig wins later, in the engine.
         /// </summary>
         private static async Task<Dictionary<string, string>> ResolveSqlFormatterAsync(JObject settings)
         {
@@ -137,9 +137,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             return values;
         }
 
+        /// <summary>From code only "cleanup on save" is changed (menu button); the rest is edited in Tools → Options.</summary>
         public async Task SaveOptionsAsync(SweepOptions options)
         {
-            // Desde código solo se cambia "cleanup on save" (botón del menú); el resto se edita en Tools → Options.
             if (!VsVersion.HasUnifiedSettings)
             {
                 ClassicOptions classic = await ClassicOptions.GetLiveInstanceAsync();

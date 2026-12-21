@@ -10,10 +10,10 @@ using YelcoBot.CodeSweep.Domain.Results;
 namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
-    /// Formatea archivos que Roslyn no soporta (aspx, razor, html, xml…) con el editor de VS.
-    /// Secuencial en el hilo de UI; para cada archivo prueba las estrategias en orden:
-    /// documento ya abierto → editor invisible → editor real (solo Web Forms con regeneración del designer).
-    /// Lo que el editor invisible no pudo formatear se lista en un solo mensaje y el usuario decide si usar el editor.
+    /// Formats files Roslyn does not support (aspx, razor, html, xml…) with the VS editor.
+    /// Sequential on the UI thread, yielding it between files so VS stays responsive; for each file it tries the strategies in order:
+    /// already open document → invisible editor → real editor (only Web Forms with designer regeneration).
+    /// What the invisible editor could not format is listed in a single message and the user decides whether to use the editor.
     /// </summary>
     public class VsEditorFormatter : IEditorFormatter
     {
@@ -76,7 +76,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                     summary.Failures.Add(new SweepFailure(filePath, ex.Message));
                 }
 
-                // Ceder el hilo de UI entre archivos para que VS siga respondiendo.
                 await Task.Yield();
             }
 
@@ -91,8 +90,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
         }
 
         /// <summary>
-        /// Un solo mensaje con los archivos que no se pudieron formatear sin abrir el editor.
-        /// Sí → abrir, formatear, guardar y cerrar cada uno. No → quedan en el resumen como no formateados.
+        /// A single message with the files that could not be formatted without opening the editor.
+        /// Yes → open, format, save and close each one. No → they stay in the summary as not formatted.
         /// </summary>
         private async Task HandleNotFormattedAsync(List<string> files, SweepOptions options, SweepSummary summary, IProgress<SweepProgress>? progress, CancellationToken cancellationToken)
         {

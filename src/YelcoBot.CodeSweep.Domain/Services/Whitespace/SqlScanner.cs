@@ -1,10 +1,11 @@
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
     /// <summary>
-    /// Recorre un archivo T-SQL para saber qué líneas están dentro de un string ('…', N'…'), de un identificador
-    /// entre comillas ("…") o entre corchetes ([…]) que ocupan varias líneas: ahí los espacios y las líneas en blanco son texto.
-    /// Reconoce comentarios (-- y /* */ anidados) para no confundir sus comillas.
-    /// Si el archivo no termina en un estado coherente, protege todo (no se toca nada).
+    /// Scans a T-SQL file to find which lines are inside a string ('…', N'…'), a quoted identifier ("…")
+    /// or a bracketed identifier ([…]) spanning several lines: there spaces and blank lines are text.
+    /// Recognizes comments (-- and nested /* */) so their quotes are not misread.
+    /// '' inside a string, and "" and ]] inside identifiers, are the escaped character.
+    /// If the file does not end in a consistent state, everything is protected (nothing is touched).
     /// </summary>
     internal static class SqlScanner
     {
@@ -61,7 +62,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 
                             break;
 
-                        // '' dentro de un string, "" y ]] dentro de identificadores son el carácter escapado.
                         case State.String:
                             state = CloseOrEscape(c, next, '\'', ref i) ? State.Code : state;
                             break;
@@ -74,7 +74,6 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
                             state = CloseOrEscape(c, next, ']', ref i) ? State.Code : state;
                             break;
 
-                        // En T-SQL los comentarios /* */ se pueden anidar.
                         case State.BlockComment:
                             if (c == '/' && next == '*')
                             {
@@ -111,7 +110,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 
         private static bool IsText(State state) => state is State.String or State.QuotedIdentifier or State.BracketIdentifier;
 
-        /// <summary>true si el carácter cierra; si está duplicado es un escape y se salta.</summary>
+        /// <summary>True if the character closes; if it is doubled it is an escape and is skipped.</summary>
         private static bool CloseOrEscape(char c, char next, char closing, ref int i)
         {
             if (c != closing)

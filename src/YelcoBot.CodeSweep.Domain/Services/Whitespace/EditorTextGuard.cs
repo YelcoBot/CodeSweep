@@ -3,10 +3,10 @@ using System.Text.RegularExpressions;
 namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 {
     /// <summary>
-    /// Protección para los archivos que formatea el editor de VS (aspx, html, xml, css, js…), por línea:
-    /// - JS/TS: líneas dentro de template strings (`…`) o strings con continuación de línea.
-    /// - SQL: líneas dentro de strings, identificadores "…" o […] de varias líneas.
-    /// - Resto: bloques donde los saltos de línea son contenido: &lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt; y CDATA.
+    /// Per-line protection for the files formatted by the VS editor (aspx, html, xml, css, js…):
+    /// - JS/TS: lines inside template strings (`…`) or strings with line continuation.
+    /// - SQL: lines inside multi-line strings and "…" or […] identifiers.
+    /// - Others: blocks where line breaks are content: &lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt; and CDATA.
     /// </summary>
     public sealed class EditorTextGuard : ITextGuard
     {
@@ -45,7 +45,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
 
         public bool CanTrimLineEnd(int lineIndex) => !_protectedLines[lineIndex];
 
-        /// <summary>Desde la línea que abre el bloque hasta la que lo cierra, ambas incluidas.</summary>
+        /// <summary>From the line that opens the block to the line that closes it, both included.</summary>
         private static bool[] FindProtectedBlockLines(IReadOnlyList<string> lines)
         {
             bool[] result = new bool[lines.Count];
@@ -73,7 +73,7 @@ namespace YelcoBot.CodeSweep.Domain.Services.Whitespace
             return result;
         }
 
-        /// <summary>Bloque protegido que se abre en esta línea y no se cierra en ella (-1 si ninguno).</summary>
+        /// <summary>Protected block opened on this line and not closed on it (-1 if none).</summary>
         private static int FindOpenedBlock(string line)
         {
             for (int b = 0; b < ProtectedBlocks.Length; b++)

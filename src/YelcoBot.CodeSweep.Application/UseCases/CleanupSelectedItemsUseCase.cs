@@ -10,8 +10,10 @@ using YelcoBot.CodeSweep.Domain.Selection;
 namespace YelcoBot.CodeSweep.Application.UseCases
 {
     /// <summary>
-    /// Limpia lo seleccionado en el Explorador de soluciones: solución, proyectos, carpetas o archivos (recursivo).
-    /// Si la selección incluye algún contenedor, pide confirmación listándolos todos en un solo mensaje.
+    /// Cleans the Solution Explorer selection: solution, projects, folders or files (recursive).
+    /// If the selection includes a container, asks for confirmation listing all of them in a single message:
+    /// Yes = everything, No = only the loose files, Cancel = nothing. With only containers it is Yes / No (No = cancel).
+    /// File counts include only what CodeSweep would process according to File Types.
     /// </summary>
     public class CleanupSelectedItemsUseCase
     {
@@ -43,7 +45,6 @@ namespace YelcoBot.CodeSweep.Application.UseCases
 
             SolutionExplorerSelectionInfo selectionInfo = await _documentProvider.DescribeSolutionExplorerSelectionAsync(cancellationToken);
 
-            // Sin contenedores: lo seleccionado. Con contenedores: Sí = completo, No = solo archivos sueltos, Cancelar = nada.
             DocumentSelection selection = DocumentSelection.SolutionExplorerSelection();
             if (selectionInfo.HasContainers)
             {
@@ -73,7 +74,6 @@ namespace YelcoBot.CodeSweep.Application.UseCases
             string title = Strings.SelectedItemsTitle;
             string message = BuildContainersMessage(selectionInfo, options);
 
-            // Solo contenedores: no hay "solo archivos" posible → Sí / No (No = cancelar).
             if (selectionInfo.SelectedFileCount == 0)
             {
                 return await _userInteraction.ConfirmAsync(title, message + Strings.CommonContinue) ? UserChoice.Yes : UserChoice.Cancel;
@@ -89,7 +89,6 @@ namespace YelcoBot.CodeSweep.Application.UseCases
 
         private string BuildContainersMessage(SolutionExplorerSelectionInfo selectionInfo, SweepOptions options)
         {
-            // Solo cuenta lo que CodeSweep realmente procesaría según File Types.
             List<(SelectedContainer Container, int Files)> containers = selectionInfo.Containers
                 .Select(c => (c, c.FilePaths.Count(p => _documentRouter.Route(p, options) != CleanupEngine.Skip)))
                 .ToList();

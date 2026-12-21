@@ -8,11 +8,13 @@ using VB = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 {
     /// <summary>
-    /// Elimina variables locales sin usar.
-    /// C#: CS0168 (declarada y nunca usada) y CS0219 (asignada con un valor que nunca se lee).
-    /// VB: BC42024 (variable local sin usar) y BC42099 (constante local sin usar).
-    /// Solo elimina declaraciones de una sola variable, sin otras referencias y sin inicializador con efectos
-    /// (llamadas, New), para no romper la compilación ni cambiar el comportamiento.
+    /// Removes unused local variables.
+    /// C#: CS0168 (declared and never used) and CS0219 (assigned a value that is never read).
+    /// VB: BC42024 (unused local variable) and BC42099 (unused local constant).
+    /// Only removes single-variable declarations with no other references and no initializer with side effects
+    /// (calls, New), so the build does not break and behavior does not change. In VB only constant values are removed
+    /// (removing Dim x = Calculate() would also remove the call). With compile errors the analysis is not reliable,
+    /// so nothing is touched.
     /// </summary>
     public class RemoveUnusedLocalVariablesRule : ISweepRule
     {
@@ -35,7 +37,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
 
             ImmutableArray<Diagnostic> diagnostics = semanticModel.GetDiagnostics(cancellationToken: cancellationToken);
 
-            // Con errores de compilación el análisis no es confiable: no tocar nada.
             if (diagnostics.Any(d => d.Severity == DiagnosticSeverity.Error))
                 return document;
 
@@ -82,7 +83,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             if (declarator.Names.Count != 1 || declarator.AsClause is VB.AsNewClauseSyntax)
                 return null;
 
-            // Dim x = Calcular(): quitarla también quitaría la llamada. Solo se quitan valores constantes.
             if (declarator.Initializer != null && !semanticModel.GetConstantValue(declarator.Initializer.Value, cancellationToken).HasValue)
                 return null;
 
@@ -92,7 +92,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
                 : localDeclaration;
         }
 
-        /// <summary>Una reasignación posterior (x = 5) dejaría la referencia huérfana al quitar la declaración.</summary>
+        /// <summary>
+        /// A later reassignment (x = 5) would leave an orphan reference when the declaration is removed.
+        /// VB is case-insensitive, so the comparison is by symbol; the name only filters candidates.
+        /// </summary>
         private static bool IsReferencedElsewhere<TIdentifier>(SyntaxNode declarator, string name, SyntaxNode? scope, SemanticModel semanticModel, CancellationToken cancellationToken)
             where TIdentifier : SyntaxNode
         {
@@ -100,7 +103,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules
             if (symbol == null || scope == null)
                 return true;
 
-            // VB no distingue mayúsculas: se compara por símbolo, el nombre solo filtra candidatos.
             return scope.DescendantNodes()
                 .OfType<TIdentifier>()
                 .Where(identifier => string.Equals(identifier.ToString().Trim('@', '[', ']'), name, System.StringComparison.OrdinalIgnoreCase))

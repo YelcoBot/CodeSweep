@@ -6,7 +6,7 @@ using Task = System.Threading.Tasks.Task;
 
 namespace YelcoBot.CodeSweep.Commands
 {
-    /// <summary>Clic derecho en el Explorador de soluciones → Cleanup Selected Code.</summary>
+    /// <summary>Right click in Solution Explorer → Cleanup Selected Code.</summary>
     [Command(PackageGuids.guidCodeSweepPackageCmdSetString, PackageIds.CleanupSelectedItemsCommandId)]
     internal sealed class CleanupSelectedItemsCommand : BaseCommand<CleanupSelectedItemsCommand>
     {
