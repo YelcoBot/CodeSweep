@@ -10,7 +10,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
     /// Strategy 3: open in the real editor → format → save → close.
-    /// Automatic ONLY for Web Forms with "Regenerate Web Forms designer" on (saving in the real editor makes VS regenerate the designer).
+    /// Automatic ONLY for Web Forms with "Regenerate Web Forms designer" on (saving in the real editor makes VS regenerate the designer);
+    /// those are always saved, even when the formatting changed nothing.
     /// For the rest, only if the user accepts it when the invisible editor could not (see VsEditorFormatter).
     /// </summary>
     public class WindowFormatStrategy : IEditorFormatStrategy
@@ -55,11 +56,33 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                     return EditorFormatOutcome.NotHandled;
 
                 IVsEditorAdaptersFactoryService adapters = await VS.GetMefServiceAsync<IVsEditorAdaptersFactoryService>();
-                return await FormatDocumentCommand.ExecuteAsync(view, adapters, filePath, options, FormatDocumentCommand.RealEditorTimeout, cancellationToken);
+                EditorFormatOutcome outcome = await FormatDocumentCommand.ExecuteAsync(view, adapters, filePath, options, FormatDocumentCommand.RealEditorTimeout, cancellationToken);
+
+                if (outcome != EditorFormatOutcome.NotHandled && EditorFormatRules.UsesRealEditor(filePath, options))
+                {
+                    MarkDirty(frame);
+                }
+
+                return outcome;
             }
             finally
             {
                 frame.CloseFrame((uint)__FRAMECLOSE.FRAMECLOSE_SaveIfDirty);
+            }
+        }
+
+        /// <summary>
+        /// Marks the document as modified so closing the frame always saves it: VS regenerates the .designer.cs
+        /// when it saves a Web Forms file, even when the formatting changed nothing.
+        /// </summary>
+        private static void MarkDirty(IVsWindowFrame frame)
+        {
+            ThreadHelper.ThrowIfNotOnUIThread();
+
+            if (frame.GetProperty((int)__VSFPROPID.VSFPROPID_ExtWindowObject, out object window) == VSConstants.S_OK
+                && window is EnvDTE.Window { Document: EnvDTE.Document document })
+            {
+                document.Saved = false;
             }
         }
     }

@@ -60,10 +60,10 @@ namespace YelcoBot.CodeSweep
             _editorContext = new Lazy<IEditorContext>(() => new VsEditorContext());
             _documentProvider = new Lazy<IDocumentProvider>(() => new VsDocumentProvider(_editorContext.Value));
             _editorFormatter = new Lazy<IEditorFormatter>(CreateEditorFormatter);
-            _webFormsDesignerGenerator = new Lazy<IWebFormsDesignerGenerator>(() => new VsWebFormsDesignerGenerator());
+            _sweepLog = new Lazy<ISweepLog>(() => new VsOutputLog());
+            _webFormsDesignerGenerator = new Lazy<IWebFormsDesignerGenerator>(() => new VsWebFormsDesignerGenerator(_sweepLog.Value));
             _sqlCleaner = new Lazy<ISqlCleaner>(() => new VsSqlCleaner(_sqlFormatter.Value));
             _userInteraction = new Lazy<IUserInteraction>(() => new VsUserInteraction());
-            _sweepLog = new Lazy<ISweepLog>(() => new VsOutputLog());
             _settingsStore = new Lazy<ISettingsStore>(() => new VsSettingsStore());
             _saveEventListener = new Lazy<SaveEventListener>(() => new SaveEventListener(CreateCleanupOnSave()));
         }

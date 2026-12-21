@@ -73,8 +73,6 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string DesignerNotInSolution => Get(nameof(DesignerNotInSolution));
 
-        public static string DesignerCommandNotAvailable => Get(nameof(DesignerCommandNotAvailable));
-
         public static string EditorAskTitle => Get(nameof(EditorAskTitle));
 
         public static string EditorAskQuestion => Get(nameof(EditorAskQuestion));
@@ -91,6 +89,7 @@ namespace YelcoBot.CodeSweep.Application.Localization
         public const string SummaryFailures = nameof(SummaryFailures);
         public const string SummaryStatusBar = nameof(SummaryStatusBar);
         public const string DesignerFailed = nameof(DesignerFailed);
+        public const string DesignerCommandNotAvailable = nameof(DesignerCommandNotAvailable);
         public const string EditorCannotFormatInBackground = nameof(EditorCannotFormatInBackground);
         public const string LogCleanupOnSave = nameof(LogCleanupOnSave);
         public const string EditorAskHeader = nameof(EditorAskHeader);

@@ -38,7 +38,7 @@
   <data name="FailureWorkspaceChanged" xml:space="preserve"><value>Visual Studio rechazó los cambios porque la solución cambió durante la limpieza. Vuelve a ejecutarla.</value></data>
   <data name="DesignerNoSolutionExplorer" xml:space="preserve"><value>El Explorador de soluciones no está disponible.</value></data>
   <data name="DesignerNotInSolution" xml:space="preserve"><value>No se regeneró el designer: el archivo no forma parte de la solución.</value></data>
-  <data name="DesignerCommandNotAvailable" xml:space="preserve"><value>No se regeneró el designer: &apos;Convert to Web Application&apos; no está disponible (solo proyectos Web Application).</value></data>
+  <data name="DesignerCommandNotAvailable" xml:space="preserve"><value>No se regeneró el designer de {0}: &apos;Convert to Web Application&apos; no está activo para esta selección en esta versión de Visual Studio.</value></data>
   <data name="DesignerFailed" xml:space="preserve"><value>No se regeneró el designer: {0}</value></data>
   <data name="EditorCannotFormatInBackground" xml:space="preserve"><value>No se formateó: el editor de Visual Studio para archivos {0} no permite formatear sin abrir una ventana.</value></data>
   <data name="LogCleanupOnSave" xml:space="preserve"><value>Limpieza al guardar: {0}</value></data>

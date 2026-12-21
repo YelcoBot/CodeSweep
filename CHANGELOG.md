@@ -14,6 +14,8 @@
 ### Fixed
 
 - CodeSweep did not load in some SSMS 22 versions (seen in 22.8): `SetSite failed` with `MissingMethodException`. CodeSweep no longer ships `Microsoft.Extensions.DependencyInjection`, whose version had to match the one in each Visual Studio and SSMS version.
+- *Regenerate Web Forms designer*: when Visual Studio does not enable *Convert to Web Application* for the changed files (Visual Studio 2026), the file is skipped with a note in Output → CodeSweep instead of a failure in the summary.
+- *Regenerate Web Forms designer*: the .designer.cs is now regenerated when it is out of date with the markup, even if the formatting did not change the .aspx / .ascx / .master.
 
 ## 1.11.4
 

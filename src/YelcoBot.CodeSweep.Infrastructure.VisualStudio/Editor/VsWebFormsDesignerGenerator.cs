@@ -14,10 +14,18 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
     /// Regenerates the Web Forms .designer.cs files with the VS "Convert to Web Application" command
     /// (right click on an .aspx of a Web Application project). There is no public API for this:
     /// the files are selected in Solution Explorer and the command runs once per project.
+    /// When VS does not enable the command for the selection, the files are skipped with a line in Output → CodeSweep.
     /// </summary>
     public class VsWebFormsDesignerGenerator : IWebFormsDesignerGenerator
     {
         private const string ConvertToWebApplicationCommand = "Project.ConverttoWebApplication";
+
+        private readonly ISweepLog _log;
+
+        public VsWebFormsDesignerGenerator(ISweepLog log)
+        {
+            _log = log;
+        }
 
         public async Task<IReadOnlyList<SweepFailure>> RegenerateAsync(IReadOnlyList<string> filePaths, CancellationToken cancellationToken = default)
         {
@@ -55,20 +63,19 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                bool first = true;
-                foreach ((string _, IVsUIHierarchy hierarchy, uint itemId) in project)
-                {
-                    EXPANDFLAGS flag = first ? EXPANDFLAGS.EXPF_SelectItem : EXPANDFLAGS.EXPF_AddSelectItem;
-                    solutionExplorer.ExpandItem(hierarchy, itemId, flag);
-                    first = false;
-                }
-
                 try
                 {
                     Command command = dte.Commands.Item(ConvertToWebApplicationCommand);
+
+                    Select(solutionExplorer, project.Key, project.Select(i => i.ItemId));
+
                     if (!command.IsAvailable)
                     {
-                        AddFailures(failures, project, Strings.DesignerCommandNotAvailable);
+                        foreach ((string path, _, _) in project)
+                        {
+                            await _log.WriteLineAsync(Strings.Format(Strings.DesignerCommandNotAvailable, path));
+                        }
+
                         continue;
                     }
 
@@ -76,16 +83,22 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 }
                 catch (Exception ex)
                 {
-                    AddFailures(failures, project, Strings.Format(Strings.DesignerFailed, ex.Message));
+                    failures.AddRange(project.Select(i => new SweepFailure(i.Path, Strings.Format(Strings.DesignerFailed, ex.Message))));
                 }
             }
 
             return failures;
         }
 
-        private static void AddFailures(List<SweepFailure> failures, IEnumerable<(string Path, IVsUIHierarchy Hierarchy, uint ItemId)> items, string message)
+        private static void Select(IVsUIHierarchyWindow solutionExplorer, IVsUIHierarchy hierarchy, IEnumerable<uint> itemIds)
         {
-            failures.AddRange(items.Select(i => new SweepFailure(i.Path, message)));
+            bool first = true;
+            foreach (uint itemId in itemIds)
+            {
+                EXPANDFLAGS flag = first ? EXPANDFLAGS.EXPF_SelectItem : EXPANDFLAGS.EXPF_AddSelectItem;
+                solutionExplorer.ExpandItem(hierarchy, itemId, flag);
+                first = false;
+            }
         }
     }
 }
