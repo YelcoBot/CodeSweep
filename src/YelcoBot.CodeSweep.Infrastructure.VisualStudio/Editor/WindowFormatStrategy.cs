@@ -60,7 +60,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 
                 if (outcome != EditorFormatOutcome.NotHandled && EditorFormatRules.UsesRealEditor(filePath, options))
                 {
-                    MarkDirty(frame);
+                    EditorFormatRules.MarkDirty(frame, view, adapters);
                 }
 
                 return outcome;
@@ -68,21 +68,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
             finally
             {
                 frame.CloseFrame((uint)__FRAMECLOSE.FRAMECLOSE_SaveIfDirty);
-            }
-        }
-
-        /// <summary>
-        /// Marks the document as modified so closing the frame always saves it: VS regenerates the .designer.cs
-        /// when it saves a Web Forms file, even when the formatting changed nothing.
-        /// </summary>
-        private static void MarkDirty(IVsWindowFrame frame)
-        {
-            ThreadHelper.ThrowIfNotOnUIThread();
-
-            if (frame.GetProperty((int)__VSFPROPID.VSFPROPID_ExtWindowObject, out object window) == VSConstants.S_OK
-                && window is EnvDTE.Window { Document: EnvDTE.Document document })
-            {
-                document.Saved = false;
             }
         }
     }

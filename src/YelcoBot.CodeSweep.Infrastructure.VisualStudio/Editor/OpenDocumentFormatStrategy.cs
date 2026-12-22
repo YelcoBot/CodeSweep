@@ -9,6 +9,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
 {
     /// <summary>
     /// Strategy 1: the document is already open → format its view. It is not saved (it is the user's document).
+    /// Web Forms with "Regenerate Web Forms designer" on are left modified, so the user's next save regenerates the designer
+    /// even when the formatting changed nothing.
     /// </summary>
     public class OpenDocumentFormatStrategy : IEditorFormatStrategy
     {
@@ -29,7 +31,14 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor
                 return EditorFormatOutcome.NotHandled;
 
             IVsEditorAdaptersFactoryService adapters = await VS.GetMefServiceAsync<IVsEditorAdaptersFactoryService>();
-            return await FormatDocumentCommand.ExecuteAsync(view, adapters, filePath, options, FormatDocumentCommand.RealEditorTimeout, cancellationToken);
+            EditorFormatOutcome outcome = await FormatDocumentCommand.ExecuteAsync(view, adapters, filePath, options, FormatDocumentCommand.RealEditorTimeout, cancellationToken);
+
+            if (outcome != EditorFormatOutcome.NotHandled && EditorFormatRules.UsesRealEditor(filePath, options))
+            {
+                EditorFormatRules.MarkDirty(frame, view, adapters);
+            }
+
+            return outcome;
         }
     }
 }
