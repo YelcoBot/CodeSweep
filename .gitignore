@@ -431,3 +431,6 @@ obj/**/*.vsix
 
 # Versión local del VSIX (ver el comentario en src/YelcoBot.CodeSweep/YelcoBot.CodeSweep.csproj)
 version.local.props
+
+# Notas locales
+/temp/
