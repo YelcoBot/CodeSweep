@@ -12,9 +12,24 @@ namespace YelcoBot.CodeSweep.Domain.Options
 
         public bool EnableFormatDocument { get; set; } = true;
 
+        /// <summary>Unused local functions, unused labels and statements that can never run (after return, throw, break, continue…).</summary>
+        public bool EnableRemoveDeadCode { get; set; } = false;
+
         public const string DefaultUnusedMethodsMarkupExtensions = ".aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml";
 
         public bool EnableRemoveUnusedMethods { get; set; } = false;
+
+        /// <summary>Fields, constants, properties, indexers and events. Shares the accessibility levels and protections of the methods.</summary>
+        public bool EnableRemoveUnusedMembers { get; set; } = false;
+
+        /// <summary>Classes, structs, records, VB modules, interfaces, enums and delegates. Shares the accessibility levels and protections of the methods.</summary>
+        public bool EnableRemoveUnusedTypes { get; set; } = false;
+
+        /// <summary>Keeps types with a base type or an implemented interface (they may be created by reflection, DI or a plug-in scan).</summary>
+        public bool UnusedMethodsProtectInheritingTypes { get; set; } = true;
+
+        /// <summary>True when the global unused-code phase has something to do.</summary>
+        public bool IsUnusedCodePhaseEnabled => EnableRemoveUnusedMethods || EnableRemoveUnusedMembers || EnableRemoveUnusedTypes || EnableRemoveDeadCode;
 
         /// <summary>Accessibility levels are effective: a public method inside a private nested class counts as private.</summary>
         public bool UnusedMethodsIncludePrivate { get; set; } = true;
@@ -195,6 +210,9 @@ namespace YelcoBot.CodeSweep.Domain.Options
             copy.EnableRemoveUnusedUsings = false;
             copy.EnableRemoveUnusedLocalVariables = false;
             copy.EnableRemoveUnusedMethods = false;
+            copy.EnableRemoveUnusedMembers = false;
+            copy.EnableRemoveUnusedTypes = false;
+            copy.EnableRemoveDeadCode = false;
             return copy;
         }
     }

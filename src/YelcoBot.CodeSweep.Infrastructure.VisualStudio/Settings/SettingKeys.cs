@@ -21,8 +21,12 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         public const string RemoveUnusedUsings = Rules + "removeUnusedUsings";
         public const string SortUsings = Rules + "sortUsings";
         public const string FormatDocument = Rules + "formatDocument";
+        public const string RemoveDeadCode = Rules + "removeDeadCode";
 
         public const string RemoveUnusedMethods = UnusedMethods + "removeUnusedMethods";
+        public const string RemoveUnusedMembers = UnusedMethods + "removeUnusedMembers";
+        public const string RemoveUnusedTypes = UnusedMethods + "removeUnusedTypes";
+        public const string UnusedMethodsProtectInheritingTypes = UnusedMethods + "protectInheritingTypes";
         public const string UnusedMethodsIncludePrivate = UnusedMethods + "includePrivate";
         public const string UnusedMethodsIncludePrivateProtected = UnusedMethods + "includePrivateProtected";
         public const string UnusedMethodsIncludeInternal = UnusedMethods + "includeInternal";

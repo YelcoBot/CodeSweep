@@ -9,13 +9,14 @@ using YelcoBot.CodeSweep.Domain.Results;
 using YelcoBot.CodeSweep.Domain.Selection;
 using YelcoBot.CodeSweep.Domain.Services;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Abstractions;
-using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedMethods;
+using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode;
 
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
 {
     /// <summary>
     /// Cleans C#/VB documents in the background on an immutable snapshot of the solution, in two phases:
-    /// 1. Unused methods (<see cref="UnusedMethodsRemover"/>): global, repeated in cycles until nothing is left to remove.
+    /// 1. Unused code (<see cref="UnusedCodeRemover"/>): dead code, methods, members and types; global, repeated in cycles
+    ///    until nothing is left to remove, and checked against the compile errors of the solution after each cycle.
     /// 2. The other rules, once per document and in parallel, on the solution phase 1 left.
     /// A document counts as changed when its final text differs from its original text, so a file changed only in
     /// phase 1 is saved too. All the changes are applied in a single TryApplyChanges; if the run is cancelled, nothing is applied.
@@ -25,20 +26,20 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
         private const int GeneratedHeaderSampleLength = 1024;
 
         private readonly IWorkspaceAccessor _workspaceAccessor;
-        private readonly UnusedMethodsRemover _unusedMethodsRemover;
+        private readonly UnusedCodeRemover _unusedCodeRemover;
         private readonly DocumentSweeper _documentSweeper;
         private readonly GeneratedCodeDetector _generatedCodeDetector;
         private readonly ILooseFileStore _looseFileStore;
 
         public RoslynCodeCleaner(
             IWorkspaceAccessor workspaceAccessor,
-            UnusedMethodsRemover unusedMethodsRemover,
+            UnusedCodeRemover unusedCodeRemover,
             DocumentSweeper documentSweeper,
             GeneratedCodeDetector generatedCodeDetector,
             ILooseFileStore looseFileStore)
         {
             _workspaceAccessor = workspaceAccessor;
-            _unusedMethodsRemover = unusedMethodsRemover;
+            _unusedCodeRemover = unusedCodeRemover;
             _documentSweeper = documentSweeper;
             _generatedCodeDetector = generatedCodeDetector;
             _looseFileStore = looseFileStore;
@@ -68,14 +69,16 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
             ConcurrentBag<SweepFailure> failures = new();
             Dictionary<DocumentId, SourceText> originalTexts;
             Solution workingSolution;
+            IReadOnlyList<string> filesWithoutTypes;
 
             try
             {
                 originalTexts = await ReadOriginalTextsAsync(solution, targetDocumentIds, options, failures, cancellationToken).ConfigureAwait(false);
 
-                UnusedMethodsResult unusedMethods = await _unusedMethodsRemover.RemoveAsync(solution, originalTexts.Keys.ToList(), options, progress, cancellationToken).ConfigureAwait(false);
-                workingSolution = unusedMethods.Solution;
-                foreach (SweepFailure failure in unusedMethods.Failures)
+                UnusedCodeResult unusedCode = await _unusedCodeRemover.RemoveAsync(solution, originalTexts.Keys.ToList(), options, progress, cancellationToken).ConfigureAwait(false);
+                workingSolution = unusedCode.Solution;
+                filesWithoutTypes = unusedCode.FilesWithoutTypes;
+                foreach (SweepFailure failure in unusedCode.Failures)
                 {
                     failures.Add(failure);
                 }
@@ -164,6 +167,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                 if (await _workspaceAccessor.TryApplyChangesAsync(newSolution, cancellationToken))
                 {
                     summary.ChangedFilesCount = changedDocuments.Count;
+                    summary.FilesWithoutTypes.AddRange(filesWithoutTypes);
                 }
                 else
                 {

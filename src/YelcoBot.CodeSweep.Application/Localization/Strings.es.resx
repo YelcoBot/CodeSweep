@@ -35,6 +35,7 @@
   <data name="SummaryDuration" xml:space="preserve"><value>Duración: {0:F2} segundos</value></data>
   <data name="SummaryFailures" xml:space="preserve"><value>Errores: {0}</value></data>
   <data name="SummaryStatusBar" xml:space="preserve"><value>CodeSweep terminó: {0} archivo(s) limpiados.</value></data>
+  <data name="SummaryFilesWithoutTypes" xml:space="preserve"><value>Archivos que quedaron sin tipos (no se borraron): {0}</value></data>
   <data name="FailureWorkspaceChanged" xml:space="preserve"><value>Visual Studio rechazó los cambios porque la solución cambió durante la limpieza. Vuelve a ejecutarla.</value></data>
   <data name="DesignerNoSolutionExplorer" xml:space="preserve"><value>El Explorador de soluciones no está disponible.</value></data>
   <data name="DesignerNotInSolution" xml:space="preserve"><value>No se regeneró el designer: el archivo no forma parte de la solución.</value></data>

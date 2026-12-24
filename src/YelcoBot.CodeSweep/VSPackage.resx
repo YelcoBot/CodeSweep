@@ -18,6 +18,8 @@
   <data name="Setting_SortUsings_Description" xml:space="preserve"><value>System.* first, then alphabetical. C#: global → normal → static → alias. VB: normal → alias → XML.</value></data>
   <data name="Setting_FormatDocument_Title" xml:space="preserve"><value>Format document</value></data>
   <data name="Setting_FormatDocument_Description" xml:space="preserve"><value>Roslyn formatting; respects your .editorconfig.</value></data>
+  <data name="Setting_RemoveDeadCode_Title" xml:space="preserve"><value>Remove dead code inside methods</value></data>
+  <data name="Setting_RemoveDeadCode_Description" xml:space="preserve"><value>Removes unused local functions, unused labels and statements that can never run (after return, throw, break, continue or goto). Keeps labels, local functions and declarations that reachable code uses. Skipped when the file has compile errors.</value></data>
   <data name="Setting_RemoveConsecutiveBlankLines_Title" xml:space="preserve"><value>Remove consecutive blank lines</value></data>
   <data name="Setting_RemoveConsecutiveBlankLines_Description" xml:space="preserve"><value>Keeps at most the configured number of blank lines in a row. Applies to every file type. Never touches strings, template strings, disabled code, &lt;pre&gt;, &lt;textarea&gt;, &lt;script&gt; or CDATA.</value></data>
   <data name="Setting_MaxConsecutiveBlankLines_Title" xml:space="preserve"><value>Maximum consecutive blank lines</value></data>
@@ -96,35 +98,41 @@
   <data name="Category_SqlFormatter_Multiline" xml:space="preserve"><value>Multiline</value></data>
   <data name="Category_SqlFormatter_NewLine" xml:space="preserve"><value>New line</value></data>
   <data name="Category_SqlFormatter_Spacing" xml:space="preserve"><value>Spacing</value></data>
-  <data name="Category_UnusedMethods" xml:space="preserve"><value>Unused methods (C# and VB)</value></data>
+  <data name="Category_UnusedMethods" xml:space="preserve"><value>Unused code (C# and VB)</value></data>
   <data name="Setting_RemoveUnusedMethods_Title" xml:space="preserve"><value>Remove unused methods</value></data>
-  <data name="Setting_RemoveUnusedMethods_Description" xml:space="preserve"><value>Removes methods that nothing in the solution references, for the access levels checked below. Never removes override, abstract, virtual, extern or partial methods, interface implementations, Main, pattern methods (GetEnumerator, Dispose, Deconstruct…) or names used in inactive #if code. Skipped when the file has compile errors.</value></data>
-  <data name="Setting_UnusedMethodsIncludePrivate_Title" xml:space="preserve"><value>Private methods</value></data>
-  <data name="Setting_UnusedMethodsIncludePrivate_Description" xml:space="preserve"><value>C#: private. VB: Private. Effective access counts: a public method of a private nested class is private, and protected in a sealed class is private.</value></data>
-  <data name="Setting_UnusedMethodsIncludePrivateProtected_Title" xml:space="preserve"><value>Private protected methods</value></data>
+  <data name="Setting_RemoveUnusedMethods_Description" xml:space="preserve"><value>Removes methods that nothing in the solution references, for the access levels checked below. Never removes constructors, operators, finalizers, override, abstract, virtual, extern or partial methods, interface implementations, Main, pattern methods (GetEnumerator, Dispose, Deconstruct…) or names used in inactive #if code. Skipped when the file has compile errors.</value></data>
+  <data name="Setting_RemoveUnusedMembers_Title" xml:space="preserve"><value>Remove unused members</value></data>
+  <data name="Setting_RemoveUnusedMembers_Description" xml:space="preserve"><value>Removes fields, constants, properties, indexers and events that nothing references; an assignment, an object initializer or nameof count as a use. In &quot;int a, b, c;&quot; only the unused variable goes. Never removes enum values, record parameters, override / abstract / virtual / extern / partial members, interface implementations, fields whose initializer runs code, fields of structs or StructLayout types, or properties of data types (serialization or EF attributes, DbSet&lt;T&gt;, DTOs, records).</value></data>
+  <data name="Setting_RemoveUnusedTypes_Title" xml:space="preserve"><value>Remove unused types</value></data>
+  <data name="Setting_RemoveUnusedTypes_Description" xml:space="preserve"><value>Removes classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references (a cref counts as a use). Keeps a type when one of its members is used from outside (extension methods, using static, VB modules), and types with Main, controllers, hubs, pages, components, tests, attributes, and types named in markup, strings or #if. A partial type goes only when all its parts are in the selected files and none is generated. Files are never deleted: the summary lists the ones left without types.</value></data>
+  <data name="Setting_UnusedMethodsIncludePrivate_Title" xml:space="preserve"><value>Private</value></data>
+  <data name="Setting_UnusedMethodsIncludePrivate_Description" xml:space="preserve"><value>C#: private. VB: Private. Effective access counts: a public member of a private nested class is private, and protected in a sealed class is private.</value></data>
+  <data name="Setting_UnusedMethodsIncludePrivateProtected_Title" xml:space="preserve"><value>Private protected</value></data>
   <data name="Setting_UnusedMethodsIncludePrivateProtected_Description" xml:space="preserve"><value>C#: private protected. VB: Private Protected. Only derived classes of the same assembly see them.</value></data>
-  <data name="Setting_UnusedMethodsIncludeInternal_Title" xml:space="preserve"><value>Internal methods</value></data>
+  <data name="Setting_UnusedMethodsIncludeInternal_Title" xml:space="preserve"><value>Internal</value></data>
   <data name="Setting_UnusedMethodsIncludeInternal_Description" xml:space="preserve"><value>C#: internal. VB: Friend. Skipped when InternalsVisibleTo points to an assembly that is not in the solution.</value></data>
-  <data name="Setting_UnusedMethodsIncludeProtected_Title" xml:space="preserve"><value>Protected methods</value></data>
+  <data name="Setting_UnusedMethodsIncludeProtected_Title" xml:space="preserve"><value>Protected</value></data>
   <data name="Setting_UnusedMethodsIncludeProtected_Description" xml:space="preserve"><value>C#: protected. VB: Protected. A derived class in another assembly may use them.</value></data>
-  <data name="Setting_UnusedMethodsIncludeProtectedInternal_Title" xml:space="preserve"><value>Protected internal methods</value></data>
+  <data name="Setting_UnusedMethodsIncludeProtectedInternal_Title" xml:space="preserve"><value>Protected internal</value></data>
   <data name="Setting_UnusedMethodsIncludeProtectedInternal_Description" xml:space="preserve"><value>C#: protected internal. VB: Protected Friend. Has the risks of both protected and internal.</value></data>
-  <data name="Setting_UnusedMethodsIncludePublic_Title" xml:space="preserve"><value>Public methods</value></data>
+  <data name="Setting_UnusedMethodsIncludePublic_Title" xml:space="preserve"><value>Public</value></data>
   <data name="Setting_UnusedMethodsIncludePublic_Description" xml:space="preserve"><value>C#: public. VB: Public. Only for applications: in a library, the code that uses them is not in the solution.</value></data>
-  <data name="Setting_UnusedMethodsProtectMarkupReferences_Title" xml:space="preserve"><value>Protect methods referenced from markup</value></data>
-  <data name="Setting_UnusedMethodsProtectMarkupReferences_Description" xml:space="preserve"><value>Keeps every method whose name appears in a markup file under the project folders: XAML Click=&quot;…&quot;, Web Forms OnClick=&quot;…&quot; / SelectMethod=&quot;…&quot;, Razor @onclick=&quot;…&quot;, Ribbon XML onAction=&quot;…&quot;.</value></data>
+  <data name="Setting_UnusedMethodsProtectMarkupReferences_Title" xml:space="preserve"><value>Protect names referenced from markup</value></data>
+  <data name="Setting_UnusedMethodsProtectMarkupReferences_Description" xml:space="preserve"><value>Keeps every method or member whose name appears in a markup file under the project folders: XAML Click=&quot;…&quot; / {Binding Name}, Web Forms OnClick=&quot;…&quot; / SelectMethod=&quot;…&quot;, Razor @onclick=&quot;…&quot;, Ribbon XML onAction=&quot;…&quot;. Types named in markup are always kept.</value></data>
   <data name="Setting_UnusedMethodsMarkupExtensions_Title" xml:space="preserve"><value>Markup extensions</value></data>
-  <data name="Setting_UnusedMethodsMarkupExtensions_Description" xml:space="preserve"><value>Files scanned for method names. Separate with &apos;;&apos;. bin, obj, node_modules, packages and folders that start with a dot are skipped.</value></data>
+  <data name="Setting_UnusedMethodsMarkupExtensions_Description" xml:space="preserve"><value>Files scanned for names. Separate with &apos;;&apos;. bin, obj, node_modules, packages and folders that start with a dot are skipped.</value></data>
   <data name="Setting_UnusedMethodsProtectEventHandlers_Title" xml:space="preserve"><value>Protect event handlers</value></data>
   <data name="Setting_UnusedMethodsProtectEventHandlers_Description" xml:space="preserve"><value>Methods with the (object sender, EventArgs e) signature, and VB methods with a Handles clause.</value></data>
   <data name="Setting_UnusedMethodsProtectNamingConventions_Title" xml:space="preserve"><value>Protect naming conventions</value></data>
   <data name="Setting_UnusedMethodsProtectNamingConventions_Description" xml:space="preserve"><value>Page_*, Application_*, Session_* (Web Forms, Global.asax), OnGet* / OnPost* (Razor Pages), and ShouldSerializeX / ResetX when property X exists.</value></data>
   <data name="Setting_UnusedMethodsProtectFrameworkEntryPoints_Title" xml:space="preserve"><value>Protect framework entry points</value></data>
-  <data name="Setting_UnusedMethodsProtectFrameworkEntryPoints_Description" xml:space="preserve"><value>Non-private methods of MVC / Web API controllers, SignalR hubs, Razor PageModel, Blazor components, Web Forms pages, user controls, master pages, Global.asax and web services; Unity messages (Start, Update, On*…).</value></data>
-  <data name="Setting_UnusedMethodsProtectAttributed_Title" xml:space="preserve"><value>Protect methods with attributes</value></data>
-  <data name="Setting_UnusedMethodsProtectAttributed_Description" xml:space="preserve"><value>[TestMethod], [HttpGet], [WebMethod], [JSInvokable], [OperationContract]… Informative attributes ([Obsolete], [DebuggerStepThrough], [SuppressMessage]…) do not protect.</value></data>
+  <data name="Setting_UnusedMethodsProtectFrameworkEntryPoints_Description" xml:space="preserve"><value>Non-private methods of MVC / Web API controllers, SignalR hubs, Razor PageModel, Blazor components, Web Forms pages, user controls, master pages, Global.asax and web services; Unity messages (Start, Update, On*…) and Unity serialized fields.</value></data>
+  <data name="Setting_UnusedMethodsProtectAttributed_Title" xml:space="preserve"><value>Protect elements with attributes</value></data>
+  <data name="Setting_UnusedMethodsProtectAttributed_Description" xml:space="preserve"><value>[TestMethod], [HttpGet], [WebMethod], [JSInvokable], [OperationContract], [SerializeField]… Informative attributes ([Obsolete], [DebuggerStepThrough], [SuppressMessage]…) do not protect.</value></data>
   <data name="Setting_UnusedMethodsProtectStringReferences_Title" xml:space="preserve"><value>Protect names used in strings</value></data>
-  <data name="Setting_UnusedMethodsProtectStringReferences_Description" xml:space="preserve"><value>Keeps methods whose name appears inside a C# / VB string: reflection (GetMethod(&quot;Name&quot;)), Invoke(&quot;Name&quot;), SelectMethod = &quot;Name&quot;.</value></data>
+  <data name="Setting_UnusedMethodsProtectStringReferences_Description" xml:space="preserve"><value>Keeps methods and members whose name appears inside a C# / VB string: reflection (GetMethod(&quot;Name&quot;)), Invoke(&quot;Name&quot;), SelectMethod = &quot;Name&quot;, DataBindings.Add(&quot;Text&quot;, obj, &quot;Name&quot;). Types named in strings are always kept.</value></data>
+  <data name="Setting_UnusedMethodsProtectInheritingTypes_Title" xml:space="preserve"><value>Protect types that inherit or implement an interface</value></data>
+  <data name="Setting_UnusedMethodsProtectInheritingTypes_Description" xml:space="preserve"><value>Keeps types with a base type or an implemented interface: reflection, dependency injection or a plug-in scan may create them without naming them.</value></data>
   <data name="Setting_SqlFmt_SqlVersion" xml:space="preserve"><value>SQL version</value></data>
   <data name="Setting_SqlFmt_SqlEngineType" xml:space="preserve"><value>SQL engine type</value></data>
   <data name="Setting_SqlFmt_AllowExternalLibraryPaths" xml:space="preserve"><value>Allow external library paths</value></data>

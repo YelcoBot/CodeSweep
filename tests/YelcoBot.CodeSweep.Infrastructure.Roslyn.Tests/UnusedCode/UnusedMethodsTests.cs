@@ -2,20 +2,20 @@ using FluentAssertions;
 using Microsoft.CodeAnalysis;
 using Xunit;
 using YelcoBot.CodeSweep.Domain.Options;
-using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedMethods;
+using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode;
 
-namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedMethods
+namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
 {
-    public class UnusedMethodsRemoverTests
+    public class UnusedMethodsTests
     {
         private static readonly SweepOptions Default = new SweepOptions { EnableRemoveUnusedMethods = true };
 
         private static readonly SweepOptions WithInternal = new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsIncludeInternal = true };
 
-        private static UnusedMethodsRemover CreateRemover() => new UnusedMethodsRemover(new MarkupIdentifierIndex(), new SolutionNameIndex());
+        private static UnusedCodeRemover CreateRemover() => new UnusedCodeRemover(new MarkupIdentifierIndex(), new SolutionNameIndex());
 
         /// <summary>Runs the phase on the given files (all of them when none is given) and returns the resulting solution.</summary>
-        private static async Task<UnusedMethodsResult> RemoveAsync(TestSolution test, SweepOptions options, params string[] selected)
+        private static async Task<UnusedCodeResult> RemoveAsync(TestSolution test, SweepOptions options, params string[] selected)
         {
             IEnumerable<Document> documents = test.Solution.Projects.SelectMany(p => p.Documents);
             List<DocumentId> ids = documents.Where(d => selected.Length == 0 || selected.Contains(d.Name)).Select(d => d.Id).ToList();
@@ -26,7 +26,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedMethods
         {
             using TestSolution test = new TestSolution();
             test.AddProject("TestProject", language, new[] { ("Test", code) }, projectFolder);
-            UnusedMethodsResult result = await RemoveAsync(test, options ?? Default);
+            UnusedCodeResult result = await RemoveAsync(test, options ?? Default);
             return await TestSolution.TextOfAsync(result.Solution, result.Solution.Projects.Single().Documents.Single().Id);
         }
 
@@ -110,7 +110,7 @@ public class Sample
                 ("B.cs", "public class B { internal static void Second() { C.Third(); } }"),
                 ("C.cs", "public class C { internal static void Third() { } public void Kept() { } }"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, WithInternal);
+            UnusedCodeResult result = await RemoveAsync(test, WithInternal);
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("A.cs"))).Should().NotContain("First");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("B.cs"))).Should().NotContain("Second");
@@ -127,7 +127,7 @@ public class Sample
                 ("B.vb", "Public Class B\n    Friend Shared Sub Second()\n        C.Third()\n    End Sub\nEnd Class"),
                 ("C.vb", "Public Class C\n    Friend Shared Sub Third()\n    End Sub\n\n    Public Sub Kept()\n    End Sub\nEnd Class"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, WithInternal);
+            UnusedCodeResult result = await RemoveAsync(test, WithInternal);
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("A.vb"))).Should().NotContain("First");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("B.vb"))).Should().NotContain("Second");
@@ -142,7 +142,7 @@ public class Sample
                 .ToArray();
             using TestSolution test = TestSolution.Create(LanguageNames.CSharp, files);
 
-            UnusedMethodsResult result = await RemoveAsync(test, WithInternal);
+            UnusedCodeResult result = await RemoveAsync(test, WithInternal);
 
             for (int i = 1; i <= 7; i++)
             {
@@ -159,7 +159,7 @@ public class Sample
                 ("D.cs", "public class D { internal static void Start() { Mid(); } internal static void Mid() { Y(); } internal static void Y() { Shared.Bar(); } }"),
                 ("Shared.cs", "public class Shared { internal static void Bar() { } }"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, WithInternal);
+            UnusedCodeResult result = await RemoveAsync(test, WithInternal);
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Shared.cs"))).Should().NotContain("Bar");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("D.cs"))).Should().NotContain("Start").And.NotContain("Mid").And.NotContain("void Y");
@@ -172,7 +172,7 @@ public class Sample
                 ("Part1.cs", "public partial class P { private void Helper() { } private void Used() { } }"),
                 ("Part2.cs", "public partial class P { private void Caller() { Helper(); } public void Run() { Used(); } }"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, Default);
+            UnusedCodeResult result = await RemoveAsync(test, Default);
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Part1.cs"))).Should().NotContain("Helper").And.Contain("Used()");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Part2.cs"))).Should().NotContain("Caller").And.Contain("Run()");
@@ -185,7 +185,7 @@ public class Sample
                 ("Part1.vb", "Partial Public Class P\n    Private Sub Helper()\n    End Sub\nEnd Class"),
                 ("Part2.vb", "Partial Public Class P\n    Private Sub Caller()\n        Helper()\n    End Sub\nEnd Class"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, Default);
+            UnusedCodeResult result = await RemoveAsync(test, Default);
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Part1.vb"))).Should().NotContain("Helper");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Part2.vb"))).Should().NotContain("Caller");
@@ -199,7 +199,7 @@ public class Sample
                 ("A.cs", "public class A { internal static void Target() { } internal static void Other() { } internal static void Unused() { } }"),
                 ("Caller.cs", callerCode));
 
-            UnusedMethodsResult result = await RemoveAsync(test, WithInternal, "A.cs");
+            UnusedCodeResult result = await RemoveAsync(test, WithInternal, "A.cs");
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("A.cs"))).Should().Contain("Target").And.Contain("Other").And.NotContain("Unused");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Caller.cs"))).Should().Be(callerCode);
@@ -212,7 +212,7 @@ public class Sample
                 ("A.vb", "Public Class A\n    Friend Shared Sub Target()\n    End Sub\n\n    Friend Shared Sub Unused()\n    End Sub\nEnd Class"),
                 ("Caller.vb", "Public Class Caller\n    Public Sub Run()\n        A.Target()\n    End Sub\nEnd Class"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, WithInternal, "A.vb");
+            UnusedCodeResult result = await RemoveAsync(test, WithInternal, "A.vb");
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("A.vb"))).Should().Contain("Target").And.NotContain("Unused");
         }
@@ -232,7 +232,7 @@ public class A
     private void Plain() { }
 }"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, Default);
+            UnusedCodeResult result = await RemoveAsync(test, Default);
             string text = await TestSolution.TextOfAsync(result.Solution, test.IdOf("A.cs"));
 
             text.Should().NotContain("Start").And.NotContain("Plain").And.Contain("Save_Click").And.Contain("void Marked");
@@ -245,7 +245,7 @@ public class A
                 ("Broken.cs", "public class Broken { private void Unused() { } public void Run() { Missing(); } }"),
                 ("Fine.cs", "public class Fine { private void Unused() { } }"));
 
-            UnusedMethodsResult result = await RemoveAsync(test, Default);
+            UnusedCodeResult result = await RemoveAsync(test, Default);
 
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Broken.cs"))).Should().Contain("Unused");
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Fine.cs"))).Should().NotContain("Unused");
@@ -261,7 +261,7 @@ public class A
 
             Document sharedA = test.Solution.GetProject(a)!.Documents.Single();
             Document sharedB = test.Solution.GetProject(b)!.Documents.Single(d => d.Name == "Shared.cs");
-            UnusedMethodsResult result = await CreateRemover().RemoveAsync(test.Solution, new[] { sharedA.Id }, WithInternal);
+            UnusedCodeResult result = await CreateRemover().RemoveAsync(test.Solution, new[] { sharedA.Id }, WithInternal);
 
             foreach (DocumentId id in new[] { sharedA.Id, sharedB.Id })
             {
@@ -276,8 +276,8 @@ public class A
                 ("A.cs", "public class A { internal static void First() { B.Second(); } public void Run() { } }"),
                 ("B.cs", "public class B { internal static void Second() { } }"));
 
-            UnusedMethodsResult first = await RemoveAsync(test, WithInternal);
-            UnusedMethodsResult second = await CreateRemover().RemoveAsync(first.Solution, first.Solution.Projects.SelectMany(p => p.DocumentIds).ToList(), WithInternal);
+            UnusedCodeResult first = await RemoveAsync(test, WithInternal);
+            UnusedCodeResult second = await CreateRemover().RemoveAsync(first.Solution, first.Solution.Projects.SelectMany(p => p.DocumentIds).ToList(), WithInternal);
 
             first.RemovedMethods.Should().Be(2);
             second.RemovedMethods.Should().Be(0);

@@ -54,6 +54,16 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Interaction
             sb.AppendLine(Strings.Format(Strings.SummaryChanged, summary.ChangedFilesCount));
             sb.AppendLine(Strings.Format(Strings.SummaryDuration, summary.Duration.TotalSeconds));
 
+            if (summary.FilesWithoutTypes.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine(Strings.Format(Strings.SummaryFilesWithoutTypes, summary.FilesWithoutTypes.Count));
+                foreach (string path in summary.FilesWithoutTypes)
+                {
+                    sb.AppendLine($" - {path}");
+                }
+            }
+
             if (summary.Failures.Count > 0)
             {
                 sb.AppendLine();

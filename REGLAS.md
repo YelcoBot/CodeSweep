@@ -30,23 +30,32 @@ Todas aplican **igual a C# y a VB**. Corren con Roslyn en segundo plano y en par
 | Ordenar `using` / `Imports` (System primero) | 🟢 | ✅ | ✅ | *Code Cleanup* |
 | Quitar variables locales sin usar | 🟢 | ✅ | ✅ | *Code Cleanup* (parcial, `IDE0059`) |
 
+| Quitar código muerto dentro de métodos (ver A.2) | ⚪ | ✅ | ✅ | No (`CS0162` / `IDE0035` solo avisan) |
+
 | Quitar métodos sin usar (ver A.1) | ⚪ | ✅ | ✅ | No (`IDE0051` solo avisa, y solo `private`) |
+| Quitar miembros sin usar: campos, constantes, propiedades, indexadores, eventos (ver A.1) | ⚪ | ✅ | ✅ | No (`IDE0051` / `IDE0052` solo avisan) |
+| Quitar tipos sin usar: clases, structs, records, módulos, interfaces, enums, delegados (ver A.1) | ⚪ | ✅ | ✅ | No |
 
 > VB: `Imports` sin usar = BC50000 / BC50001; variables sin usar = BC42024 / BC42099. Una variable con valor calculado (`Dim y = Calcular()`) no se quita, porque se perdería la llamada.
 
-### A.1 Quitar métodos sin usar
+### A.1 Quitar código sin usar (métodos, miembros y tipos)
 
-Quita los métodos que **nada en la solución referencia** (`SymbolFinder.FindReferencesAsync`). No se aplica en un archivo con errores de compilación.
+Tres casillas independientes, todas ⚪: **métodos**, **miembros** (campos, constantes, propiedades, indexadores, eventos) y **tipos** (clases, structs, records, módulos de VB, interfaces, enums, delegados). Quita lo que **nada en la solución referencia** (`SymbolFinder.FindReferencesAsync`). Ante la duda, no se borra. No se aplica en un archivo con errores de compilación.
 
 Es un **paso global** que corre antes que el resto de la limpieza, sobre todos los archivos seleccionados a la vez:
 
-1. Con la solución actual busca los métodos sin uso en todos los archivos seleccionados. Las referencias se buscan en toda la solución.
+1. Con la solución actual busca, en todos los archivos seleccionados, lo que esté activo: código muerto (A.2), métodos, miembros y tipos. Las referencias se buscan en toda la solución.
 2. Quita juntos todos los que encontró y arma la solución nueva en memoria.
-3. Vuelve a buscar sobre esa solución nueva, y así hasta que un ciclo no quite nada. No hay límite de ciclos: cada uno quita al menos un método, así que siempre termina.
+3. **Verificación:** compila en memoria los proyectos cambiados y los que dependen de ellos (también los archivos no seleccionados) y compara los errores con los de antes. Si aparece un error nuevo, deshace las eliminaciones que lo causan y las marca como no borrables en esta ejecución; si no se puede saber cuál fue, descarta el ciclo entero y termina la fase. Nunca se aplica a VS un resultado con errores nuevos.
+4. Vuelve a buscar sobre esa solución nueva, y así hasta que un ciclo no quite nada.
 
-Así una cadena de métodos repartida en varios archivos (`Foo()` en `A.cs` llama a `Bar()` en `B.cs`, que llama a `Baz()` en `C.cs`) sale **en una sola ejecución**, aunque cada método se libere en un ciclo distinto. Solo se tocan los archivos seleccionados: un método que se queda sin uso en un archivo no seleccionado sigue ahí hasta que se limpie ese archivo. Un archivo que está en varios proyectos o *target frameworks* pierde un método solo si no se usa en ninguno. No quita métodos que solo se llaman entre sí, ni clases, propiedades o campos.
+Así una cadena repartida en varios archivos (una clase que solo usa un método, que solo usa un campo, en archivos distintos) sale **en una sola ejecución**, aunque cada elemento se libere en un ciclo distinto. Solo se tocan los archivos seleccionados: lo que se queda sin uso en un archivo no seleccionado sigue ahí hasta que se limpie ese archivo. Un archivo que está en varios proyectos o *target frameworks* pierde algo solo si no se usa en ninguno. No quita elementos que solo se usan entre sí. Se conservan la sangría, los comentarios de lo que queda, los `#region` / `#if` balanceados (un bloque `#if` inactivo pegado a lo que se quita se queda, y no se quita nada que esté dentro de un `#if` … `#endif`, porque depende de la configuración de compilación), la codificación y los saltos de línea.
 
-**Niveles de acceso** (una casilla por nivel). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
+**Miembros:** una asignación, un inicializador de objeto o `nameof` cuentan como uso. En `int a, b, c;` solo se quita la variable sin usar. No se quitan campos cuyo inicializador ejecuta código (llamadas, `new`, `await`, `As New`), ni campos, auto-propiedades o eventos de structs o tipos con `[StructLayout]`, ni propiedades de tipos de datos (records, tipos con atributos de serialización o EF, `T` de un `DbSet<T>` o de cualquier genérico, `INotifyPropertyChanged`, `DbContext`, DTOs con solo propiedades, tipos nombrados en markup o `.config` / `.json` / `.resx` / `.settings`).
+
+**Tipos:** las referencias dentro del propio tipo no cuentan, pero sí las de sus miembros desde fuera (métodos de extensión, `using static`, módulos de VB) y las de un `cref`. Un tipo `partial` se quita solo si **todas** sus partes están en los archivos seleccionados y ninguna es código generado. Si era el único tipo de su namespace y algún archivo importa ese namespace, se conserva. No se borran archivos: los que quedan sin tipos se listan en el resumen.
+
+**Niveles de acceso** (una casilla por nivel, compartidos por métodos, miembros y tipos; se activan si cualquiera de las tres casillas está activa). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
 
 | Nivel (C# / VB) | Por defecto | Riesgo |
 |---|---|---|
@@ -57,7 +66,7 @@ Así una cadena de métodos repartida en varios archivos (`Foo()` en `A.cs` llam
 | `protected internal` / `Protected Friend` | ⚪ | Los dos anteriores |
 | `public` / `Public` | ⚪ | En una librería, quien lo usa no está en la solución |
 
-**Protecciones** (una casilla cada una, todas 🟢):
+**Protecciones** (una casilla cada una, todas 🟢, compartidas por las tres):
 
 | Protección | Qué conserva |
 |---|---|
@@ -67,8 +76,9 @@ Así una cadena de métodos repartida en varios archivos (`Foo()` en `A.cs` llam
 | Puntos de entrada de frameworks | Métodos no `private` de controllers (MVC, Web API, POCO `*Controller`), hubs de SignalR, `PageModel`, componentes Blazor, `Page` / `UserControl` / `MasterPage`, `HttpApplication`, `WebService`; mensajes de Unity (`Start`, `Update`, `On*`…). |
 | Métodos con atributos | `[TestMethod]`, `[HttpGet]`, `[WebMethod]`, `[JSInvokable]`… Los informativos (`[Obsolete]`, `[DebuggerStepThrough]`, `[SuppressMessage]`…) no protegen. |
 | Nombres usados en strings | Reflexión (`GetMethod("Nombre")`), `Invoke("Nombre")`, `SelectMethod = "Nombre"`. |
+| Tipos que heredan o implementan una interfaz | Tipos con clase base o interfaces en su declaración (se pueden crear por reflexión, DI o plugins). Los enums no cuentan. |
 
-**Nunca se quitan** (sin casilla, porque romperían la compilación o el contrato del tipo): `override`, `abstract`, `virtual` / `Overridable`, `extern` / `Declare`, `partial`, implementaciones de interfaz (también las explícitas y `Implements`), `Main`, constructores, operadores, finalizadores, métodos de patrón (`GetEnumerator`, `Dispose`, `Deconstruct`, `GetAwaiter`, `Add`, `Select`, `Where`…) y nombres que aparecen en código `#if` inactivo.
+**Nunca se quitan** (sin casilla, porque romperían la compilación o el contrato del tipo): `override`, `abstract`, `virtual` / `Overridable`, `extern` / `Declare`, `partial`, implementaciones de interfaz (también las explícitas y `Implements`), `Main`, constructores (también `private` y `static`), operadores, conversiones, finalizadores, métodos de patrón (`GetEnumerator`, `Dispose`, `Deconstruct`, `GetAwaiter`, `Add`, `Select`, `Where`…), valores de un enum (el enum entero sí, si nadie lo usa), parámetros (también los posicionales de un record y sus propiedades), campos `WithEvents` y propiedades `Default` de VB, y nombres que aparecen en código `#if` inactivo o en un `cref`. Tampoco se quita el tipo que contiene `Main`, `Startup`, controllers, hubs, páginas, componentes, clases de pruebas ni tipos nombrados en markup, strings, atributos o `#if`.
 
 Antes:
 ```csharp
@@ -116,6 +126,30 @@ Imports System
 Public Sub Procesar()
     Console.WriteLine("Listo")
 End Sub
+```
+
+### A.2 Quitar código muerto dentro de métodos
+
+Casilla en la sección Roslyn, ⚪. Corre dentro del paso global de A.1 (con la misma verificación de compilación), aunque las tres casillas de A.1 estén apagadas.
+
+- **Código inalcanzable:** solo las sentencias que siguen a `return`, `throw`, `break`, `continue`, `goto` / `Exit` / `Return` en el mismo bloque y que el análisis de flujo de Roslyn confirma como inalcanzables. Se detiene en una etiqueta, en un `yield` y en una directiva `#if` / `#region`, y conserva las funciones locales y las declaraciones que se usan en código alcanzable.
+- **Funciones locales sin usar** (C#). Las que tienen atributos o son `extern` se conservan.
+- **Etiquetas sin usar:** en C# se quita la etiqueta y se deja la sentencia. En VB solo si está sola en su línea y el método no usa `On Error`, `Resume` ni `Erl`.
+
+Antes:
+```csharp
+public int Calcular()
+{
+    return 1;
+    Registrar();
+}
+```
+Después:
+```csharp
+public int Calcular()
+{
+    return 1;
+}
 ```
 
 ---
@@ -732,8 +766,8 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 
 | Sección | Reglas | En SSMS |
 |---|---|---|
-| Roslyn (C# y VB) | A | Oculta |
-| Métodos sin usar (C# y VB) | A.1 (+ niveles de acceso, protecciones y extensiones de markup) | Oculta |
+| Roslyn (C# y VB) | A (+ A.2 código muerto) | Oculta |
+| Código sin usar (C# y VB) | A.1: métodos, miembros y tipos (+ niveles de acceso, protecciones y extensiones de markup, compartidos) | Oculta |
 | Espacios (todos los archivos) | B: 1.1 (+ máximo de líneas), 1.2, 1.3, 2.1, 2.2 | Visible |
 | SQL | D: activar el formato T-SQL | Visible |
 | Formateador SQL (ScriptDOM) | D: las opciones que el producto no tiene | Solo las 4 que SSMS no tiene |
@@ -742,6 +776,6 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 | Tipos de archivo | Qué archivos entran al cleanup + exclusiones | Solo SQL y exclusiones |
 
 Orden en que se aplican:
-- **C# / VB:** métodos sin usar (A.1, paso global sobre todos los archivos seleccionados, en ciclos hasta que no quede ninguno) → después, archivo por archivo: variables → usings → ordenar usings → reorganizar (5.1) → accessors (5.2) → regiones (4.x) → líneas en blanco (1.4–1.7, 3.x) → comentarios (6.x) → formatear → universales (B).
+- **C# / VB:** código sin usar (A.2 código muerto, A.1 métodos, miembros y tipos: paso global sobre todos los archivos seleccionados, en ciclos verificados hasta que no quede nada) → después, archivo por archivo: variables → usings → ordenar usings → reorganizar (5.1) → accessors (5.2) → regiones (4.x) → líneas en blanco (1.4–1.7, 3.x) → comentarios (6.x) → formatear → universales (B).
 - **SQL:** formatear con ScriptDOM (D) → universales (B).
 - **Demás archivos:** *Format Document* del editor → markup (C.2) → universales (B), antes de guardar.
