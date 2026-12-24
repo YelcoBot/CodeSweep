@@ -17,7 +17,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
                 ("A.cs", "internal class A { public void Run() { B.Work(); } }"),
                 ("B.cs", "public class B { internal static void Work() { C.Count = 1; } public void Kept() { } }"),
                 ("C.cs", "public class C { internal static int Count; public void Kept() { } }"));
-            SweepOptions options = new SweepOptions { EnableRemoveUnusedMethods = true, EnableRemoveUnusedMembers = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true };
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, EnableRemoveUnusedMembers = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true };
 
             UnusedCodeResult result = await RemoveAsync(test, options);
 
@@ -38,7 +38,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
                 ("A.vb", "Friend Class A" + Environment.NewLine + "    Public Sub Run()" + Environment.NewLine + "        B.Work()" + Environment.NewLine + "    End Sub" + Environment.NewLine + "End Class"),
                 ("B.vb", "Public Class B" + Environment.NewLine + "    Friend Shared Sub Work()" + Environment.NewLine + "        C.Count = 1" + Environment.NewLine + "    End Sub" + Environment.NewLine + "End Class"),
                 ("C.vb", "Public Class C" + Environment.NewLine + "    Friend Shared Count As Integer" + Environment.NewLine + "    Public Sub Kept()" + Environment.NewLine + "    End Sub" + Environment.NewLine + "End Class"));
-            SweepOptions options = new SweepOptions { EnableRemoveUnusedMethods = true, EnableRemoveUnusedMembers = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true };
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, EnableRemoveUnusedMembers = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true };
 
             UnusedCodeResult result = await RemoveAsync(test, options);
 
@@ -55,7 +55,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
                 ("A.cs", "public class A { public void Run() { Used(); } private void Used() { } private void Unused() { } }"));
             UnusedCodeRemover remover = new UnusedCodeRemover(new MarkupIdentifierIndex(), new SolutionNameIndex(), new IUnusedCodeFinder[] { new BreakingFinder("Used"), new UnusedMethodFinder() });
 
-            UnusedCodeResult result = await remover.RemoveAsync(test.Solution, new[] { test.IdOf("A.cs") }, new SweepOptions { EnableRemoveUnusedMethods = true });
+            UnusedCodeResult result = await remover.RemoveAsync(test.Solution, new[] { test.IdOf("A.cs") }, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true });
             string text = await TestSolution.TextOfAsync(result.Solution, test.IdOf("A.cs"));
 
             text.Should().Contain("private void Used()").And.NotContain("Unused");
@@ -72,7 +72,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
                 ("Caller.cs", "public class Caller { public void Run() { A.Used(); } }"));
             UnusedCodeRemover remover = new UnusedCodeRemover(new MarkupIdentifierIndex(), new SolutionNameIndex(), new IUnusedCodeFinder[] { new BreakingFinder("Used", reportName: false), new UnusedMethodFinder() });
 
-            UnusedCodeResult result = await remover.RemoveAsync(test.Solution, new[] { test.IdOf("A.cs") }, new SweepOptions { EnableRemoveUnusedMethods = true });
+            UnusedCodeResult result = await remover.RemoveAsync(test.Solution, new[] { test.IdOf("A.cs") }, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true });
 
             result.DiscardedCycles.Should().Be(1);
             result.Solution.Should().BeSameAs(test.Solution);
@@ -212,7 +212,7 @@ public class Sample
     private void Unused() { }
 }";
 
-            string result = await CleanAsync(code, LanguageNames.CSharp, new SweepOptions { EnableRemoveUnusedMethods = true });
+            string result = await CleanAsync(code, LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true });
 
             result.Should().Contain("_unusedField").And.Contain("UnusedType").And.Contain("Dead();").And.Contain("void Dead()").And.NotContain("Unused()");
         }
@@ -263,7 +263,7 @@ public class Sample
             ProjectId b = test.AddProject("B", LanguageNames.CSharp, new[] { ("Shared.cs", shared), ("Caller.cs", "public class Caller { public int Run() => new Shared().UsedInB; }") });
             Document sharedA = test.Solution.GetProject(a)!.Documents.Single();
 
-            UnusedCodeResult result = await CreateRemover().RemoveAsync(test.Solution, new[] { sharedA.Id }, new SweepOptions { EnableRemoveUnusedMembers = true, UnusedMethodsIncludeInternal = true });
+            UnusedCodeResult result = await CreateRemover().RemoveAsync(test.Solution, new[] { sharedA.Id }, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMembers = true, UnusedMethodsIncludeInternal = true });
 
             (await TestSolution.TextOfAsync(result.Solution, sharedA.Id)).Should().Contain("UsedInB").And.NotContain("UsedNowhere");
         }
@@ -283,7 +283,7 @@ public class Sample
         /// <summary>Dead code, methods and members with the default (private) levels: the sample class and its public methods stay.</summary>
         private static SweepOptions EverythingButTypes()
         {
-            return new SweepOptions { EnableRemoveDeadCode = true, EnableRemoveUnusedMethods = true, EnableRemoveUnusedMembers = true };
+            return new SweepOptions { EnableUnusedCode = true, EnableRemoveUnreachableCode = true, EnableRemoveUnusedLocalFunctions = true, EnableRemoveUnusedLabels = true, EnableRemoveUnusedMethods = true, EnableRemoveUnusedMembers = true };
         }
 
         /// <summary>A wrong finder: proposes removing a method that is used, so the compile check has something to catch.</summary>

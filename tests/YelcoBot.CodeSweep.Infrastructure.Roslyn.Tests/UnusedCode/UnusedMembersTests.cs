@@ -191,7 +191,7 @@ public record Person(string Name) { public int Age { get; set; } }
 public class Bound { public int Shown { get; set; } public void Touch() { } }
 public class Repository { public List<Bound> Load() => new List<Bound>(); }
 public class Plain { private int Gone { get; set; } public void Touch() { } }
-", LanguageNames.CSharp, new SweepOptions { EnableRemoveUnusedMembers = true, UnusedMethodsIncludePublic = true });
+", LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMembers = true, UnusedMethodsIncludePublic = true });
 
             result.Should().Contain("Hidden").And.Contain("int Id").And.Contain("string Name {").And.Contain("Age").And.Contain("Shown");
             result.Should().NotContain("Gone");

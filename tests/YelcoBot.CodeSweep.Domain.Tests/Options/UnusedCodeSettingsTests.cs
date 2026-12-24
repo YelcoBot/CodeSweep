@@ -8,37 +8,56 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Domain.Tests.Options
 {
     /// <summary>
-    /// The unused-code menu keeps the old codeSweep.unusedMethods.* keys and defaults, so a saved configuration still applies,
-    /// and the new options start off.
+    /// The unused-code menu: a main switch first, the other 20 options enabled only by it (a single condition, which
+    /// Visual Studio shows disabled when it is off), the old codeSweep.unusedMethods.* keys and defaults kept so a saved
+    /// configuration still applies, and the new options off.
     /// </summary>
     public class UnusedCodeSettingsTests
     {
+        private const string Prefix = "codeSweep.unusedMethods.";
+        private const string MainSwitch = Prefix + "enabled";
+        private const string EnabledByMainSwitch = "${config:codeSweep.unusedMethods.enabled}=='true'";
+
+        /// <summary>The section in the order of the menu.</summary>
+        private static readonly string[] MenuOrder =
+        {
+            "enabled",
+            "removeUnusedMethods", "removeUnusedMembers", "removeUnusedTypes",
+            "removeUnreachableCode", "removeUnusedLocalFunctions", "removeUnusedLabels",
+            "includePrivate", "includePrivateProtected", "includeInternal", "includeProtected", "includeProtectedInternal", "includePublic",
+            "protectMarkupReferences", "markupExtensions", "protectEventHandlers", "protectNamingConventions",
+            "protectFrameworkEntryPoints", "protectAttributed", "protectStringReferences", "protectInheritingTypes",
+        };
+
         /// <summary>Old keys with the defaults they had before the menu became "unused code".</summary>
         public static TheoryData<string, object> PreservedKeys => new TheoryData<string, object>
         {
-            { "codeSweep.unusedMethods.removeUnusedMethods", false },
-            { "codeSweep.unusedMethods.includePrivate", true },
-            { "codeSweep.unusedMethods.includePrivateProtected", true },
-            { "codeSweep.unusedMethods.includeInternal", false },
-            { "codeSweep.unusedMethods.includeProtected", false },
-            { "codeSweep.unusedMethods.includeProtectedInternal", false },
-            { "codeSweep.unusedMethods.includePublic", false },
-            { "codeSweep.unusedMethods.protectMarkupReferences", true },
-            { "codeSweep.unusedMethods.markupExtensions", ".aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml" },
-            { "codeSweep.unusedMethods.protectEventHandlers", true },
-            { "codeSweep.unusedMethods.protectNamingConventions", true },
-            { "codeSweep.unusedMethods.protectFrameworkEntryPoints", true },
-            { "codeSweep.unusedMethods.protectAttributed", true },
-            { "codeSweep.unusedMethods.protectStringReferences", true },
+            { Prefix + "removeUnusedMethods", false },
+            { Prefix + "includePrivate", true },
+            { Prefix + "includePrivateProtected", true },
+            { Prefix + "includeInternal", false },
+            { Prefix + "includeProtected", false },
+            { Prefix + "includeProtectedInternal", false },
+            { Prefix + "includePublic", false },
+            { Prefix + "protectMarkupReferences", true },
+            { Prefix + "markupExtensions", ".aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml" },
+            { Prefix + "protectEventHandlers", true },
+            { Prefix + "protectNamingConventions", true },
+            { Prefix + "protectFrameworkEntryPoints", true },
+            { Prefix + "protectAttributed", true },
+            { Prefix + "protectStringReferences", true },
         };
 
         /// <summary>New keys and their defaults.</summary>
         public static TheoryData<string, object> NewKeys => new TheoryData<string, object>
         {
-            { "codeSweep.unusedMethods.removeUnusedMembers", false },
-            { "codeSweep.unusedMethods.removeUnusedTypes", false },
-            { "codeSweep.unusedMethods.protectInheritingTypes", true },
-            { "codeSweep.rules.removeDeadCode", false },
+            { MainSwitch, false },
+            { Prefix + "removeUnusedMembers", false },
+            { Prefix + "removeUnusedTypes", false },
+            { Prefix + "removeUnreachableCode", false },
+            { Prefix + "removeUnusedLocalFunctions", false },
+            { Prefix + "removeUnusedLabels", false },
+            { Prefix + "protectInheritingTypes", true },
         };
 
         [Theory]
@@ -56,47 +75,111 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
         }
 
         [Fact]
+        public void OldDeadCodeKey_IsGone()
+        {
+            Properties().TryGetProperty("codeSweep.rules.removeDeadCode", out _).Should().BeFalse();
+        }
+
+        [Fact]
+        public void Section_HasTheMenuOrder_WithTheMainSwitchFirst()
+        {
+            JsonElement properties = Properties();
+            string[] section = properties.EnumerateObject()
+                .Where(p => p.Name.StartsWith(Prefix, System.StringComparison.Ordinal))
+                .OrderBy(p => p.Value.GetProperty("order").GetInt32())
+                .Select(p => p.Name.Substring(Prefix.Length))
+                .ToArray();
+
+            section.Should().Equal(MenuOrder);
+            properties.EnumerateObject().Where(p => p.Name.StartsWith(Prefix, System.StringComparison.Ordinal))
+                .Select(p => p.Value.GetProperty("order").GetInt32()).Should().OnlyHaveUniqueItems();
+        }
+
+        [Fact]
+        public void TheOther20Options_HaveExactlyTheMainSwitchCondition()
+        {
+            JsonElement properties = Properties();
+            properties.GetProperty(MainSwitch).TryGetProperty("enableWhen", out _).Should().BeFalse();
+
+            string[] others = MenuOrder.Skip(1).ToArray();
+            others.Should().HaveCount(20);
+            foreach (string key in others)
+            {
+                properties.GetProperty(Prefix + key).GetProperty("enableWhen").GetString().Should().Be(EnabledByMainSwitch, key);
+            }
+        }
+
+        [Fact]
+        public void EverySectionOption_StaysHiddenInSsms()
+        {
+            JsonElement properties = Properties();
+            foreach (string key in MenuOrder)
+            {
+                properties.GetProperty(Prefix + key).GetProperty("visibleWhen").GetString().Should().Contain("uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20", key);
+            }
+        }
+
+        [Fact]
         public void SweepOptions_NewOptionsStartOff()
         {
             SweepOptions options = new SweepOptions();
 
-            options.EnableRemoveDeadCode.Should().BeFalse();
+            options.EnableUnusedCode.Should().BeFalse();
             options.EnableRemoveUnusedMembers.Should().BeFalse();
             options.EnableRemoveUnusedTypes.Should().BeFalse();
+            options.EnableRemoveUnreachableCode.Should().BeFalse();
+            options.EnableRemoveUnusedLocalFunctions.Should().BeFalse();
+            options.EnableRemoveUnusedLabels.Should().BeFalse();
             options.UnusedMethodsProtectInheritingTypes.Should().BeTrue();
             options.IsUnusedCodePhaseEnabled.Should().BeFalse();
         }
 
-        [Theory]
-        [InlineData(true, false, false)]
-        [InlineData(false, true, false)]
-        [InlineData(false, false, true)]
-        public void SweepOptions_AnyOfTheThreeEnablesThePhase(bool methods, bool members, bool types)
+        [Fact]
+        public void SweepOptions_MainSwitchOff_TurnsThePhaseOff_EvenWithEverythingChecked()
         {
-            SweepOptions options = new SweepOptions
+            SweepOptions options = AllSix(new SweepOptions { EnableUnusedCode = false });
+
+            options.IsUnusedCodePhaseEnabled.Should().BeFalse();
+        }
+
+        [Fact]
+        public void SweepOptions_MainSwitchOn_WithNothingChecked_DoesNothing()
+        {
+            new SweepOptions { EnableUnusedCode = true }.IsUnusedCodePhaseEnabled.Should().BeFalse();
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        [InlineData(3)]
+        [InlineData(4)]
+        [InlineData(5)]
+        public void SweepOptions_MainSwitchOn_AnyOfTheSixEnablesThePhase(int which)
+        {
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true };
+            switch (which)
             {
-                EnableRemoveUnusedMethods = methods,
-                EnableRemoveUnusedMembers = members,
-                EnableRemoveUnusedTypes = types,
-            };
+                case 0: options.EnableRemoveUnusedMethods = true; break;
+                case 1: options.EnableRemoveUnusedMembers = true; break;
+                case 2: options.EnableRemoveUnusedTypes = true; break;
+                case 3: options.EnableRemoveUnreachableCode = true; break;
+                case 4: options.EnableRemoveUnusedLocalFunctions = true; break;
+                default: options.EnableRemoveUnusedLabels = true; break;
+            }
 
             options.IsUnusedCodePhaseEnabled.Should().BeTrue();
         }
 
-        [Fact]
-        public void SharedLevelsAndProtections_AreEnabledByAnyOfTheThree()
+        private static SweepOptions AllSix(SweepOptions options)
         {
-            JsonElement properties = Properties();
-            string[] shared = PreservedKeys.Select(row => (string)row[0])
-                .Where(k => k != "codeSweep.unusedMethods.removeUnusedMethods" && k != "codeSweep.unusedMethods.markupExtensions")
-                .Concat(new[] { "codeSweep.unusedMethods.protectInheritingTypes" })
-                .ToArray();
-
-            foreach (string key in shared)
-            {
-                string enableWhen = properties.GetProperty(key).GetProperty("enableWhen").GetString()!;
-                enableWhen.Should().Contain("removeUnusedMethods", key).And.Contain("removeUnusedMembers", key).And.Contain("removeUnusedTypes", key);
-            }
+            options.EnableRemoveUnusedMethods = true;
+            options.EnableRemoveUnusedMembers = true;
+            options.EnableRemoveUnusedTypes = true;
+            options.EnableRemoveUnreachableCode = true;
+            options.EnableRemoveUnusedLocalFunctions = true;
+            options.EnableRemoveUnusedLabels = true;
+            return options;
         }
 
         /// <summary>Default value of a setting in CodeSweep.registration.json, as bool or string.</summary>

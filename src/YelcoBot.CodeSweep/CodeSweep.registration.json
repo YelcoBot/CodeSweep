@@ -49,24 +49,25 @@
             "order": 3,
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
-        "codeSweep.rules.removeDeadCode": {
-            "type": "boolean",
-            "title": "@Setting_RemoveDeadCode_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
-            "description": "@Setting_RemoveDeadCode_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
-            "default": false,
-            "order": 4,
-            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
-        },
 
         // =============================================
         // Código sin usar (C# y VB)
         // =============================================
+        "codeSweep.unusedMethods.enabled": {
+            "type": "boolean",
+            "title": "@Setting_UnusedCodeEnabled_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "description": "@Setting_UnusedCodeEnabled_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "default": false,
+            "order": 0,
+            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
+        },
         "codeSweep.unusedMethods.removeUnusedMethods": {
             "type": "boolean",
             "title": "@Setting_RemoveUnusedMethods_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_RemoveUnusedMethods_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 0,
+            "order": 1,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.removeUnusedMembers": {
@@ -74,7 +75,8 @@
             "title": "@Setting_RemoveUnusedMembers_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_RemoveUnusedMembers_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 1,
+            "order": 2,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.removeUnusedTypes": {
@@ -82,7 +84,35 @@
             "title": "@Setting_RemoveUnusedTypes_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_RemoveUnusedTypes_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 2,
+            "order": 3,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
+            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
+        },
+        "codeSweep.unusedMethods.removeUnreachableCode": {
+            "type": "boolean",
+            "title": "@Setting_RemoveUnreachableCode_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "description": "@Setting_RemoveUnreachableCode_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "default": false,
+            "order": 4,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
+            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
+        },
+        "codeSweep.unusedMethods.removeUnusedLocalFunctions": {
+            "type": "boolean",
+            "title": "@Setting_RemoveUnusedLocalFunctions_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "description": "@Setting_RemoveUnusedLocalFunctions_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "default": false,
+            "order": 5,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
+            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
+        },
+        "codeSweep.unusedMethods.removeUnusedLabels": {
+            "type": "boolean",
+            "title": "@Setting_RemoveUnusedLabels_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "description": "@Setting_RemoveUnusedLabels_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "default": false,
+            "order": 6,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.includePrivate": {
@@ -90,8 +120,8 @@
             "title": "@Setting_UnusedMethodsIncludePrivate_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsIncludePrivate_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 3,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 7,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.includePrivateProtected": {
@@ -99,8 +129,8 @@
             "title": "@Setting_UnusedMethodsIncludePrivateProtected_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsIncludePrivateProtected_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 4,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 8,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.includeInternal": {
@@ -108,8 +138,8 @@
             "title": "@Setting_UnusedMethodsIncludeInternal_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsIncludeInternal_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 5,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 9,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.includeProtected": {
@@ -117,8 +147,8 @@
             "title": "@Setting_UnusedMethodsIncludeProtected_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsIncludeProtected_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 6,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 10,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.includeProtectedInternal": {
@@ -126,8 +156,8 @@
             "title": "@Setting_UnusedMethodsIncludeProtectedInternal_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsIncludeProtectedInternal_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 7,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 11,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.includePublic": {
@@ -135,8 +165,8 @@
             "title": "@Setting_UnusedMethodsIncludePublic_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsIncludePublic_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": false,
-            "order": 8,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 12,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectMarkupReferences": {
@@ -144,8 +174,8 @@
             "title": "@Setting_UnusedMethodsProtectMarkupReferences_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectMarkupReferences_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 9,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 13,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.markupExtensions": {
@@ -153,8 +183,8 @@
             "title": "@Setting_UnusedMethodsMarkupExtensions_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsMarkupExtensions_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": ".aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml",
-            "order": 10,
-            "enableWhen": "${config:codeSweep.unusedMethods.protectMarkupReferences}=='true'",
+            "order": 14,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectEventHandlers": {
@@ -162,8 +192,8 @@
             "title": "@Setting_UnusedMethodsProtectEventHandlers_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectEventHandlers_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 11,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 15,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectNamingConventions": {
@@ -171,8 +201,8 @@
             "title": "@Setting_UnusedMethodsProtectNamingConventions_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectNamingConventions_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 12,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 16,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectFrameworkEntryPoints": {
@@ -180,8 +210,8 @@
             "title": "@Setting_UnusedMethodsProtectFrameworkEntryPoints_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectFrameworkEntryPoints_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 13,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 17,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectAttributed": {
@@ -189,8 +219,8 @@
             "title": "@Setting_UnusedMethodsProtectAttributed_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectAttributed_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 14,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 18,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectStringReferences": {
@@ -198,8 +228,8 @@
             "title": "@Setting_UnusedMethodsProtectStringReferences_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectStringReferences_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 15,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 19,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
         "codeSweep.unusedMethods.protectInheritingTypes": {
@@ -207,8 +237,8 @@
             "title": "@Setting_UnusedMethodsProtectInheritingTypes_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
             "description": "@Setting_UnusedMethodsProtectInheritingTypes_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
             "default": true,
-            "order": 16,
-            "enableWhen": "${config:codeSweep.unusedMethods.removeUnusedMethods}=='true' || ${config:codeSweep.unusedMethods.removeUnusedMembers}=='true' || ${config:codeSweep.unusedMethods.removeUnusedTypes}=='true'",
+            "order": 20,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
 

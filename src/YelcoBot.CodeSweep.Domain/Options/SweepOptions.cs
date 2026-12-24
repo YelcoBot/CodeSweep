@@ -12,10 +12,10 @@ namespace YelcoBot.CodeSweep.Domain.Options
 
         public bool EnableFormatDocument { get; set; } = true;
 
-        /// <summary>Unused local functions, unused labels and statements that can never run (after return, throw, break, continue…).</summary>
-        public bool EnableRemoveDeadCode { get; set; } = false;
-
         public const string DefaultUnusedMethodsMarkupExtensions = ".aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml";
+
+        /// <summary>Main switch of the unused-code section: when off, nothing in the section runs, whatever else is checked.</summary>
+        public bool EnableUnusedCode { get; set; } = false;
 
         public bool EnableRemoveUnusedMethods { get; set; } = false;
 
@@ -25,11 +25,23 @@ namespace YelcoBot.CodeSweep.Domain.Options
         /// <summary>Classes, structs, records, VB modules, interfaces, enums and delegates. Shares the accessibility levels and protections of the methods.</summary>
         public bool EnableRemoveUnusedTypes { get; set; } = false;
 
+        /// <summary>Statements that can never run (after return, throw, break, continue...). Own rules, no levels or protections.</summary>
+        public bool EnableRemoveUnreachableCode { get; set; } = false;
+
+        /// <summary>C# local functions that nothing in the member references.</summary>
+        public bool EnableRemoveUnusedLocalFunctions { get; set; } = false;
+
+        /// <summary>Labels that no goto targets.</summary>
+        public bool EnableRemoveUnusedLabels { get; set; } = false;
+
         /// <summary>Keeps types with a base type or an implemented interface (they may be created by reflection, DI or a plug-in scan).</summary>
         public bool UnusedMethodsProtectInheritingTypes { get; set; } = true;
 
         /// <summary>True when the global unused-code phase has something to do.</summary>
-        public bool IsUnusedCodePhaseEnabled => EnableRemoveUnusedMethods || EnableRemoveUnusedMembers || EnableRemoveUnusedTypes || EnableRemoveDeadCode;
+        public bool IsUnusedCodePhaseEnabled => EnableUnusedCode && (EnableRemoveUnusedMethods || EnableRemoveUnusedMembers || EnableRemoveUnusedTypes || IsDeadCodeEnabled);
+
+        /// <summary>True when any of the three dead-code checks is on (the main switch is checked apart).</summary>
+        public bool IsDeadCodeEnabled => EnableRemoveUnreachableCode || EnableRemoveUnusedLocalFunctions || EnableRemoveUnusedLabels;
 
         /// <summary>Accessibility levels are effective: a public method inside a private nested class counts as private.</summary>
         public bool UnusedMethodsIncludePrivate { get; set; } = true;
@@ -212,7 +224,10 @@ namespace YelcoBot.CodeSweep.Domain.Options
             copy.EnableRemoveUnusedMethods = false;
             copy.EnableRemoveUnusedMembers = false;
             copy.EnableRemoveUnusedTypes = false;
-            copy.EnableRemoveDeadCode = false;
+            copy.EnableUnusedCode = false;
+            copy.EnableRemoveUnreachableCode = false;
+            copy.EnableRemoveUnusedLocalFunctions = false;
+            copy.EnableRemoveUnusedLabels = false;
             return copy;
         }
     }

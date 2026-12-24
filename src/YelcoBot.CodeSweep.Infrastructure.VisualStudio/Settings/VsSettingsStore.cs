@@ -42,11 +42,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
                 EnableSortUsings = Bool(SettingKeys.SortUsings, defaults.EnableSortUsings),
                 EnableFormatDocument = Bool(SettingKeys.FormatDocument, defaults.EnableFormatDocument),
 
-                EnableRemoveDeadCode = Bool(SettingKeys.RemoveDeadCode, defaults.EnableRemoveDeadCode),
-
+                EnableUnusedCode = Bool(SettingKeys.UnusedCodeEnabled, defaults.EnableUnusedCode),
                 EnableRemoveUnusedMethods = Bool(SettingKeys.RemoveUnusedMethods, defaults.EnableRemoveUnusedMethods),
                 EnableRemoveUnusedMembers = Bool(SettingKeys.RemoveUnusedMembers, defaults.EnableRemoveUnusedMembers),
                 EnableRemoveUnusedTypes = Bool(SettingKeys.RemoveUnusedTypes, defaults.EnableRemoveUnusedTypes),
+                EnableRemoveUnreachableCode = Bool(SettingKeys.RemoveUnreachableCode, defaults.EnableRemoveUnreachableCode),
+                EnableRemoveUnusedLocalFunctions = Bool(SettingKeys.RemoveUnusedLocalFunctions, defaults.EnableRemoveUnusedLocalFunctions),
+                EnableRemoveUnusedLabels = Bool(SettingKeys.RemoveUnusedLabels, defaults.EnableRemoveUnusedLabels),
                 UnusedMethodsProtectInheritingTypes = Bool(SettingKeys.UnusedMethodsProtectInheritingTypes, defaults.UnusedMethodsProtectInheritingTypes),
                 UnusedMethodsIncludePrivate = Bool(SettingKeys.UnusedMethodsIncludePrivate, defaults.UnusedMethodsIncludePrivate),
                 UnusedMethodsIncludePrivateProtected = Bool(SettingKeys.UnusedMethodsIncludePrivateProtected, defaults.UnusedMethodsIncludePrivateProtected),

@@ -15,7 +15,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.Engine
 {
     public class RoslynCodeCleanerTests
     {
-        private static readonly SweepOptions WithInternal = new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsIncludeInternal = true };
+        private static readonly SweepOptions WithInternal = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsIncludeInternal = true };
 
         private static RoslynCodeCleaner CreateCleaner(TestSolution test, params ISweepRule[] rules)
         {
@@ -93,7 +93,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.Engine
             using TestSolution test = TestSolution.Create(LanguageNames.CSharp,
                 ("Form1.Designer.cs", "public class Generated { private void Unused() { } }"));
 
-            await CreateCleaner(test).CleanAsync(DocumentSelection.Solution(), new SweepOptions { EnableRemoveUnusedMethods = true });
+            await CreateCleaner(test).CleanAsync(DocumentSelection.Solution(), new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true });
 
             (await TestSolution.TextOfAsync(test.Solution, test.IdOf("Form1.Designer.cs"))).Should().Contain("Unused");
         }

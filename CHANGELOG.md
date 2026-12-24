@@ -5,7 +5,10 @@
 ### New
 
 - **Remove unused code** (C# and VB, off by default): removes what nothing in the solution references. Tools → Options → CodeSweep → *Unused code*. When in doubt, nothing is removed.
-  - Three checkboxes: **methods**, **members** (fields, constants, properties, indexers, events) and **types** (classes, structs, records, VB modules, interfaces, enums, delegates).
+  - A main switch, *Unused code (C# and VB)*, first in the section. When it is off, the other options show disabled and nothing in the section is removed, even if it is checked.
+  - **Turn the main switch on once**, even if *Remove unused methods* was already checked: until then nothing is removed.
+  - What to remove: **methods**, **members** (fields, constants, properties, indexers, events) and **types** (classes, structs, records, VB modules, interfaces, enums, delegates).
+  - Dead code inside methods, three independent checks: **unreachable code** (after `return`, `throw`, `break` or `continue`), **unused local functions** (C#) and **unused labels**. They do not use the access levels or protections.
   - Shared access levels, one checkbox each: private and private protected on by default; internal, protected, protected internal and public off. Effective access counts (a public method of a private nested class is private).
   - Shared protections, all on by default: names in markup (XAML, Web Forms, Razor, Ribbon XML), event handlers (including VB `Handles`), naming conventions (`Page_Load`, `Application_Start`, `OnGet`, `ShouldSerializeX`…), framework entry points (controllers, hubs, Razor pages, Blazor components, Web Forms pages, Unity messages), attributed code, names used in strings, and types that inherit or implement an interface.
   - Never removes constructors, enum values, parameters (including record positional parameters), operators, conversions, finalizers, override, abstract, virtual, extern or partial members, interface implementations, `Main`, pattern methods, or names used in inactive `#if` code or in a `cref`.
@@ -13,7 +16,7 @@
   - Types: a partial type goes only if all its parts are in the selected files and none is generated. The type with `Main`, `Startup`, controllers, hubs, pages, components, tests, and types named in markup, strings, attributes or `#if` stay. The last type of an imported namespace stays. Files are never deleted: the summary lists the files left without types.
   - Runs first, as a single step over all the selected files, and repeats until nothing is left to remove: a chain spread over several files (a class that uses a method that uses a field) goes in one run. Only the selected files change; a file with compile errors keeps its code.
   - Every cycle is compiled in memory, including dependent projects and files that were not selected. A removal that adds a compile error is undone and kept for the rest of the run; a cycle whose cause cannot be found is discarded. A result with new errors is never applied. Code inside an `#if` … `#endif` block is never removed, since it depends on the build configuration.
-- **Remove dead code inside methods** (C# and VB, off by default, Roslyn section): unreachable statements after `return`, `throw`, `break` or `continue`, unused local functions and unused labels.
+  - *Remove dead code inside methods* is no longer in the Roslyn section: whoever used it must turn on the main switch and check the three new dead-code options.
 - **`.props` files** (`Directory.Build.props`, `Directory.Packages.props`…) are formatted with the XML / Config group.
 - **ScriptDOM 180.154** (was 180.117), with its two new T-SQL options: *Indent JOIN clause* (`indent_join_clause`, on by default) and *New line before SELECT columns* (`new_line_before_select_elements_list`, off by default). The defaults match the previous behavior.
 

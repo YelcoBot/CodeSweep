@@ -40,7 +40,7 @@ Todas aplican **igual a C# y a VB**. Corren con Roslyn en segundo plano y en par
 
 ### A.1 Quitar código sin usar (métodos, miembros y tipos)
 
-Tres casillas independientes, todas ⚪: **métodos**, **miembros** (campos, constantes, propiedades, indexadores, eventos) y **tipos** (clases, structs, records, módulos de VB, interfaces, enums, delegados). Quita lo que **nada en la solución referencia** (`SymbolFinder.FindReferencesAsync`). Ante la duda, no se borra. No se aplica en un archivo con errores de compilación.
+**Check principal** *Código sin usar (C# y VB)*, ⚪, primero de la sección: apagado, las demás opciones se ven deshabilitadas y no se quita nada de la sección aunque esté marcado; encendido, se quita solo lo marcado. Debajo, tres casillas independientes, todas ⚪: **métodos**, **miembros** (campos, constantes, propiedades, indexadores, eventos) y **tipos** (clases, structs, records, módulos de VB, interfaces, enums, delegados). Quita lo que **nada en la solución referencia** (`SymbolFinder.FindReferencesAsync`). Ante la duda, no se borra. No se aplica en un archivo con errores de compilación.
 
 Es un **paso global** que corre antes que el resto de la limpieza, sobre todos los archivos seleccionados a la vez:
 
@@ -55,7 +55,7 @@ Así una cadena repartida en varios archivos (una clase que solo usa un método,
 
 **Tipos:** las referencias dentro del propio tipo no cuentan, pero sí las de sus miembros desde fuera (métodos de extensión, `using static`, módulos de VB) y las de un `cref`. Un tipo `partial` se quita solo si **todas** sus partes están en los archivos seleccionados y ninguna es código generado. Si era el único tipo de su namespace y algún archivo importa ese namespace, se conserva. No se borran archivos: los que quedan sin tipos se listan en el resumen.
 
-**Niveles de acceso** (una casilla por nivel, compartidos por métodos, miembros y tipos; se activan si cualquiera de las tres casillas está activa). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
+**Niveles de acceso** (una casilla por nivel, compartidos por métodos, miembros y tipos; habilitados por el check principal). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
 
 | Nivel (C# / VB) | Por defecto | Riesgo |
 |---|---|---|
@@ -130,7 +130,7 @@ End Sub
 
 ### A.2 Quitar código muerto dentro de métodos
 
-Casilla en la sección Roslyn, ⚪. Corre dentro del paso global de A.1 (con la misma verificación de compilación), aunque las tres casillas de A.1 estén apagadas.
+Tres casillas independientes en la sección *Código sin usar*, todas ⚪, que dependen del check principal (A.1): **código inalcanzable**, **funciones locales sin usar** (C#) y **etiquetas sin usar**. No usan los niveles de acceso ni las protecciones; tienen sus propias reglas. Corren dentro del paso global de A.1, con la misma verificación de compilación, aunque las casillas de métodos, miembros y tipos estén apagadas.
 
 - **Código inalcanzable:** solo las sentencias que siguen a `return`, `throw`, `break`, `continue`, `goto` / `Exit` / `Return` en el mismo bloque y que el análisis de flujo de Roslyn confirma como inalcanzables. Se detiene en una etiqueta, en un `yield` y en una directiva `#if` / `#region`, y conserva las funciones locales y las declaraciones que se usan en código alcanzable.
 - **Funciones locales sin usar** (C#). Las que tienen atributos o son `extern` se conservan.
@@ -766,8 +766,8 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 
 | Sección | Reglas | En SSMS |
 |---|---|---|
-| Roslyn (C# y VB) | A (+ A.2 código muerto) | Oculta |
-| Código sin usar (C# y VB) | A.1: métodos, miembros y tipos (+ niveles de acceso, protecciones y extensiones de markup, compartidos) | Oculta |
+| Roslyn (C# y VB) | A | Oculta |
+| Código sin usar (C# y VB) | Check principal + A.1 (métodos, miembros y tipos) + A.2 (inalcanzable, funciones locales, etiquetas) + niveles de acceso, protecciones y extensiones de markup | Oculta |
 | Espacios (todos los archivos) | B: 1.1 (+ máximo de líneas), 1.2, 1.3, 2.1, 2.2 | Visible |
 | SQL | D: activar el formato T-SQL | Visible |
 | Formateador SQL (ScriptDOM) | D: las opciones que el producto no tiene | Solo las 4 que SSMS no tiene |
