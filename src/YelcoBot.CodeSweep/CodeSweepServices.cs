@@ -6,7 +6,7 @@ using YelcoBot.CodeSweep.Domain.Services;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Abstractions;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules;
-using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedMethods;
+using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode;
 using YelcoBot.CodeSweep.Infrastructure.Sql;
 using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Editor;
 using YelcoBot.CodeSweep.Infrastructure.VisualStudio.Events;
@@ -29,7 +29,7 @@ namespace YelcoBot.CodeSweep
         private readonly Lazy<DocumentRouter> _documentRouter;
         private readonly Lazy<SweepActivity> _sweepActivity;
 
-        private readonly Lazy<UnusedMethodsRemover> _unusedMethodsRemover;
+        private readonly Lazy<UnusedCodeRemover> _unusedCodeRemover;
         private readonly Lazy<DocumentSweeper> _documentSweeper;
 
         private readonly Lazy<ISqlFormatter> _sqlFormatter;
@@ -52,7 +52,7 @@ namespace YelcoBot.CodeSweep
             _documentRouter = new Lazy<DocumentRouter>(() => new DocumentRouter(_generatedCodeDetector.Value));
             _sweepActivity = new Lazy<SweepActivity>(() => new SweepActivity());
 
-            _unusedMethodsRemover = new Lazy<UnusedMethodsRemover>(() => new UnusedMethodsRemover(new MarkupIdentifierIndex(), new SolutionNameIndex()));
+            _unusedCodeRemover = new Lazy<UnusedCodeRemover>(() => new UnusedCodeRemover(new MarkupIdentifierIndex(), new SolutionNameIndex()));
             _documentSweeper = new Lazy<DocumentSweeper>(CreateDocumentSweeper);
 
             _sqlFormatter = new Lazy<ISqlFormatter>(() => new IsolatedSqlFormatter());
@@ -118,12 +118,12 @@ namespace YelcoBot.CodeSweep
 
         private ICodeCleaner CreateCodeCleaner()
         {
-            return new RoslynCodeCleaner(_workspaceAccessor.Value, _unusedMethodsRemover.Value, _documentSweeper.Value, _generatedCodeDetector.Value, _looseFileStore.Value);
+            return new RoslynCodeCleaner(_workspaceAccessor.Value, _unusedCodeRemover.Value, _documentSweeper.Value, _generatedCodeDetector.Value, _looseFileStore.Value);
         }
 
         /// <summary>
-        /// The execution order comes from ISweepRule.Order (DocumentSweeper sorts them). Unused methods are not a rule:
-        /// they are a global phase that runs before these (UnusedMethodsRemover, see RoslynCodeCleaner).
+        /// The execution order comes from ISweepRule.Order (DocumentSweeper sorts them). Unused code is not a rule:
+        /// they are a global phase that runs before these (UnusedCodeRemover, see RoslynCodeCleaner).
         /// </summary>
         private static DocumentSweeper CreateDocumentSweeper()
         {

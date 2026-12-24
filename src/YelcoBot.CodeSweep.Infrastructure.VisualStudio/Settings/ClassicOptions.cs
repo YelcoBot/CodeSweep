@@ -12,7 +12,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
     {
         private const string General = "1. General";
         private const string Rules = "2. Roslyn (C# and VB)";
-        private const string UnusedMethods = "2.1 Unused methods (C# and VB)";
+        private const string UnusedMethods = "2.1 Unused code (C# and VB)";
         private const string Whitespace = "3. Whitespace (all files)";
         private const string CSharpVb = "4. C# and VB";
         private const string Markup = "5. Markup (Web Forms, Razor, HTML, XML, XAML)";
@@ -39,39 +39,51 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool FormatDocument { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Remove unused methods"), Description("Removes methods that nothing in the solution references, for the access levels below. Never removes override, abstract, virtual, extern or partial methods, interface implementations, Main or pattern methods. Skipped when the file has compile errors.")]
+        [Category(Rules), DisplayName("Remove dead code inside methods"), Description("Unused local functions, unused labels and unreachable statements (after return, throw, break, continue, goto). Keeps labels, local functions and declarations used by reachable code. Skipped when the file has compile errors.")]
+        [DefaultValue(false)]
+        public bool RemoveDeadCode { get; set; } = false;
+
+        [Category(UnusedMethods), DisplayName("Remove unused methods"), Description("Removes methods that nothing in the solution references, for the access levels below. Never removes constructors, operators, finalizers, override, abstract, virtual, extern or partial methods, interface implementations, Main or pattern methods. Skipped when the file has compile errors.")]
         [DefaultValue(false)]
         public bool RemoveUnusedMethods { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Private methods"), Description("Effective access counts: a public method of a private nested class is private, and protected in a sealed class is private.")]
+        [Category(UnusedMethods), DisplayName("Remove unused members"), Description("Fields, constants, properties, indexers and events that nothing references (an assignment, an object initializer or nameof count as a use). Never removes enum values, record parameters, fields whose initializer runs code, fields of structs or StructLayout types, or properties of data types (serialization or EF attributes, DbSet<T>, DTOs).")]
+        [DefaultValue(false)]
+        public bool RemoveUnusedMembers { get; set; } = false;
+
+        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references. Keeps types with Main, controllers, hubs, pages, components, tests, attributes, and types named in markup, strings or #if. A partial type goes only when all its parts are in the selected files. Files are never deleted.")]
+        [DefaultValue(false)]
+        public bool RemoveUnusedTypes { get; set; } = false;
+
+        [Category(UnusedMethods), DisplayName("Private"), Description("Effective access counts: a public member of a private nested class is private, and protected in a sealed class is private.")]
         [DefaultValue(true)]
         public bool UnusedMethodsIncludePrivate { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Private protected methods"), Description("VB: Private Protected.")]
+        [Category(UnusedMethods), DisplayName("Private protected"), Description("VB: Private Protected.")]
         [DefaultValue(true)]
         public bool UnusedMethodsIncludePrivateProtected { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Internal methods"), Description("VB: Friend. Skipped when InternalsVisibleTo points to an assembly that is not in the solution.")]
+        [Category(UnusedMethods), DisplayName("Internal"), Description("VB: Friend. Skipped when InternalsVisibleTo points to an assembly that is not in the solution.")]
         [DefaultValue(false)]
         public bool UnusedMethodsIncludeInternal { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Protected methods"), Description("A derived class in another assembly may use them.")]
+        [Category(UnusedMethods), DisplayName("Protected"), Description("A derived class in another assembly may use them.")]
         [DefaultValue(false)]
         public bool UnusedMethodsIncludeProtected { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Protected internal methods"), Description("VB: Protected Friend.")]
+        [Category(UnusedMethods), DisplayName("Protected internal"), Description("VB: Protected Friend.")]
         [DefaultValue(false)]
         public bool UnusedMethodsIncludeProtectedInternal { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Public methods"), Description("Only for applications: in a library, the code that uses them is not in the solution.")]
+        [Category(UnusedMethods), DisplayName("Public"), Description("Only for applications: in a library, the code that uses them is not in the solution.")]
         [DefaultValue(false)]
         public bool UnusedMethodsIncludePublic { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Protect methods referenced from markup"), Description("XAML Click=\"…\", Web Forms OnClick=\"…\", Razor @onclick=\"…\", Ribbon XML onAction=\"…\".")]
+        [Category(UnusedMethods), DisplayName("Protect names referenced from markup"), Description("XAML Click=\"…\" / {Binding Name}, Web Forms OnClick=\"…\", Razor @onclick=\"…\", Ribbon XML onAction=\"…\".")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectMarkupReferences { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Markup extensions"), Description("Files scanned for method names. Separate with ';'.")]
+        [Category(UnusedMethods), DisplayName("Markup extensions"), Description("Files scanned for names. Separate with ';'.")]
         [DefaultValue(SweepOptions.DefaultUnusedMethodsMarkupExtensions)]
         public string UnusedMethodsMarkupExtensions { get; set; } = SweepOptions.DefaultUnusedMethodsMarkupExtensions;
 
@@ -83,17 +95,21 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool UnusedMethodsProtectNamingConventions { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect framework entry points"), Description("Controllers, hubs, Razor pages, Blazor components, Web Forms pages, Global.asax, web services, Unity messages.")]
+        [Category(UnusedMethods), DisplayName("Protect framework entry points"), Description("Controllers, hubs, Razor pages, Blazor components, Web Forms pages, Global.asax, web services, Unity messages and Unity serialized fields.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectFrameworkEntryPoints { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect methods with attributes"), Description("[TestMethod], [HttpGet], [WebMethod]… Informative ones ([Obsolete], [SuppressMessage]…) do not protect.")]
+        [Category(UnusedMethods), DisplayName("Protect elements with attributes"), Description("[TestMethod], [HttpGet], [WebMethod], [SerializeField]… Informative ones ([Obsolete], [SuppressMessage]…) do not protect.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectAttributed { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect names used in strings"), Description("Reflection (GetMethod(\"Name\")), Invoke(\"Name\"), SelectMethod = \"Name\".")]
+        [Category(UnusedMethods), DisplayName("Protect names used in strings"), Description("Reflection (GetMethod(\"Name\")), Invoke(\"Name\"), SelectMethod = \"Name\", DataBindings.Add(\"Text\", obj, \"Name\").")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectStringReferences { get; set; } = true;
+
+        [Category(UnusedMethods), DisplayName("Protect types that inherit or implement an interface"), Description("Keeps types with a base type or an implemented interface: reflection, dependency injection or a plug-in scan may create them.")]
+        [DefaultValue(true)]
+        public bool UnusedMethodsProtectInheritingTypes { get; set; } = true;
 
         [Category(Whitespace), DisplayName("Remove consecutive blank lines"), Description("Keeps at most 'Maximum consecutive blank lines' in a row.")]
         [DefaultValue(true)]
@@ -282,7 +298,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             EnableRemoveUnusedUsings = RemoveUnusedUsings,
             EnableSortUsings = SortUsings,
             EnableFormatDocument = FormatDocument,
+            EnableRemoveDeadCode = RemoveDeadCode,
             EnableRemoveUnusedMethods = RemoveUnusedMethods,
+            EnableRemoveUnusedMembers = RemoveUnusedMembers,
+            EnableRemoveUnusedTypes = RemoveUnusedTypes,
+            UnusedMethodsProtectInheritingTypes = UnusedMethodsProtectInheritingTypes,
             UnusedMethodsIncludePrivate = UnusedMethodsIncludePrivate,
             UnusedMethodsIncludePrivateProtected = UnusedMethodsIncludePrivateProtected,
             UnusedMethodsIncludeInternal = UnusedMethodsIncludeInternal,

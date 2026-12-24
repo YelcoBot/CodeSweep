@@ -55,14 +55,21 @@ CodeSweep/
 │  │  │  ├─ CommentsRule.cs                     (45) # 6.1, 6.2
 │  │  │  ├─ FormatDocumentRule.cs               (50) # Formatter de Roslyn (.editorconfig)
 │  │  │  └─ WhitespaceRule.cs                   (60) # Reglas universales (B)
-│  │  ├─ UnusedMethods/                              # A.1, paso global que corre antes de Rules/:
-│  │  │  ├─ UnusedMethodsRemover.cs                  #   ciclos sobre la solución hasta que no quede ninguno
-│  │  │  ├─ UnusedMethodPolicy.cs                    #   exclusiones fijas, acceso efectivo, protecciones
+│  │  ├─ UnusedCode/                                 # A.1 y A.2, paso global que corre antes de Rules/:
+│  │  │  ├─ UnusedCodeRemover.cs                     #   ciclos sobre la solución, verificados, hasta que no quede nada
+│  │  │  ├─ UnusedCodeModel.cs                       #   Removal, CycleContext, IUnusedCodeFinder, búsqueda de referencias
+│  │  │  ├─ UnusedCodePolicy.cs                      #   lo común: acceso efectivo, atributos, frameworks, tipos de datos
+│  │  │  ├─ UnusedMethodFinder.cs + UnusedMethodPolicy.cs   # métodos
+│  │  │  ├─ UnusedMemberFinder.cs + UnusedMemberPolicy.cs   # campos, constantes, propiedades, indexadores, eventos
+│  │  │  ├─ UnusedTypeFinder.cs + UnusedTypePolicy.cs       # clases, structs, módulos, interfaces, enums, delegados
+│  │  │  ├─ DeadCodeFinder.cs                        #   código inalcanzable, funciones locales y etiquetas sin usar
+│  │  │  ├─ CompilationVerifier.cs                   #   errores nuevos frente a la solución original (también dependientes)
+│  │  │  ├─ SeparatedLists.cs                        #   quita una sola variable de `int a, b, c;` / `Dim a, b As …`
 │  │  │  ├─ MarkupIdentifierIndex.cs                 #   nombres en XAML / Web Forms / Razor / XML (disco, con caché)
-│  │  │  └─ SolutionNameIndex.cs                     #   nombres en strings y en #if inactivos (por foto de la solución)
+│  │  │  └─ SolutionNameIndex.cs                     #   nombres en strings, #if inactivos, cref, imports y genéricos
 │  │  ├─ Layout/                                     # Análisis por lenguaje para BlankLineLayoutRule (C# y VB)
 │  │  ├─ Text/                                       # LinePlan (cambios por línea) + SyntaxTextGuard
-│  │  └─ Engine/                                     # RoslynCodeCleaner: fase 1 métodos sin usar (global), fase 2 DocumentSweeper (por documento, en paralelo)
+│  │  └─ Engine/                                     # RoslynCodeCleaner: fase 1 código sin usar (global), fase 2 DocumentSweeper (por documento, en paralelo)
 │  │
 │  ├─ YelcoBot.CodeSweep.Infrastructure.Sql/         # net481 — ISqlFormatter
 │  │  └─ IsolatedSqlFormatter.cs                     # Crea el AppDomain del motor SQL (SqlEngine\) y lo reutiliza

@@ -9,7 +9,7 @@ using YelcoBot.CodeSweep.Domain.Services;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Abstractions;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Rules;
-using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedMethods;
+using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode;
 
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.Engine
 {
@@ -21,7 +21,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.Engine
         {
             return new RoslynCodeCleaner(
                 new TestWorkspaceAccessor(test.Workspace),
-                new UnusedMethodsRemover(new MarkupIdentifierIndex(), new SolutionNameIndex()),
+                new UnusedCodeRemover(new MarkupIdentifierIndex(), new SolutionNameIndex()),
                 new DocumentSweeper(rules),
                 new GeneratedCodeDetector(),
                 Substitute.For<ILooseFileStore>());

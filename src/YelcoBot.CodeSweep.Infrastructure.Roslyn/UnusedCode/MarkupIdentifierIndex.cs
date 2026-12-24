@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 
-namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedMethods
+namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 {
     /// <summary>
     /// Identifiers found in the markup files (XAML, Web Forms, Razor, Ribbon XML…) under the folders of every project
