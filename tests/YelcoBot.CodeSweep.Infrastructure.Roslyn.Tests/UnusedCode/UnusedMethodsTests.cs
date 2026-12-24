@@ -8,9 +8,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
 {
     public class UnusedMethodsTests
     {
-        private static readonly SweepOptions Default = new SweepOptions { EnableRemoveUnusedMethods = true };
+        private static readonly SweepOptions Default = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true };
 
-        private static readonly SweepOptions WithInternal = new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsIncludeInternal = true };
+        private static readonly SweepOptions WithInternal = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsIncludeInternal = true };
 
         private static UnusedCodeRemover CreateRemover() => new UnusedCodeRemover(new MarkupIdentifierIndex(), new SolutionNameIndex());
 
@@ -307,7 +307,7 @@ public class Sample
 
             (await CleanAsync(code, LanguageNames.CSharp)).Should().Contain("Unused");
 
-            SweepOptions options = new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsIncludePublic = true };
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsIncludePublic = true };
             (await CleanAsync(code, LanguageNames.CSharp, options)).Should().NotContain("Unused");
         }
 
@@ -341,7 +341,7 @@ public sealed class Sample : Base, IWork, IDisposable
     void IDisposable.Dispose() { }
     private static void Main() { }
     private IEnumerator GetEnumerator() { return null; }
-}", LanguageNames.CSharp, new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsIncludePublic = true, UnusedMethodsIncludeProtected = true });
+}", LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsIncludePublic = true, UnusedMethodsIncludeProtected = true });
 
             result.Should().Contain("void Work()").And.Contain("void Hook()").And.Contain("Dispose()").And.Contain("Main()").And.Contain("GetEnumerator()");
         }
@@ -358,7 +358,7 @@ public class Sample
 
             (await CleanAsync(code, LanguageNames.CSharp)).Should().Contain("Save_Click");
 
-            SweepOptions options = new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsProtectEventHandlers = false };
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsProtectEventHandlers = false };
             (await CleanAsync(code, LanguageNames.CSharp, options)).Should().NotContain("Save_Click");
         }
 
@@ -424,7 +424,7 @@ public class Sample
     private void ResetSize() { }
     private void ResetOther() { }
     protected void Page_Load() { }
-}", LanguageNames.CSharp, new SweepOptions { EnableRemoveUnusedMethods = true, UnusedMethodsIncludeProtected = true });
+}", LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsIncludeProtected = true });
 
             result.Should().Contain("ShouldSerializeSize").And.Contain("ResetSize").And.Contain("Page_Load").And.NotContain("ResetOther");
         }

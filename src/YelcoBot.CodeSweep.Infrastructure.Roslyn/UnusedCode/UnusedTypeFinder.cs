@@ -14,7 +14,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// </summary>
     internal sealed class UnusedTypeFinder : IUnusedCodeFinder
     {
-        public bool IsEnabled(SweepOptions options) => options.EnableRemoveUnusedTypes;
+        public bool IsEnabled(SweepOptions options) => options.EnableUnusedCode && options.EnableRemoveUnusedTypes;
 
         public async Task<IReadOnlyList<Removal>> FindAsync(Document document, SemanticModel model, SyntaxNode root, CycleContext context, CancellationToken cancellationToken)
         {

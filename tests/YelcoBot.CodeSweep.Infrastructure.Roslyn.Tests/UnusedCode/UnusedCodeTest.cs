@@ -7,18 +7,21 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
     /// <summary>Shared helpers for the unused-code tests.</summary>
     internal static class UnusedCodeTest
     {
-        public static readonly SweepOptions Members = new SweepOptions { EnableRemoveUnusedMembers = true };
+        public static readonly SweepOptions Members = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMembers = true };
 
-        public static readonly SweepOptions Types = new SweepOptions { EnableRemoveUnusedTypes = true };
+        public static readonly SweepOptions Types = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedTypes = true };
 
-        public static readonly SweepOptions TypesWithInternal = new SweepOptions { EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true };
+        public static readonly SweepOptions TypesWithInternal = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true };
 
-        public static readonly SweepOptions DeadCode = new SweepOptions { EnableRemoveDeadCode = true };
+        public static readonly SweepOptions DeadCode = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnreachableCode = true, EnableRemoveUnusedLocalFunctions = true, EnableRemoveUnusedLabels = true };
 
         /// <summary>Every kind of removal and every accessibility level on: what must survive this survives anything.</summary>
         public static SweepOptions Everything() => new SweepOptions
         {
-            EnableRemoveDeadCode = true,
+            EnableUnusedCode = true,
+            EnableRemoveUnreachableCode = true,
+            EnableRemoveUnusedLocalFunctions = true,
+            EnableRemoveUnusedLabels = true,
             EnableRemoveUnusedMethods = true,
             EnableRemoveUnusedMembers = true,
             EnableRemoveUnusedTypes = true,

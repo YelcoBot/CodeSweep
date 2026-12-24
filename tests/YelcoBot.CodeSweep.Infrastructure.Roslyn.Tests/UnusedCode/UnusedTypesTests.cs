@@ -209,7 +209,7 @@ internal class Derived : Exception { }
 internal class Plain { }";
 
             string kept = await CleanAsync(code, LanguageNames.CSharp, TypesWithInternal);
-            string removed = await CleanAsync(code, LanguageNames.CSharp, new SweepOptions { EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true, UnusedMethodsProtectInheritingTypes = false });
+            string removed = await CleanAsync(code, LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true, UnusedMethodsProtectInheritingTypes = false });
 
             kept.Should().Contain("class Disposable").And.Contain("class Derived").And.NotContain("Plain");
             removed.Should().NotContain("Disposable").And.NotContain("Derived");

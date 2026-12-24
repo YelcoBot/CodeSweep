@@ -8,7 +8,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// <summary>Methods that nothing references outside their own body (see <see cref="UnusedMethodPolicy"/>).</summary>
     internal sealed class UnusedMethodFinder : IUnusedCodeFinder
     {
-        public bool IsEnabled(SweepOptions options) => options.EnableRemoveUnusedMethods;
+        public bool IsEnabled(SweepOptions options) => options.EnableUnusedCode && options.EnableRemoveUnusedMethods;
 
         public async Task<IReadOnlyList<Removal>> FindAsync(Document document, SemanticModel model, SyntaxNode root, CycleContext context, CancellationToken cancellationToken)
         {

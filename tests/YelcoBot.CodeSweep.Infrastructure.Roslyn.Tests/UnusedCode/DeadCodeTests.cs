@@ -173,7 +173,7 @@ public class Sample
 {
     public int Run() { return 1; Helper(); }
     private void Helper() { }
-}", LanguageNames.CSharp, new YelcoBot.CodeSweep.Domain.Options.SweepOptions { EnableRemoveDeadCode = true, EnableRemoveUnusedMethods = true });
+}", LanguageNames.CSharp, new YelcoBot.CodeSweep.Domain.Options.SweepOptions { EnableUnusedCode = true, EnableRemoveUnreachableCode = true, EnableRemoveUnusedLocalFunctions = true, EnableRemoveUnusedLabels = true, EnableRemoveUnusedMethods = true });
 
             result.Should().NotContain("Helper");
         }

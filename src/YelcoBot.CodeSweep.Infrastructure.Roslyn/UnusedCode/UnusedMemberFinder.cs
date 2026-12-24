@@ -13,7 +13,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// </summary>
     internal sealed class UnusedMemberFinder : IUnusedCodeFinder
     {
-        public bool IsEnabled(SweepOptions options) => options.EnableRemoveUnusedMembers;
+        public bool IsEnabled(SweepOptions options) => options.EnableUnusedCode && options.EnableRemoveUnusedMembers;
 
         public async Task<IReadOnlyList<Removal>> FindAsync(Document document, SemanticModel model, SyntaxNode root, CycleContext context, CancellationToken cancellationToken)
         {

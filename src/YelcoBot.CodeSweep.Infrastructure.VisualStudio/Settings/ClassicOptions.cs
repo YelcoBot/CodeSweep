@@ -39,9 +39,21 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool FormatDocument { get; set; } = true;
 
-        [Category(Rules), DisplayName("Remove dead code inside methods"), Description("Unused local functions, unused labels and unreachable statements (after return, throw, break, continue, goto). Keeps labels, local functions and declarations used by reachable code. Skipped when the file has compile errors.")]
+        [Category(UnusedMethods), DisplayName("Unused code (C# and VB)"), Description("Main switch of this section. When off, nothing in this section is removed, even if it is checked.")]
         [DefaultValue(false)]
-        public bool RemoveDeadCode { get; set; } = false;
+        public bool UnusedCodeEnabled { get; set; } = false;
+
+        [Category(UnusedMethods), DisplayName("Remove unreachable code"), Description("Statements after return, throw, break, continue or goto that can never run. Keeps labels, local functions and declarations used by reachable code. Does not use the access levels or protections.")]
+        [DefaultValue(false)]
+        public bool RemoveUnreachableCode { get; set; } = false;
+
+        [Category(UnusedMethods), DisplayName("Remove unused local functions (C#)"), Description("Local functions that nothing in the member references. Attributed and extern ones are kept.")]
+        [DefaultValue(false)]
+        public bool RemoveUnusedLocalFunctions { get; set; } = false;
+
+        [Category(UnusedMethods), DisplayName("Remove unused labels"), Description("Labels that no goto targets. C# keeps the statement; VB only removes a label alone on its line, and none in methods with On Error, Resume or Erl.")]
+        [DefaultValue(false)]
+        public bool RemoveUnusedLabels { get; set; } = false;
 
         [Category(UnusedMethods), DisplayName("Remove unused methods"), Description("Removes methods that nothing in the solution references, for the access levels below. Never removes constructors, operators, finalizers, override, abstract, virtual, extern or partial methods, interface implementations, Main or pattern methods. Skipped when the file has compile errors.")]
         [DefaultValue(false)]
@@ -298,7 +310,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             EnableRemoveUnusedUsings = RemoveUnusedUsings,
             EnableSortUsings = SortUsings,
             EnableFormatDocument = FormatDocument,
-            EnableRemoveDeadCode = RemoveDeadCode,
+            EnableUnusedCode = UnusedCodeEnabled,
+            EnableRemoveUnreachableCode = RemoveUnreachableCode,
+            EnableRemoveUnusedLocalFunctions = RemoveUnusedLocalFunctions,
+            EnableRemoveUnusedLabels = RemoveUnusedLabels,
             EnableRemoveUnusedMethods = RemoveUnusedMethods,
             EnableRemoveUnusedMembers = RemoveUnusedMembers,
             EnableRemoveUnusedTypes = RemoveUnusedTypes,

@@ -73,7 +73,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             ISet<string> markupNames = options.UnusedMethodsProtectMarkupReferences
                 ? _markupIndex.GetIdentifiers(solution, options.UnusedMethodsMarkupExtensions)
                 : new HashSet<string>();
-            ISet<string> typeMarkupNames = options.EnableRemoveUnusedTypes || options.EnableRemoveUnusedMembers
+            ISet<string> typeMarkupNames = options.EnableUnusedCode && (options.EnableRemoveUnusedTypes || options.EnableRemoveUnusedMembers)
                 ? _typeNameIndex.GetIdentifiers(solution, options.UnusedMethodsMarkupExtensions + ";" + SweepOptions.DefaultUnusedMethodsMarkupExtensions + ";" + ExtraTypeNameExtensions)
                 : new HashSet<string>();
 

@@ -20,27 +20,28 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// </summary>
     internal sealed class DeadCodeFinder : IUnusedCodeFinder
     {
-        public bool IsEnabled(SweepOptions options) => options.EnableRemoveDeadCode;
+        public bool IsEnabled(SweepOptions options) => options.EnableUnusedCode && options.IsDeadCodeEnabled;
 
         public Task<IReadOnlyList<Removal>> FindAsync(Document document, SemanticModel model, SyntaxNode root, CycleContext context, CancellationToken cancellationToken)
         {
             List<Removal> removals = new List<Removal>();
+            SweepOptions options = context.Options;
 
             foreach (SyntaxNode node in root.DescendantNodes())
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 IReadOnlyList<SyntaxNode>? statements = GetStatementList(node);
-                if (statements != null)
+                if (statements != null && options.EnableRemoveUnreachableCode)
                 {
                     AddUnreachable(statements, model, root, context, removals, cancellationToken);
                 }
 
                 Removal? removal = node switch
                 {
-                    CSSyntax.LocalFunctionStatementSyntax localFunction => FindUnusedLocalFunction(localFunction, model, root, context, cancellationToken),
-                    CSSyntax.LabeledStatementSyntax labeled => FindUnusedLabel(labeled, model, root, context, cancellationToken),
-                    VBSyntax.LabelStatementSyntax label => FindUnusedLabel(label, model, context),
+                    CSSyntax.LocalFunctionStatementSyntax localFunction when options.EnableRemoveUnusedLocalFunctions => FindUnusedLocalFunction(localFunction, model, root, context, cancellationToken),
+                    CSSyntax.LabeledStatementSyntax labeled when options.EnableRemoveUnusedLabels => FindUnusedLabel(labeled, model, root, context, cancellationToken),
+                    VBSyntax.LabelStatementSyntax label when options.EnableRemoveUnusedLabels => FindUnusedLabel(label, model, context),
                     _ => null
                 };
 
