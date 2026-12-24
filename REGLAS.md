@@ -36,7 +36,15 @@ Todas aplican **igual a C# y a VB**. Corren con Roslyn en segundo plano y en par
 
 ### A.1 Quitar métodos sin usar
 
-Quita los métodos que **nada en la solución referencia** (`SymbolFinder.FindReferencesAsync`). Hace varias pasadas por archivo: si un método solo lo llamaba otro que se quitó, también se va. No se aplica si el archivo tiene errores de compilación.
+Quita los métodos que **nada en la solución referencia** (`SymbolFinder.FindReferencesAsync`). No se aplica en un archivo con errores de compilación.
+
+Es un **paso global** que corre antes que el resto de la limpieza, sobre todos los archivos seleccionados a la vez:
+
+1. Con la solución actual busca los métodos sin uso en todos los archivos seleccionados. Las referencias se buscan en toda la solución.
+2. Quita juntos todos los que encontró y arma la solución nueva en memoria.
+3. Vuelve a buscar sobre esa solución nueva, y así hasta que un ciclo no quite nada. No hay límite de ciclos: cada uno quita al menos un método, así que siempre termina.
+
+Así una cadena de métodos repartida en varios archivos (`Foo()` en `A.cs` llama a `Bar()` en `B.cs`, que llama a `Baz()` en `C.cs`) sale **en una sola ejecución**, aunque cada método se libere en un ciclo distinto. Solo se tocan los archivos seleccionados: un método que se queda sin uso en un archivo no seleccionado sigue ahí hasta que se limpie ese archivo. Un archivo que está en varios proyectos o *target frameworks* pierde un método solo si no se usa en ninguno. No quita métodos que solo se llaman entre sí, ni clases, propiedades o campos.
 
 **Niveles de acceso** (una casilla por nivel). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
 
@@ -734,6 +742,6 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 | Tipos de archivo | Qué archivos entran al cleanup + exclusiones | Solo SQL y exclusiones |
 
 Orden en que se aplican:
-- **C# / VB:** métodos sin usar (A.1) → variables → usings → ordenar usings → reorganizar (5.1) → accessors (5.2) → regiones (4.x) → líneas en blanco (1.4–1.7, 3.x) → comentarios (6.x) → formatear → universales (B).
+- **C# / VB:** métodos sin usar (A.1, paso global sobre todos los archivos seleccionados, en ciclos hasta que no quede ninguno) → después, archivo por archivo: variables → usings → ordenar usings → reorganizar (5.1) → accessors (5.2) → regiones (4.x) → líneas en blanco (1.4–1.7, 3.x) → comentarios (6.x) → formatear → universales (B).
 - **SQL:** formatear con ScriptDOM (D) → universales (B).
 - **Demás archivos:** *Format Document* del editor → markup (C.2) → universales (B), antes de guardar.

@@ -9,29 +9,36 @@ using YelcoBot.CodeSweep.Domain.Results;
 using YelcoBot.CodeSweep.Domain.Selection;
 using YelcoBot.CodeSweep.Domain.Services;
 using YelcoBot.CodeSweep.Infrastructure.Roslyn.Abstractions;
+using YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedMethods;
 
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
 {
     /// <summary>
-    /// Cleans C#/VB documents in parallel and in the background on an immutable snapshot of the solution,
-    /// and applies all the changes in a single TryApplyChanges. Cancelled documents are reported as cancelled.
+    /// Cleans C#/VB documents in the background on an immutable snapshot of the solution, in two phases:
+    /// 1. Unused methods (<see cref="UnusedMethodsRemover"/>): global, repeated in cycles until nothing is left to remove.
+    /// 2. The other rules, once per document and in parallel, on the solution phase 1 left.
+    /// A document counts as changed when its final text differs from its original text, so a file changed only in
+    /// phase 1 is saved too. All the changes are applied in a single TryApplyChanges; if the run is cancelled, nothing is applied.
     /// </summary>
     public class RoslynCodeCleaner : ICodeCleaner
     {
         private const int GeneratedHeaderSampleLength = 1024;
 
         private readonly IWorkspaceAccessor _workspaceAccessor;
+        private readonly UnusedMethodsRemover _unusedMethodsRemover;
         private readonly DocumentSweeper _documentSweeper;
         private readonly GeneratedCodeDetector _generatedCodeDetector;
         private readonly ILooseFileStore _looseFileStore;
 
         public RoslynCodeCleaner(
             IWorkspaceAccessor workspaceAccessor,
+            UnusedMethodsRemover unusedMethodsRemover,
             DocumentSweeper documentSweeper,
             GeneratedCodeDetector generatedCodeDetector,
             ILooseFileStore looseFileStore)
         {
             _workspaceAccessor = workspaceAccessor;
+            _unusedMethodsRemover = unusedMethodsRemover;
             _documentSweeper = documentSweeper;
             _generatedCodeDetector = generatedCodeDetector;
             _looseFileStore = looseFileStore;
@@ -58,31 +65,50 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                 return summary;
             }
 
-            ConcurrentBag<(DocumentId Id, SourceText Text)> changedDocuments = new();
             ConcurrentBag<SweepFailure> failures = new();
-            int total = targetDocumentIds.Count;
+            Dictionary<DocumentId, SourceText> originalTexts;
+            Solution workingSolution;
+
+            try
+            {
+                originalTexts = await ReadOriginalTextsAsync(solution, targetDocumentIds, options, failures, cancellationToken).ConfigureAwait(false);
+
+                UnusedMethodsResult unusedMethods = await _unusedMethodsRemover.RemoveAsync(solution, originalTexts.Keys.ToList(), options, progress, cancellationToken).ConfigureAwait(false);
+                workingSolution = unusedMethods.Solution;
+                foreach (SweepFailure failure in unusedMethods.Failures)
+                {
+                    failures.Add(failure);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                summary.IsCancelled = true;
+                summary.Failures.AddRange(failures);
+                summary.Duration = stopwatch.Elapsed;
+                return summary;
+            }
+
+            ConcurrentBag<(DocumentId Id, SourceText Text)> changedDocuments = new();
+            List<DocumentId> documentIds = originalTexts.Keys.ToList();
+            int total = documentIds.Count;
             int started = 0;
             int processed = 0;
 
             using (SemaphoreSlim throttler = new SemaphoreSlim(Environment.ProcessorCount))
             {
-                IEnumerable<Task> tasks = targetDocumentIds.Select(documentId => Task.Run(async () =>
+                IEnumerable<Task> tasks = documentIds.Select(documentId => Task.Run(async () =>
                 {
                     await throttler.WaitAsync(cancellationToken).ConfigureAwait(false);
                     try
                     {
-                        Document? document = solution.GetDocument(documentId);
-                        if (document?.FilePath == null)
-                            return;
+                        Document document = workingSolution.GetDocument(documentId)!;
+                        string filePath = document.FilePath!;
 
-                        progress?.Report(new SweepProgress(Interlocked.Increment(ref started), total, document.FilePath));
+                        progress?.Report(new SweepProgress(Interlocked.Increment(ref started), total, filePath));
 
                         try
                         {
-                            SourceText originalText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-                            if (options.IgnoreGeneratedCode && IsGenerated(document.FilePath, originalText))
-                                return;
-
+                            SourceText originalText = originalTexts[documentId];
                             Interlocked.Increment(ref processed);
 
                             Document cleanedDocument = await _documentSweeper.SweepAsync(document, options, cancellationToken).ConfigureAwait(false);
@@ -99,7 +125,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                         }
                         catch (Exception ex)
                         {
-                            failures.Add(new SweepFailure(document.FilePath, ex.Message));
+                            failures.Add(new SweepFailure(filePath, ex.Message));
                         }
                     }
                     finally
@@ -151,6 +177,44 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
 
             summary.Duration = stopwatch.Elapsed;
             return summary;
+        }
+
+        /// <summary>
+        /// The original text of each document to clean, read before any phase. Generated files (when they are ignored)
+        /// and documents without a path are left out, so neither phase touches them.
+        /// </summary>
+        private async Task<Dictionary<DocumentId, SourceText>> ReadOriginalTextsAsync(
+            Solution solution,
+            List<DocumentId> documentIds,
+            SweepOptions options,
+            ConcurrentBag<SweepFailure> failures,
+            CancellationToken cancellationToken)
+        {
+            Dictionary<DocumentId, SourceText> texts = new Dictionary<DocumentId, SourceText>();
+
+            foreach (DocumentId documentId in documentIds)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                Document? document = solution.GetDocument(documentId);
+                if (document?.FilePath == null)
+                    continue;
+
+                try
+                {
+                    SourceText text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+                    if (options.IgnoreGeneratedCode && IsGenerated(document.FilePath, text))
+                        continue;
+
+                    texts[documentId] = text;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    failures.Add(new SweepFailure(document.FilePath, ex.Message));
+                }
+            }
+
+            return texts;
         }
 
         /// <summary>
