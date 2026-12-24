@@ -8,6 +8,7 @@
   - One checkbox per access level: private and private protected on by default; internal, protected, protected internal and public off. Effective access counts (a public method of a private nested class is private).
   - Protections, all on by default: methods named in markup (XAML, Web Forms, Razor, Ribbon XML), event handlers (including VB `Handles`), naming conventions (`Page_Load`, `Application_Start`, `OnGet`, `ShouldSerializeX`…), framework entry points (controllers, hubs, Razor pages, Blazor components, Web Forms pages, Unity messages), methods with attributes and names used in strings.
   - Never removes override, abstract, virtual, extern or partial methods, interface implementations, `Main`, pattern methods or names used in inactive `#if` code.
+  - Runs first, as a single step over all the selected files, and repeats until nothing is left to remove: a chain of unused methods spread over several files goes in one run. Only the selected files change; a file with compile errors keeps its methods.
 - **`.props` files** (`Directory.Build.props`, `Directory.Packages.props`…) are formatted with the XML / Config group.
 - **ScriptDOM 180.154** (was 180.117), with its two new T-SQL options: *Indent JOIN clause* (`indent_join_clause`, on by default) and *New line before SELECT columns* (`new_line_before_select_elements_list`, off by default). The defaults match the previous behavior.
 
