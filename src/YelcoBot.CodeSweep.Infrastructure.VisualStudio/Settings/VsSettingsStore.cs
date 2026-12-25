@@ -63,6 +63,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
                 UnusedMethodsProtectFrameworkEntryPoints = Bool(SettingKeys.UnusedMethodsProtectFrameworkEntryPoints, defaults.UnusedMethodsProtectFrameworkEntryPoints),
                 UnusedMethodsProtectAttributed = Bool(SettingKeys.UnusedMethodsProtectAttributed, defaults.UnusedMethodsProtectAttributed),
                 UnusedMethodsProtectStringReferences = Bool(SettingKeys.UnusedMethodsProtectStringReferences, defaults.UnusedMethodsProtectStringReferences),
+                EnableRemoveEmptyNamespaces = Bool(SettingKeys.RemoveEmptyNamespaces, defaults.EnableRemoveEmptyNamespaces),
+                EnableDeleteEmptyFiles = Bool(SettingKeys.DeleteEmptyFiles, defaults.EnableDeleteEmptyFiles),
 
                 EnableRemoveConsecutiveBlankLines = Bool(SettingKeys.RemoveConsecutiveBlankLines, defaults.EnableRemoveConsecutiveBlankLines),
                 MaxConsecutiveBlankLines = Int(SettingKeys.MaxConsecutiveBlankLines, defaults.MaxConsecutiveBlankLines),

@@ -241,6 +241,24 @@
             "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
             "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
         },
+        "codeSweep.unusedMethods.removeEmptyNamespaces": {
+            "type": "boolean",
+            "title": "@Setting_RemoveEmptyNamespaces_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "description": "@Setting_RemoveEmptyNamespaces_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "default": true,
+            "order": 21,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
+            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
+        },
+        "codeSweep.unusedMethods.deleteEmptyFiles": {
+            "type": "boolean",
+            "title": "@Setting_DeleteEmptyFiles_Title;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "description": "@Setting_DeleteEmptyFiles_Description;{a2f2b3c4-1111-4222-3333-444455556666}",
+            "default": true,
+            "order": 22,
+            "enableWhen": "${config:codeSweep.unusedMethods.enabled}=='true'",
+            "visibleWhen": "${uiContext:48de90ae-eb39-443f-8cb2-6cc39c85ad20} != 'true'"
+        },
 
         // =============================================
         // Whitespace (todos los archivos, en las tres vías)

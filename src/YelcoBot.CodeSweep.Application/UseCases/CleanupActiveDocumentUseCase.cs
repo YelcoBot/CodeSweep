@@ -13,17 +13,20 @@ namespace YelcoBot.CodeSweep.Application.UseCases
         private readonly IEditorContext _editorContext;
         private readonly ISettingsStore _settingsStore;
         private readonly IUserInteraction _userInteraction;
+        private readonly EmptyFileDeletion _emptyFileDeletion;
 
         public CleanupActiveDocumentUseCase(
             CleanupOrchestrator orchestrator,
             IEditorContext editorContext,
             ISettingsStore settingsStore,
-            IUserInteraction userInteraction)
+            IUserInteraction userInteraction,
+            EmptyFileDeletion emptyFileDeletion)
         {
             _orchestrator = orchestrator;
             _editorContext = editorContext;
             _settingsStore = settingsStore;
             _userInteraction = userInteraction;
+            _emptyFileDeletion = emptyFileDeletion;
         }
 
         public async Task ExecuteAsync(CancellationToken cancellationToken = default)
@@ -43,6 +46,7 @@ namespace YelcoBot.CodeSweep.Application.UseCases
                 summary = await _orchestrator.ExecuteAsync(selection, options, progress, ct);
             });
 
+            await _emptyFileDeletion.OfferAsync(summary);
             await _userInteraction.ShowSummaryAsync(summary);
         }
     }

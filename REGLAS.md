@@ -35,6 +35,8 @@ Todas aplican **igual a C# y a VB**. Corren con Roslyn en segundo plano y en par
 | Quitar métodos sin usar (ver A.1) | ⚪ | ✅ | ✅ | No (`IDE0051` solo avisa, y solo `private`) |
 | Quitar miembros sin usar: campos, constantes, propiedades, indexadores, eventos (ver A.1) | ⚪ | ✅ | ✅ | No (`IDE0051` / `IDE0052` solo avisan) |
 | Quitar tipos sin usar: clases, structs, records, módulos, interfaces, enums, delegados (ver A.1) | ⚪ | ✅ | ✅ | No |
+| Quitar namespaces vacíos (ver A.3) | 🟢, con el check principal | ✅ | ✅ | No |
+| Borrar archivos vacíos, pide confirmación (ver A.3) | 🟢, con el check principal | ✅ | ✅ | No |
 
 > VB: `Imports` sin usar = BC50000 / BC50001; variables sin usar = BC42024 / BC42099. Una variable con valor calculado (`Dim y = Calcular()`) no se quita, porque se perdería la llamada.
 
@@ -53,7 +55,7 @@ Así una cadena repartida en varios archivos (una clase que solo usa un método,
 
 **Miembros:** una asignación, un inicializador de objeto o `nameof` cuentan como uso. En `int a, b, c;` solo se quita la variable sin usar. No se quitan campos cuyo inicializador ejecuta código (llamadas, `new`, `await`, `As New`), ni campos, auto-propiedades o eventos de structs o tipos con `[StructLayout]`, ni propiedades de tipos de datos (records, tipos con atributos de serialización o EF, `T` de un `DbSet<T>` o de cualquier genérico, `INotifyPropertyChanged`, `DbContext`, DTOs con solo propiedades, tipos nombrados en markup o `.config` / `.json` / `.resx` / `.settings`).
 
-**Tipos:** las referencias dentro del propio tipo no cuentan, pero sí las de sus miembros desde fuera (métodos de extensión, `using static`, módulos de VB) y las de un `cref`. Un tipo `partial` se quita solo si **todas** sus partes están en los archivos seleccionados y ninguna es código generado. Si era el único tipo de su namespace y algún archivo importa ese namespace, se conserva. No se borran archivos: los que quedan sin tipos se listan en el resumen.
+**Tipos:** las referencias dentro del propio tipo no cuentan, pero sí las de sus miembros desde fuera (métodos de extensión, `using static`, módulos de VB) y las de un `cref`. Un tipo `partial` se quita solo si **todas** sus partes están en los archivos seleccionados y ninguna es código generado. Si era el único tipo de su namespace y algún archivo importa ese namespace, se conserva. Los archivos que quedan sin tipos se listan en el resumen; el namespace vacío y el archivo se tratan en A.3.
 
 **Niveles de acceso** (una casilla por nivel, compartidos por métodos, miembros y tipos; habilitados por el check principal). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
 
@@ -151,6 +153,49 @@ public int Calcular()
     return 1;
 }
 ```
+
+### A.3 Limpieza de lo que queda vacío
+
+Dos casillas al final de la sección *Código sin usar*, las dos 🟢, que dependen del check principal (A.1): como el principal está apagado por defecto, no corren hasta encenderlo. Cada una funciona sola, aunque no haya otra casilla marcada.
+
+**Quitar namespaces vacíos.** Quita los `namespace X { }` / `namespace X;` de C# y los `Namespace X … End Namespace` de VB sin nada dentro: los que deja vacíos esta limpieza (después de quitar su último tipo) y los que ya estaban vacíos en los archivos seleccionados. Vacío significa sin tipos ni otros namespaces con contenido; un namespace que solo tiene namespaces vacíos se va entero. Corre dentro del paso global de A.1, con la misma verificación de compilación: si aparece un error nuevo, se deshace.
+
+- Se conserva si dentro hay código en `#if`, cualquier otra directiva (`#region`…) o un comentario, y en C# si tiene `extern alias`.
+- Si el mismo namespace tiene tipos en otro archivo, este bloque vacío se quita. Si es la última declaración del namespace (no queda ningún tipo suyo en el proyecto) y algún archivo lo importa (`using` / `Imports`) o lo importan los Imports del proyecto VB, se conserva.
+- Un comentario antes del namespace (por ejemplo, el encabezado de licencia) se queda en el archivo.
+
+Antes (`RNCargo.vb`, con *Quitar tipos sin usar*):
+```vb
+Namespace General
+    ''' <summary>
+    ''' Cargo
+    ''' </summary>
+    Public Class RNCargo
+    End Class
+End Namespace
+```
+Después: el archivo queda vacío (primero sale la clase y, en el ciclo siguiente, el namespace) y se ofrece borrarlo.
+
+**Borrar archivos vacíos (pide confirmación).** Después de toda la limpieza, un archivo seleccionado se puede borrar solo si no le queda nada útil: espacios, `using` / `Imports` normales, `Option` de VB, el encabezado de licencia (comentarios antes de la primera línea de código) y, si *Quitar namespaces vacíos* está desmarcado, namespaces vacíos. También entran los que ya estaban vacíos (por ejemplo, de limpiezas anteriores).
+
+Nunca se borra un archivo que:
+
+- tiene tipos, instrucciones de nivel superior, `global using`, `extern alias` o atributos de ensamblado o módulo (`AssemblyInfo`);
+- tiene código en `#if`, otras directivas o comentarios que no sean el encabezado (puede ser código comentado);
+- es código generado, un `.Designer`, un code-behind (`.aspx.vb`, `.ascx.cs`, `.xaml.cs`…) o tiene archivos dependientes (`DependentUpon`), o depende de otro;
+- no está entre los archivos seleccionados;
+- está vinculado (`Link`) desde fuera de la carpeta del proyecto;
+- es de solo lectura, tenía cambios sin guardar antes de la limpieza o no pertenece a ningún proyecto;
+- hace falta para compilar: antes de preguntar se compila la solución en memoria sin los archivos, y los que causan un error nuevo salen de la lista.
+
+Cómo se borran:
+
+1. Primero se aplica la limpieza de código, como siempre.
+2. Después aparece **una sola ventana** con la lista de archivos. El botón por defecto es **No**.
+3. **No** o **Cancelar**: no se borra ningún archivo y el resto de la limpieza se conserva.
+4. **Sí**: cada archivo va a la papelera de reciclaje y sale de su proyecto a través del sistema de proyectos de Visual Studio (nunca `File.Delete` a secas). En un `.vbproj` / `.csproj` antiguo desaparece su `<Compile Include>` y el proyecto se guarda; un proyecto SDK lo suelta solo porque lo incluye por comodines. Si uno falla, se sigue con los demás y el fallo sale en el resumen.
+
+**La limpieza al guardar nunca borra archivos ni muestra la ventana.** El resumen indica cuántos namespaces vacíos se quitaron y qué archivos se borraron; los que quedaron sin tipos y no se borraron se siguen listando.
 
 ---
 
@@ -767,7 +812,7 @@ CodeSweep solo muestra las opciones que el producto **no** tiene: lo detecta sol
 | Sección | Reglas | En SSMS |
 |---|---|---|
 | Roslyn (C# y VB) | A | Oculta |
-| Código sin usar (C# y VB) | Check principal + A.1 (métodos, miembros y tipos) + A.2 (inalcanzable, funciones locales, etiquetas) + niveles de acceso, protecciones y extensiones de markup | Oculta |
+| Código sin usar (C# y VB) | Check principal + A.1 (métodos, miembros y tipos) + A.2 (inalcanzable, funciones locales, etiquetas) + niveles de acceso, protecciones y extensiones de markup + A.3 (namespaces vacíos, archivos vacíos) | Oculta |
 | Espacios (todos los archivos) | B: 1.1 (+ máximo de líneas), 1.2, 1.3, 2.1, 2.2 | Visible |
 | SQL | D: activar el formato T-SQL | Visible |
 | Formateador SQL (ScriptDOM) | D: las opciones que el producto no tiene | Solo las 4 que SSMS no tiene |

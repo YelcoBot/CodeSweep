@@ -12,7 +12,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         Method,
         Member,
         Type,
-        DeadCode
+        DeadCode,
+        Namespace
     }
 
     internal enum RemovalAction
@@ -62,6 +63,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         /// <summary>Types only: types and namespaces the containing namespace has in the compilation.</summary>
         public int NamespaceMemberCount { get; set; }
+
+        /// <summary>Namespaces only: the declarations that go with this one (itself and the empty ones nested in it).</summary>
+        public int NamespaceCount { get; set; } = 1;
 
         public (string Path, TextSpan Span, RemovalAction Action) Location => (FilePath.ToUpperInvariant(), Span, Action);
     }

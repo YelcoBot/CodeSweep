@@ -69,6 +69,14 @@ namespace YelcoBot.CodeSweep.Application.Localization
 
         public static string FailureWorkspaceChanged => Get(nameof(FailureWorkspaceChanged));
 
+        public static string EmptyFilesTitle => Get(nameof(EmptyFilesTitle));
+
+        public static string EmptyFilesQuestion => Get(nameof(EmptyFilesQuestion));
+
+        public static string EmptyFilesKeepNote => Get(nameof(EmptyFilesKeepNote));
+
+        public static string FailureDeleteNotInProject => Get(nameof(FailureDeleteNotInProject));
+
         public static string DesignerNoSolutionExplorer => Get(nameof(DesignerNoSolutionExplorer));
 
         public static string DesignerNotInSolution => Get(nameof(DesignerNotInSolution));
@@ -89,6 +97,11 @@ namespace YelcoBot.CodeSweep.Application.Localization
         public const string SummaryFailures = nameof(SummaryFailures);
         public const string SummaryStatusBar = nameof(SummaryStatusBar);
         public const string SummaryFilesWithoutTypes = nameof(SummaryFilesWithoutTypes);
+        public const string SummaryRemovedNamespaces = nameof(SummaryRemovedNamespaces);
+        public const string SummaryDeletedFiles = nameof(SummaryDeletedFiles);
+        public const string EmptyFilesHeader = nameof(EmptyFilesHeader);
+        public const string FailureDelete = nameof(FailureDelete);
+        public const string LogEmptyFiles = nameof(LogEmptyFiles);
         public const string DesignerFailed = nameof(DesignerFailed);
         public const string DesignerCommandNotAvailable = nameof(DesignerCommandNotAvailable);
         public const string EditorCannotFormatInBackground = nameof(EditorCannotFormatInBackground);

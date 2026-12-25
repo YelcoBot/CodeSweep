@@ -37,8 +37,17 @@ namespace YelcoBot.CodeSweep.Domain.Options
         /// <summary>Keeps types with a base type or an implemented interface (they may be created by reflection, DI or a plug-in scan).</summary>
         public bool UnusedMethodsProtectInheritingTypes { get; set; } = true;
 
+        /// <summary>Namespace declarations left with nothing inside, by this cleanup or before it.</summary>
+        public bool EnableRemoveEmptyNamespaces { get; set; } = true;
+
+        /// <summary>Offers to delete the selected files left with nothing useful: always after a confirmation, never on save.</summary>
+        public bool EnableDeleteEmptyFiles { get; set; } = true;
+
         /// <summary>True when the global unused-code phase has something to do.</summary>
-        public bool IsUnusedCodePhaseEnabled => EnableUnusedCode && (EnableRemoveUnusedMethods || EnableRemoveUnusedMembers || EnableRemoveUnusedTypes || IsDeadCodeEnabled);
+        public bool IsUnusedCodePhaseEnabled => EnableUnusedCode && (EnableRemoveUnusedMethods || EnableRemoveUnusedMembers || EnableRemoveUnusedTypes || IsDeadCodeEnabled || EnableRemoveEmptyNamespaces || EnableDeleteEmptyFiles);
+
+        /// <summary>True when the cleanup looks for empty files to offer for deletion.</summary>
+        public bool IsEmptyFileDeletionEnabled => EnableUnusedCode && EnableDeleteEmptyFiles;
 
         /// <summary>True when any of the three dead-code checks is on (the main switch is checked apart).</summary>
         public bool IsDeadCodeEnabled => EnableRemoveUnreachableCode || EnableRemoveUnusedLocalFunctions || EnableRemoveUnusedLabels;
@@ -228,6 +237,16 @@ namespace YelcoBot.CodeSweep.Domain.Options
             copy.EnableRemoveUnreachableCode = false;
             copy.EnableRemoveUnusedLocalFunctions = false;
             copy.EnableRemoveUnusedLabels = false;
+            copy.EnableRemoveEmptyNamespaces = false;
+            copy.EnableDeleteEmptyFiles = false;
+            return copy;
+        }
+
+        /// <summary>Returns a copy that never looks for files to delete (the cleanup on save).</summary>
+        public SweepOptions WithoutFileDeletion()
+        {
+            SweepOptions copy = (SweepOptions)MemberwiseClone();
+            copy.EnableDeleteEmptyFiles = false;
             return copy;
         }
     }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.13.0
+
+### New
+
+- **Cleanup of what is left empty**, two new options at the end of *Unused code (C# and VB)*, both **on by default**. Like the rest of the section, they only run with the main switch on.
+  - **If you already have the main switch on, both cleanups are active as soon as you update.** Uncheck them in Tools → Options → CodeSweep → *Unused code* if you do not want them.
+  - **Remove empty namespaces**: removes C# `namespace X { }` / `namespace X;` and VB `Namespace X … End Namespace` blocks with nothing inside. This covers the ones left empty after removing their last type and the ones that were already empty. Kept when they hold `#if` code, other directives, comments or a C# `extern alias`, and when they are the last declaration of a namespace that a file or the VB project imports. Same compile check as the other removals.
+  - **Delete empty files (asks first)**: after the cleanup, one dialog lists the selected files left with nothing useful (only `using` / `Imports`, VB `Option` statements or the license header) and asks before deleting them, with **No** as the default.
+    - No or Cancel keeps the files and the rest of the cleanup. Yes sends them to the Recycle Bin and removes them from their project through Visual Studio: a classic `.vbproj` / `.csproj` loses its `<Compile Include>` and is saved.
+    - Never deleted: generated, `.Designer` or code-behind files, files with dependent files, linked files, read-only files, files with unsaved changes, files that were not selected, and files the solution needs to build.
+    - The cleanup on save never deletes files nor asks.
+  - The summary shows how many empty namespaces were removed and which files were deleted.
+- Constructors are still never removed on their own, even without references; they only go with their whole class.
+
 ## 1.12.0
 
 ### New

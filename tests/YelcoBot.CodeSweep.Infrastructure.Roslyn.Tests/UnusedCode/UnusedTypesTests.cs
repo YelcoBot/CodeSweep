@@ -285,6 +285,21 @@ End Class", LanguageNames.VisualBasic, TypesWithInternal);
             UnusedCodeResult result = await RemoveAsync(test, TypesWithInternal);
 
             result.FilesWithoutTypes.Should().ContainSingle().Which.Should().Be(test.PathOf("Empty.cs"));
+            (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Empty.cs"))).Should().NotContain("namespace App", "empty namespaces are removed by default");
+            result.EmptyFiles.Should().BeEmpty("a file of a project without path is never offered for deletion");
+        }
+
+        [Fact]
+        public async Task CSharp_FileLeftWithoutTypes_KeepsItsNamespace_WhenEmptyNamespacesAreOff()
+        {
+            using TestSolution test = TestSolution.Create(LanguageNames.CSharp,
+                ("Empty.cs", "namespace App" + Environment.NewLine + "{" + Environment.NewLine + "    internal class Gone { }" + Environment.NewLine + "}"),
+                ("Keep.cs", "public class Keep { }"));
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedTypes = true, UnusedMethodsIncludeInternal = true, EnableRemoveEmptyNamespaces = false, EnableDeleteEmptyFiles = false };
+
+            UnusedCodeResult result = await RemoveAsync(test, options);
+
+            result.FilesWithoutTypes.Should().ContainSingle().Which.Should().Be(test.PathOf("Empty.cs"));
             (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Empty.cs"))).Should().Contain("namespace App");
         }
 

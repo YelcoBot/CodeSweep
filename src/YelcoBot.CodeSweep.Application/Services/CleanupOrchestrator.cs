@@ -1,4 +1,5 @@
 using YelcoBot.CodeSweep.Application.Abstractions;
+using YelcoBot.CodeSweep.Application.Localization;
 using YelcoBot.CodeSweep.Domain.Options;
 using YelcoBot.CodeSweep.Domain.Results;
 using YelcoBot.CodeSweep.Domain.Routing;
@@ -10,6 +11,9 @@ namespace YelcoBot.CodeSweep.Application.Services
     /// Runs a cleanup in phases: Roslyn (background, in parallel), T-SQL with ScriptDOM (background),
     /// the VS editor (sequential, on the UI thread) and, optionally, a single final regeneration of the
     /// .designer.cs files of the Web Forms that changed.
+    /// The empty files the Roslyn phase finds are filtered here (unsaved before the cleanup, outside a project,
+    /// read-only, dependent): the summary only lists those that may be deleted, and Output → CodeSweep says how many
+    /// were found and why the others were left out. Deleting them is up to the caller.
     /// </summary>
     public class CleanupOrchestrator
     {
@@ -19,6 +23,8 @@ namespace YelcoBot.CodeSweep.Application.Services
         private readonly ISqlCleaner _sqlCleaner;
         private readonly IEditorFormatter _editorFormatter;
         private readonly IWebFormsDesignerGenerator _webFormsDesignerGenerator;
+        private readonly IProjectFileDeleter _fileDeleter;
+        private readonly ISweepLog _log;
         private readonly SweepActivity _activity;
 
         public CleanupOrchestrator(
@@ -28,6 +34,8 @@ namespace YelcoBot.CodeSweep.Application.Services
             ISqlCleaner sqlCleaner,
             IEditorFormatter editorFormatter,
             IWebFormsDesignerGenerator webFormsDesignerGenerator,
+            IProjectFileDeleter fileDeleter,
+            ISweepLog log,
             SweepActivity activity)
         {
             _documentProvider = documentProvider;
@@ -36,6 +44,8 @@ namespace YelcoBot.CodeSweep.Application.Services
             _sqlCleaner = sqlCleaner;
             _editorFormatter = editorFormatter;
             _webFormsDesignerGenerator = webFormsDesignerGenerator;
+            _fileDeleter = fileDeleter;
+            _log = log;
             _activity = activity;
         }
 
@@ -72,8 +82,12 @@ namespace YelcoBot.CodeSweep.Application.Services
 
             if (roslynFiles.Count > 0)
             {
+                IReadOnlyCollection<string> unsaved = options.IsEmptyFileDeletionEnabled ? await _fileDeleter.GetUnsavedFilesAsync() : Array.Empty<string>();
+
                 SweepSummary roslynSummary = await _codeCleaner.CleanAsync(DocumentSelection.Files(roslynFiles), options, progress, cancellationToken);
                 summary.Merge(roslynSummary);
+
+                await FilterEmptyFilesAsync(summary, unsaved);
             }
 
             if (summary.IsCancelled || cancellationToken.IsCancellationRequested)
@@ -114,6 +128,21 @@ namespace YelcoBot.CodeSweep.Application.Services
             }
 
             return summary;
+        }
+
+        private async Task FilterEmptyFilesAsync(SweepSummary summary, IReadOnlyCollection<string> unsaved)
+        {
+            if (summary.EmptyFiles.Count == 0)
+                return;
+
+            HashSet<string> unsavedPaths = new HashSet<string>(unsaved, StringComparer.OrdinalIgnoreCase);
+            List<string> candidates = summary.EmptyFiles.Where(p => !unsavedPaths.Contains(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            IReadOnlyList<string> deletable = candidates.Count == 0 ? Array.Empty<string>() : await _fileDeleter.FilterDeletableAsync(candidates);
+
+            await _log.WriteLineAsync(Strings.Format(Strings.LogEmptyFiles, summary.EmptyFiles.Count, summary.EmptyFiles.Count - candidates.Count, candidates.Count - deletable.Count, deletable.Count));
+
+            summary.EmptyFiles.Clear();
+            summary.EmptyFiles.AddRange(deletable);
         }
     }
 }

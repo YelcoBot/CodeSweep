@@ -123,6 +123,14 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool UnusedMethodsProtectInheritingTypes { get; set; } = true;
 
+        [Category(UnusedMethods), DisplayName("Remove empty namespaces"), Description("Namespaces left with nothing inside, by this cleanup or before it. Kept when they hold #if code, other directives or comments, or when they are the last declaration of a namespace that a file or the VB project imports.")]
+        [DefaultValue(true)]
+        public bool RemoveEmptyNamespaces { get; set; } = true;
+
+        [Category(UnusedMethods), DisplayName("Delete empty files (asks first)"), Description("After the cleanup, asks to delete the selected files left with only usings / Imports, Option statements or the license header. They are deleted through the project, to the Recycle Bin. Never on save; never generated, designer or code-behind files.")]
+        [DefaultValue(true)]
+        public bool DeleteEmptyFiles { get; set; } = true;
+
         [Category(Whitespace), DisplayName("Remove consecutive blank lines"), Description("Keeps at most 'Maximum consecutive blank lines' in a row.")]
         [DefaultValue(true)]
         public bool RemoveConsecutiveBlankLines { get; set; } = true;
@@ -331,6 +339,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
             UnusedMethodsProtectFrameworkEntryPoints = UnusedMethodsProtectFrameworkEntryPoints,
             UnusedMethodsProtectAttributed = UnusedMethodsProtectAttributed,
             UnusedMethodsProtectStringReferences = UnusedMethodsProtectStringReferences,
+            EnableRemoveEmptyNamespaces = RemoveEmptyNamespaces,
+            EnableDeleteEmptyFiles = DeleteEmptyFiles,
             EnableRemoveConsecutiveBlankLines = RemoveConsecutiveBlankLines,
             MaxConsecutiveBlankLines = MaxConsecutiveBlankLines,
             EnableRemoveLeadingBlankLines = RemoveLeadingBlankLines,

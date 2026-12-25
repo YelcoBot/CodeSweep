@@ -139,6 +139,10 @@
   <data name="Setting_UnusedMethodsProtectStringReferences_Description" xml:space="preserve"><value>Keeps methods and members whose name appears inside a C# / VB string: reflection (GetMethod(&quot;Name&quot;)), Invoke(&quot;Name&quot;), SelectMethod = &quot;Name&quot;, DataBindings.Add(&quot;Text&quot;, obj, &quot;Name&quot;). Types named in strings are always kept.</value></data>
   <data name="Setting_UnusedMethodsProtectInheritingTypes_Title" xml:space="preserve"><value>Protect types that inherit or implement an interface</value></data>
   <data name="Setting_UnusedMethodsProtectInheritingTypes_Description" xml:space="preserve"><value>Keeps types with a base type or an implemented interface: reflection, dependency injection or a plug-in scan may create them without naming them.</value></data>
+  <data name="Setting_RemoveEmptyNamespaces_Title" xml:space="preserve"><value>Remove empty namespaces</value></data>
+  <data name="Setting_RemoveEmptyNamespaces_Description" xml:space="preserve"><value>Cleanup of what is left empty. Removes namespaces with nothing inside, left by this cleanup or already empty. Kept when they hold #if code, other directives or comments, and when they are the last declaration of a namespace that a file or the VB project imports.</value></data>
+  <data name="Setting_DeleteEmptyFiles_Title" xml:space="preserve"><value>Delete empty files (asks first)</value></data>
+  <data name="Setting_DeleteEmptyFiles_Description" xml:space="preserve"><value>After the cleanup, lists the selected files left with only usings / Imports, Option statements or the license header, and asks before deleting them (No by default). They are deleted through the project, to the Recycle Bin. Never on save, and never generated, designer or code-behind files, linked files or files with unsaved changes.</value></data>
   <data name="Setting_SqlFmt_SqlVersion" xml:space="preserve"><value>SQL version</value></data>
   <data name="Setting_SqlFmt_SqlEngineType" xml:space="preserve"><value>SQL engine type</value></data>
   <data name="Setting_SqlFmt_AllowExternalLibraryPaths" xml:space="preserve"><value>Allow external library paths</value></data>

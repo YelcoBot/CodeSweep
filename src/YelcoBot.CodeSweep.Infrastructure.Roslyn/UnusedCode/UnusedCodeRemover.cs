@@ -37,13 +37,16 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         private static readonly SyntaxAnnotation RemoveMark = new SyntaxAnnotation("CodeSweep.Remove");
 
+        /// <summary>An empty namespace with a comment before it (a license header, a note): the comment stays.</summary>
+        private static readonly SyntaxAnnotation RemoveKeepingLeadingMark = new SyntaxAnnotation("CodeSweep.RemoveKeepingLeading");
+
         private readonly MarkupIdentifierIndex _markupIndex;
         private readonly MarkupIdentifierIndex _typeNameIndex = new MarkupIdentifierIndex();
         private readonly SolutionNameIndex _solutionNameIndex;
         private readonly IReadOnlyList<IUnusedCodeFinder> _finders;
 
         public UnusedCodeRemover(MarkupIdentifierIndex markupIndex, SolutionNameIndex solutionNameIndex)
-            : this(markupIndex, solutionNameIndex, new IUnusedCodeFinder[] { new DeadCodeFinder(), new UnusedMethodFinder(), new UnusedMemberFinder(), new UnusedTypeFinder() })
+            : this(markupIndex, solutionNameIndex, new IUnusedCodeFinder[] { new DeadCodeFinder(), new UnusedMethodFinder(), new UnusedMemberFinder(), new UnusedTypeFinder(), new EmptyNamespaceFinder() })
         {
         }
 
@@ -67,7 +70,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         {
             List<DocumentId> targets = GetTargets(solution, documentIds);
             List<IUnusedCodeFinder> finders = _finders.Where(f => f.IsEnabled(options)).ToList();
-            if (finders.Count == 0 || targets.Count == 0)
+            if ((finders.Count == 0 && !options.IsEmptyFileDeletionEnabled) || targets.Count == 0)
                 return UnusedCodeResult.Unchanged(solution);
 
             ISet<string> markupNames = options.UnusedMethodsProtectMarkupReferences
@@ -85,7 +88,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             UnusedCodeResult.Builder result = new UnusedCodeResult.Builder();
             Solution current = solution;
 
-            while (true)
+            while (finders.Count > 0)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 result.Cycles++;
@@ -110,6 +113,12 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             if (result.RemovedTypes > 0)
             {
                 await AddFilesWithoutTypesAsync(solution, current, targets, result, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (options.IsEmptyFileDeletionEnabled)
+            {
+                List<DocumentId> searched = targets.Where(id => !failures.ContainsKey(id)).ToList();
+                result.EmptyFiles.AddRange(await EmptyFiles.FindDeletableAsync(current, searched, verifier, options, cancellationToken).ConfigureAwait(false));
             }
 
             return result.Build(current, failures.Values.ToList());
@@ -452,16 +461,23 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                         return UnwrapLabel(labeled);
 
                     SyntaxNode removable = ownLeading.TryGetValue(original, out SyntaxTriviaList leading) ? rewritten.WithLeadingTrivia(leading) : rewritten;
-                    return removable.WithAdditionalAnnotations(RemoveMark);
+                    bool keepsLeading = nodes[original].Kind == RemovalKind.Namespace && !removable.GetLeadingTrivia().All(EmptyNamespaces.IsBlank);
+                    return removable.WithAdditionalAnnotations(keepsLeading ? RemoveKeepingLeadingMark : RemoveMark);
                 },
                 movedTrivia.Keys,
                 (original, rewritten) => rewritten.WithTrailingTrivia(rewritten.TrailingTrivia.AddRange(movedTrivia[original])),
                 Enumerable.Empty<SyntaxTrivia>(),
                 (original, rewritten) => rewritten);
 
-            List<SyntaxNode> toRemove = marked.GetAnnotatedNodes(RemoveMark).ToList();
-            SyntaxNode result = toRemove.Count == 0 ? marked : marked.RemoveNodes(toRemove, SyntaxRemoveOptions.KeepUnbalancedDirectives)!;
+            SyntaxNode result = RemoveMarked(marked, RemoveMark, SyntaxRemoveOptions.KeepUnbalancedDirectives);
+            result = RemoveMarked(result, RemoveKeepingLeadingMark, SyntaxRemoveOptions.KeepUnbalancedDirectives | SyntaxRemoveOptions.KeepLeadingTrivia);
             return (result, kept.Select(n => nodes[n]).ToList());
+        }
+
+        private static SyntaxNode RemoveMarked(SyntaxNode root, SyntaxAnnotation mark, SyntaxRemoveOptions options)
+        {
+            List<SyntaxNode> toRemove = root.GetAnnotatedNodes(mark).ToList();
+            return toRemove.Count == 0 ? root : root.RemoveNodes(toRemove, options)!;
         }
 
         /// <summary>
@@ -564,9 +580,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             RemovedMembers = builder.RemovedMembers;
             RemovedTypes = builder.RemovedTypes;
             RemovedDeadCode = builder.RemovedDeadCode;
+            RemovedNamespaces = builder.RemovedNamespaces;
             UndoneRemovals = builder.UndoneRemovals;
             DiscardedCycles = builder.DiscardedCycles;
             FilesWithoutTypes = builder.FilesWithoutTypes;
+            EmptyFiles = builder.EmptyFiles;
             Failures = failures;
         }
 
@@ -585,6 +603,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         /// <summary>Unreachable statements, unused local functions and unused labels.</summary>
         public int RemovedDeadCode { get; }
 
+        /// <summary>Empty namespace declarations removed (nested ones included).</summary>
+        public int RemovedNamespaces { get; }
+
         /// <summary>Removals undone because they broke the build; they stay blocked for the rest of the run.</summary>
         public int UndoneRemovals { get; }
 
@@ -593,6 +614,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         /// <summary>Selected files that had types and have none left. They are not deleted.</summary>
         public IReadOnlyList<string> FilesWithoutTypes { get; }
+
+        /// <summary>Selected files with nothing useful left that the solution builds without: they may be deleted after a confirmation.</summary>
+        public IReadOnlyList<string> EmptyFiles { get; }
 
         /// <summary>Files whose search failed: they keep what earlier cycles removed and are not searched again.</summary>
         public IReadOnlyList<SweepFailure> Failures { get; }
@@ -613,11 +637,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
             public int RemovedDeadCode { get; private set; }
 
+            public int RemovedNamespaces { get; private set; }
+
             public int UndoneRemovals { get; set; }
 
             public int DiscardedCycles { get; set; }
 
             public List<string> FilesWithoutTypes { get; } = new List<string>();
+
+            public List<string> EmptyFiles { get; } = new List<string>();
 
             /// <summary>A partial type has one removal per part with the same key: it counts once.</summary>
             public void Count(IEnumerable<Removal> applied)
@@ -634,6 +662,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                             break;
                         case RemovalKind.Type:
                             RemovedTypes++;
+                            break;
+                        case RemovalKind.Namespace:
+                            RemovedNamespaces += removal.NamespaceCount;
                             break;
                         default:
                             RemovedDeadCode++;

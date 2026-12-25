@@ -42,6 +42,7 @@ namespace YelcoBot.CodeSweep
         private readonly Lazy<IWebFormsDesignerGenerator> _webFormsDesignerGenerator;
         private readonly Lazy<ISqlCleaner> _sqlCleaner;
         private readonly Lazy<IUserInteraction> _userInteraction;
+        private readonly Lazy<IProjectFileDeleter> _fileDeleter;
         private readonly Lazy<ISweepLog> _sweepLog;
         private readonly Lazy<ISettingsStore> _settingsStore;
         private readonly Lazy<SaveEventListener> _saveEventListener;
@@ -66,6 +67,7 @@ namespace YelcoBot.CodeSweep
             _webFormsDesignerGenerator = new Lazy<IWebFormsDesignerGenerator>(() => new VsWebFormsDesignerGenerator(_sweepLog.Value));
             _sqlCleaner = new Lazy<ISqlCleaner>(() => new VsSqlCleaner(_sqlFormatter.Value));
             _userInteraction = new Lazy<IUserInteraction>(() => new VsUserInteraction());
+            _fileDeleter = new Lazy<IProjectFileDeleter>(() => new VsProjectFileDeleter());
             _settingsStore = new Lazy<ISettingsStore>(() => new VsSettingsStore());
             _saveEventListener = new Lazy<SaveEventListener>(() => new SaveEventListener(CreateCleanupOnSave()));
         }
@@ -76,27 +78,32 @@ namespace YelcoBot.CodeSweep
 
         public CleanupActiveDocumentUseCase CreateCleanupActiveDocument()
         {
-            return new CleanupActiveDocumentUseCase(CreateOrchestrator(), _editorContext.Value, _settingsStore.Value, _userInteraction.Value);
+            return new CleanupActiveDocumentUseCase(CreateOrchestrator(), _editorContext.Value, _settingsStore.Value, _userInteraction.Value, CreateEmptyFileDeletion());
         }
 
         public CleanupOpenDocumentsUseCase CreateCleanupOpenDocuments()
         {
-            return new CleanupOpenDocumentsUseCase(CreateOrchestrator(), _settingsStore.Value, _userInteraction.Value);
+            return new CleanupOpenDocumentsUseCase(CreateOrchestrator(), _settingsStore.Value, _userInteraction.Value, CreateEmptyFileDeletion());
         }
 
         public CleanupSolutionUseCase CreateCleanupSolution()
         {
-            return new CleanupSolutionUseCase(CreateOrchestrator(), _settingsStore.Value, _userInteraction.Value);
+            return new CleanupSolutionUseCase(CreateOrchestrator(), _settingsStore.Value, _userInteraction.Value, CreateEmptyFileDeletion());
         }
 
         public CleanupSelectedItemsUseCase CreateCleanupSelectedItems()
         {
-            return new CleanupSelectedItemsUseCase(CreateOrchestrator(), _documentProvider.Value, _documentRouter.Value, _settingsStore.Value, _userInteraction.Value);
+            return new CleanupSelectedItemsUseCase(CreateOrchestrator(), _documentProvider.Value, _documentRouter.Value, _settingsStore.Value, _userInteraction.Value, CreateEmptyFileDeletion());
         }
 
         public ToggleCleanupOnSaveUseCase CreateToggleCleanupOnSave()
         {
             return new ToggleCleanupOnSaveUseCase(_settingsStore.Value);
+        }
+
+        private EmptyFileDeletion CreateEmptyFileDeletion()
+        {
+            return new EmptyFileDeletion(_fileDeleter.Value, _userInteraction.Value);
         }
 
         private CleanupOnSaveUseCase CreateCleanupOnSave()
@@ -113,6 +120,8 @@ namespace YelcoBot.CodeSweep
                 _sqlCleaner.Value,
                 _editorFormatter.Value,
                 _webFormsDesignerGenerator.Value,
+                _fileDeleter.Value,
+                _sweepLog.Value,
                 _sweepActivity.Value);
         }
 
