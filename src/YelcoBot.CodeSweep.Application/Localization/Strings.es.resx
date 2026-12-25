@@ -36,6 +36,15 @@
   <data name="SummaryFailures" xml:space="preserve"><value>Errores: {0}</value></data>
   <data name="SummaryStatusBar" xml:space="preserve"><value>CodeSweep terminó: {0} archivo(s) limpiados.</value></data>
   <data name="SummaryFilesWithoutTypes" xml:space="preserve"><value>Archivos que quedaron sin tipos (no se borraron): {0}</value></data>
+  <data name="SummaryRemovedNamespaces" xml:space="preserve"><value>Namespaces vacíos quitados: {0}</value></data>
+  <data name="SummaryDeletedFiles" xml:space="preserve"><value>Archivos vacíos borrados: {0}</value></data>
+  <data name="EmptyFilesTitle" xml:space="preserve"><value>CodeSweep - Archivos vacíos</value></data>
+  <data name="EmptyFilesHeader" xml:space="preserve"><value>La limpieza dejó {0} archivo(s) sin nada útil (solo using / Imports, Option o el encabezado de licencia). La solución compila sin ellos:</value></data>
+  <data name="EmptyFilesQuestion" xml:space="preserve"><value>¿Borrarlos? Se quitan de su proyecto y van a la papelera de reciclaje.</value></data>
+  <data name="EmptyFilesKeepNote" xml:space="preserve"><value>No o Cancelar conserva los archivos; el resto de la limpieza se mantiene.</value></data>
+  <data name="FailureDeleteNotInProject" xml:space="preserve"><value>No se borró: el archivo ya no pertenece a ningún proyecto.</value></data>
+  <data name="FailureDelete" xml:space="preserve"><value>No se borró: {0}</value></data>
+  <data name="LogEmptyFiles" xml:space="preserve"><value>Archivos vacíos: {0} encontrados, {1} excluidos por cambios sin guardar, {2} que el proyecto no deja borrar (fuera de un proyecto, solo lectura, dependientes o vinculados), {3} ofrecidos para borrar.</value></data>
   <data name="FailureWorkspaceChanged" xml:space="preserve"><value>Visual Studio rechazó los cambios porque la solución cambió durante la limpieza. Vuelve a ejecutarla.</value></data>
   <data name="DesignerNoSolutionExplorer" xml:space="preserve"><value>El Explorador de soluciones no está disponible.</value></data>
   <data name="DesignerNotInSolution" xml:space="preserve"><value>No se regeneró el designer: el archivo no forma parte de la solución.</value></data>

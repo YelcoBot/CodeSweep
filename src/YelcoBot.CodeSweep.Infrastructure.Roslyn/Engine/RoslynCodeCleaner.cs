@@ -20,6 +20,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
     /// 2. The other rules, once per document and in parallel, on the solution phase 1 left.
     /// A document counts as changed when its final text differs from its original text, so a file changed only in
     /// phase 1 is saved too. All the changes are applied in a single TryApplyChanges; if the run is cancelled, nothing is applied.
+    /// The empty files phase 1 finds go to the summary (generated ones left out) only when the changes were applied;
+    /// this class never deletes them.
     /// </summary>
     public class RoslynCodeCleaner : ICodeCleaner
     {
@@ -70,12 +72,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
             Dictionary<DocumentId, SourceText> originalTexts;
             Solution workingSolution;
             IReadOnlyList<string> filesWithoutTypes;
+            UnusedCodeResult unusedCode;
 
             try
             {
                 originalTexts = await ReadOriginalTextsAsync(solution, targetDocumentIds, options, failures, cancellationToken).ConfigureAwait(false);
 
-                UnusedCodeResult unusedCode = await _unusedCodeRemover.RemoveAsync(solution, originalTexts.Keys.ToList(), options, progress, cancellationToken).ConfigureAwait(false);
+                unusedCode = await _unusedCodeRemover.RemoveAsync(solution, originalTexts.Keys.ToList(), options, progress, cancellationToken).ConfigureAwait(false);
                 workingSolution = unusedCode.Solution;
                 filesWithoutTypes = unusedCode.FilesWithoutTypes;
                 foreach (SweepFailure failure in unusedCode.Failures)
@@ -168,6 +171,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                 {
                     summary.ChangedFilesCount = changedDocuments.Count;
                     summary.FilesWithoutTypes.AddRange(filesWithoutTypes);
+                    summary.RemovedNamespacesCount = unusedCode.RemovedNamespaces;
+                    AddEmptyFiles(summary, unusedCode, originalTexts, solution);
                 }
                 else
                 {
@@ -176,11 +181,31 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Engine
                         Strings.FailureWorkspaceChanged));
                 }
             }
+            else
+            {
+                AddEmptyFiles(summary, unusedCode, originalTexts, solution);
+            }
 
             await CleanLooseFilesAsync(looseFilePaths, options, summary, progress, cancellationToken).ConfigureAwait(false);
 
             summary.Duration = stopwatch.Elapsed;
             return summary;
+        }
+
+        /// <summary>Empty files found by phase 1, except generated ones (even when generated code is not ignored).</summary>
+        private void AddEmptyFiles(SweepSummary summary, UnusedCodeResult unusedCode, Dictionary<DocumentId, SourceText> originalTexts, Solution solution)
+        {
+            Dictionary<string, SourceText> textsByPath = new Dictionary<string, SourceText>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<DocumentId, SourceText> original in originalTexts)
+            {
+                string? path = solution.GetDocument(original.Key)?.FilePath;
+                if (path != null)
+                {
+                    textsByPath[path] = original.Value;
+                }
+            }
+
+            summary.EmptyFiles.AddRange(unusedCode.EmptyFiles.Where(path => textsByPath.TryGetValue(path, out SourceText? text) && !IsGenerated(path, text)));
         }
 
         /// <summary>

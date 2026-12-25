@@ -48,7 +48,7 @@ public class Sample
         [Fact]
         public async Task MainSwitchOn_WithNothingChecked_RemovesNothing()
         {
-            string result = await CleanAsync(Code, LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, UnusedMethodsIncludeInternal = true });
+            string result = await CleanAsync(Code, LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, UnusedMethodsIncludeInternal = true, EnableRemoveEmptyNamespaces = false, EnableDeleteEmptyFiles = false });
 
             result.Should().Be(Code);
         }

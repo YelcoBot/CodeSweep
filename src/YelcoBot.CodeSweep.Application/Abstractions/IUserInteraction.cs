@@ -14,8 +14,8 @@ namespace YelcoBot.CodeSweep.Application.Abstractions
     {
         Task<bool> ConfirmAsync(string title, string message);
 
-        /// <summary>Yes / No / Cancel dialog. Closing the dialog counts as Cancel.</summary>
-        Task<UserChoice> AskYesNoCancelAsync(string title, string message);
+        /// <summary>Yes / No / Cancel dialog with <paramref name="defaultChoice"/> as the default button. Closing the dialog counts as Cancel.</summary>
+        Task<UserChoice> AskYesNoCancelAsync(string title, string message, UserChoice defaultChoice = UserChoice.Cancel);
 
         Task ShowSummaryAsync(SweepSummary summary);
 

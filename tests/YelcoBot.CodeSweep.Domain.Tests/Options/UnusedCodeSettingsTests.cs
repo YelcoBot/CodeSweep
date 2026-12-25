@@ -8,9 +8,10 @@ using YelcoBot.CodeSweep.Domain.Options;
 namespace YelcoBot.CodeSweep.Domain.Tests.Options
 {
     /// <summary>
-    /// The unused-code menu: a main switch first, the other 20 options enabled only by it (a single condition, which
+    /// The unused-code menu: a main switch first, the other 22 options enabled only by it (a single condition, which
     /// Visual Studio shows disabled when it is off), the old codeSweep.unusedMethods.* keys and defaults kept so a saved
-    /// configuration still applies, and the new options off.
+    /// configuration still applies, and the new removal options off. The two cleanups of what is left empty (empty
+    /// namespaces, empty files) come last and start on: they only run with the main switch on.
     /// </summary>
     public class UnusedCodeSettingsTests
     {
@@ -27,6 +28,7 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
             "includePrivate", "includePrivateProtected", "includeInternal", "includeProtected", "includeProtectedInternal", "includePublic",
             "protectMarkupReferences", "markupExtensions", "protectEventHandlers", "protectNamingConventions",
             "protectFrameworkEntryPoints", "protectAttributed", "protectStringReferences", "protectInheritingTypes",
+            "removeEmptyNamespaces", "deleteEmptyFiles",
         };
 
         /// <summary>Old keys with the defaults they had before the menu became "unused code".</summary>
@@ -58,6 +60,8 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
             { Prefix + "removeUnusedLocalFunctions", false },
             { Prefix + "removeUnusedLabels", false },
             { Prefix + "protectInheritingTypes", true },
+            { Prefix + "removeEmptyNamespaces", true },
+            { Prefix + "deleteEmptyFiles", true },
         };
 
         [Theory]
@@ -96,13 +100,14 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
         }
 
         [Fact]
-        public void TheOther20Options_HaveExactlyTheMainSwitchCondition()
+        public void TheOther22Options_HaveExactlyTheMainSwitchCondition()
         {
             JsonElement properties = Properties();
             properties.GetProperty(MainSwitch).TryGetProperty("enableWhen", out _).Should().BeFalse();
 
             string[] others = MenuOrder.Skip(1).ToArray();
-            others.Should().HaveCount(20);
+            MenuOrder.Should().HaveCount(23);
+            others.Should().HaveCount(22);
             foreach (string key in others)
             {
                 properties.GetProperty(Prefix + key).GetProperty("enableWhen").GetString().Should().Be(EnabledByMainSwitch, key);
@@ -131,7 +136,9 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
             options.EnableRemoveUnusedLocalFunctions.Should().BeFalse();
             options.EnableRemoveUnusedLabels.Should().BeFalse();
             options.UnusedMethodsProtectInheritingTypes.Should().BeTrue();
-            options.IsUnusedCodePhaseEnabled.Should().BeFalse();
+            options.EnableRemoveEmptyNamespaces.Should().BeTrue();
+            options.EnableDeleteEmptyFiles.Should().BeTrue();
+            options.IsUnusedCodePhaseEnabled.Should().BeFalse("the main switch is off");
         }
 
         [Fact]
@@ -145,7 +152,7 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
         [Fact]
         public void SweepOptions_MainSwitchOn_WithNothingChecked_DoesNothing()
         {
-            new SweepOptions { EnableUnusedCode = true }.IsUnusedCodePhaseEnabled.Should().BeFalse();
+            new SweepOptions { EnableUnusedCode = true, EnableRemoveEmptyNamespaces = false, EnableDeleteEmptyFiles = false }.IsUnusedCodePhaseEnabled.Should().BeFalse();
         }
 
         [Theory]
@@ -155,9 +162,11 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
         [InlineData(3)]
         [InlineData(4)]
         [InlineData(5)]
-        public void SweepOptions_MainSwitchOn_AnyOfTheSixEnablesThePhase(int which)
+        [InlineData(6)]
+        [InlineData(7)]
+        public void SweepOptions_MainSwitchOn_AnyCheckAloneEnablesThePhase(int which)
         {
-            SweepOptions options = new SweepOptions { EnableUnusedCode = true };
+            SweepOptions options = new SweepOptions { EnableUnusedCode = true, EnableRemoveEmptyNamespaces = false, EnableDeleteEmptyFiles = false };
             switch (which)
             {
                 case 0: options.EnableRemoveUnusedMethods = true; break;
@@ -165,6 +174,8 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
                 case 2: options.EnableRemoveUnusedTypes = true; break;
                 case 3: options.EnableRemoveUnreachableCode = true; break;
                 case 4: options.EnableRemoveUnusedLocalFunctions = true; break;
+                case 6: options.EnableRemoveEmptyNamespaces = true; break;
+                case 7: options.EnableDeleteEmptyFiles = true; break;
                 default: options.EnableRemoveUnusedLabels = true; break;
             }
 
@@ -179,6 +190,8 @@ namespace YelcoBot.CodeSweep.Domain.Tests.Options
             options.EnableRemoveUnreachableCode = true;
             options.EnableRemoveUnusedLocalFunctions = true;
             options.EnableRemoveUnusedLabels = true;
+            options.EnableRemoveEmptyNamespaces = true;
+            options.EnableDeleteEmptyFiles = true;
             return options;
         }
 

@@ -20,7 +20,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Interaction
             return await VS.MessageBox.ShowConfirmAsync(title, message);
         }
 
-        public async Task<UserChoice> AskYesNoCancelAsync(string title, string message)
+        public async Task<UserChoice> AskYesNoCancelAsync(string title, string message, UserChoice defaultChoice = UserChoice.Cancel)
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
 
@@ -29,7 +29,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Interaction
                 message,
                 OLEMSGICON.OLEMSGICON_QUERY,
                 OLEMSGBUTTON.OLEMSGBUTTON_YESNOCANCEL,
-                OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_THIRD);
+                defaultChoice == UserChoice.Yes ? OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST
+                    : defaultChoice == UserChoice.No ? OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND
+                    : OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_THIRD);
 
             switch (result)
             {
@@ -54,11 +56,28 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Interaction
             sb.AppendLine(Strings.Format(Strings.SummaryChanged, summary.ChangedFilesCount));
             sb.AppendLine(Strings.Format(Strings.SummaryDuration, summary.Duration.TotalSeconds));
 
-            if (summary.FilesWithoutTypes.Count > 0)
+            if (summary.RemovedNamespacesCount > 0)
+            {
+                sb.AppendLine(Strings.Format(Strings.SummaryRemovedNamespaces, summary.RemovedNamespacesCount));
+            }
+
+            if (summary.DeletedFiles.Count > 0)
             {
                 sb.AppendLine();
-                sb.AppendLine(Strings.Format(Strings.SummaryFilesWithoutTypes, summary.FilesWithoutTypes.Count));
-                foreach (string path in summary.FilesWithoutTypes)
+                sb.AppendLine(Strings.Format(Strings.SummaryDeletedFiles, summary.DeletedFiles.Count));
+                foreach (string path in summary.DeletedFiles)
+                {
+                    sb.AppendLine($" - {path}");
+                }
+            }
+
+            HashSet<string> deleted = new HashSet<string>(summary.DeletedFiles, StringComparer.OrdinalIgnoreCase);
+            List<string> withoutTypes = summary.FilesWithoutTypes.Where(p => !deleted.Contains(p)).ToList();
+            if (withoutTypes.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine(Strings.Format(Strings.SummaryFilesWithoutTypes, withoutTypes.Count));
+                foreach (string path in withoutTypes)
                 {
                     sb.AppendLine($" - {path}");
                 }

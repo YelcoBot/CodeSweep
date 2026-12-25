@@ -29,6 +29,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         public const string RemoveUnreachableCode = UnusedMethods + "removeUnreachableCode";
         public const string RemoveUnusedLocalFunctions = UnusedMethods + "removeUnusedLocalFunctions";
         public const string RemoveUnusedLabels = UnusedMethods + "removeUnusedLabels";
+        public const string RemoveEmptyNamespaces = UnusedMethods + "removeEmptyNamespaces";
+        public const string DeleteEmptyFiles = UnusedMethods + "deleteEmptyFiles";
         public const string UnusedMethodsProtectInheritingTypes = UnusedMethods + "protectInheritingTypes";
         public const string UnusedMethodsIncludePrivate = UnusedMethods + "includePrivate";
         public const string UnusedMethodsIncludePrivateProtected = UnusedMethods + "includePrivateProtected";

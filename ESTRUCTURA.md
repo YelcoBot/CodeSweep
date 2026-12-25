@@ -36,9 +36,10 @@ CodeSweep/
 │  ├─ YelcoBot.CodeSweep.Application/                # netstandard2.0 — casos de uso + puertos
 │  │  ├─ Abstractions/                               # ICodeCleaner, ISqlCleaner, ISqlFormatter, IEditorFormatter,
 │  │  │                                              # IDocumentProvider, IEditorContext, ISettingsStore, ISweepLog,
-│  │  │                                              # IUserInteraction, IWebFormsDesignerGenerator
+│  │  │                                              # IUserInteraction, IWebFormsDesignerGenerator, IProjectFileDeleter
 │  │  ├─ Services/
 │  │  │  ├─ CleanupOrchestrator.cs                   # Fases: Roslyn → SQL → editor → designer de Web Forms
+│  │  │  ├─ EmptyFileDeletion.cs                     # A.3: una ventana (No por defecto) y borrado por el proyecto
 │  │  │  └─ SweepActivity.cs                         # Evita que un cleanup dispare otro (guardados propios)
 │  │  ├─ UseCases/                                   # Active Document, Open Code, All Code, Selected Items, On Save
 │  │  └─ Localization/                               # Strings.resx / Strings.es.resx (generados, ver tools/)
@@ -63,6 +64,8 @@ CodeSweep/
 │  │  │  ├─ UnusedMemberFinder.cs + UnusedMemberPolicy.cs   # campos, constantes, propiedades, indexadores, eventos
 │  │  │  ├─ UnusedTypeFinder.cs + UnusedTypePolicy.cs       # clases, structs, módulos, interfaces, enums, delegados
 │  │  │  ├─ DeadCodeFinder.cs                        #   código inalcanzable, funciones locales y etiquetas sin usar
+│  │  │  ├─ EmptyNamespaceFinder.cs                  #   A.3: namespaces vacíos (también los que ya lo estaban)
+│  │  │  ├─ EmptyFiles.cs                            #   A.3: archivos sin nada útil que la solución no necesita para compilar
 │  │  │  ├─ CompilationVerifier.cs                   #   errores nuevos frente a la solución original (también dependientes)
 │  │  │  ├─ SeparatedLists.cs                        #   quita una sola variable de `int a, b, c;` / `Dim a, b As …`
 │  │  │  ├─ MarkupIdentifierIndex.cs                 #   nombres en XAML / Web Forms / Razor / XML (disco, con caché)
@@ -99,6 +102,7 @@ CodeSweep/
 │  │  │  └─ VsVersion.cs                             # ¿Unified Settings (18+) o página clásica?
 │  │  ├─ Events/SaveEventListener.cs                 # RDT OnBeforeSave → CleanupOnSaveUseCase
 │  │  ├─ Interaction/                                # Mensajes, progreso, ventana Output → CodeSweep
+│  │  │  └─ VsProjectFileDeleter.cs                  #   A.3: borra por el sistema de proyectos (papelera, <Compile Include>)
 │  │  └─ Workspace/VsWorkspaceAccessor.cs            # VisualStudioWorkspace (Roslyn)
 │  │
 │  └─ YelcoBot.CodeSweep/                            # net481 — paquete VSIX (composition root)

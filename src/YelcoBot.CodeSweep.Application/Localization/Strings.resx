@@ -36,6 +36,15 @@
   <data name="SummaryFailures" xml:space="preserve"><value>Failures: {0}</value></data>
   <data name="SummaryStatusBar" xml:space="preserve"><value>CodeSweep finished: {0} file(s) cleaned.</value></data>
   <data name="SummaryFilesWithoutTypes" xml:space="preserve"><value>Files left without types (not deleted): {0}</value></data>
+  <data name="SummaryRemovedNamespaces" xml:space="preserve"><value>Empty namespaces removed: {0}</value></data>
+  <data name="SummaryDeletedFiles" xml:space="preserve"><value>Empty files deleted: {0}</value></data>
+  <data name="EmptyFilesTitle" xml:space="preserve"><value>CodeSweep - Empty files</value></data>
+  <data name="EmptyFilesHeader" xml:space="preserve"><value>The cleanup left {0} file(s) with nothing useful (only usings / Imports, Option statements or the license header). The solution builds without them:</value></data>
+  <data name="EmptyFilesQuestion" xml:space="preserve"><value>Delete them? They are removed from their project and sent to the Recycle Bin.</value></data>
+  <data name="EmptyFilesKeepNote" xml:space="preserve"><value>No or Cancel keeps the files; the rest of the cleanup stays.</value></data>
+  <data name="FailureDeleteNotInProject" xml:space="preserve"><value>Not deleted: the file no longer belongs to a project.</value></data>
+  <data name="FailureDelete" xml:space="preserve"><value>Not deleted: {0}</value></data>
+  <data name="LogEmptyFiles" xml:space="preserve"><value>Empty files: {0} found, {1} left out for unsaved changes, {2} the project cannot delete (outside a project, read-only, dependent or linked), {3} offered for deletion.</value></data>
   <data name="FailureWorkspaceChanged" xml:space="preserve"><value>Visual Studio rejected the changes because the solution changed during the cleanup. Run it again.</value></data>
   <data name="DesignerNoSolutionExplorer" xml:space="preserve"><value>Solution Explorer is not available.</value></data>
   <data name="DesignerNotInSolution" xml:space="preserve"><value>Designer not regenerated: the file is not part of the solution.</value></data>

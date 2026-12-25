@@ -19,6 +19,7 @@ namespace YelcoBot.CodeSweep.Application.Tests.UseCases
         private readonly IEditorContext _editorContext = Substitute.For<IEditorContext>();
         private readonly ISettingsStore _settingsStore = Substitute.For<ISettingsStore>();
         private readonly IUserInteraction _userInteraction = Substitute.For<IUserInteraction>();
+        private readonly IProjectFileDeleter _fileDeleter = Substitute.For<IProjectFileDeleter>();
 
         private readonly CleanupActiveDocumentUseCase _sut;
 
@@ -34,9 +35,11 @@ namespace YelcoBot.CodeSweep.Application.Tests.UseCases
                 Substitute.For<ISqlCleaner>(),
                 _editorFormatter,
                 Substitute.For<IWebFormsDesignerGenerator>(),
+                _fileDeleter,
+                Substitute.For<ISweepLog>(),
                 new SweepActivity());
 
-            _sut = new CleanupActiveDocumentUseCase(orchestrator, _editorContext, _settingsStore, _userInteraction);
+            _sut = new CleanupActiveDocumentUseCase(orchestrator, _editorContext, _settingsStore, _userInteraction, new EmptyFileDeletion(_fileDeleter, _userInteraction));
         }
 
         [Fact]
