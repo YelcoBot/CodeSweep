@@ -63,7 +63,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(false)]
         public bool RemoveUnusedMembers { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references. Keeps types with Main, controllers, hubs, pages, components, tests, attributes, and types named in markup, strings or #if. A partial type goes only when all its parts are in the selected files. Files are never deleted.")]
+        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references, with all their content. Always keeps types with Main or named in a cref or #if. The markup, framework, attribute, string and inheritance protections also apply to types while they are on. A partial type goes only when all its parts are in the selected files. Empty files are deleted only with \"Delete empty files\", after you confirm.")]
         [DefaultValue(false)]
         public bool RemoveUnusedTypes { get; set; } = false;
 
@@ -91,7 +91,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(false)]
         public bool UnusedMethodsIncludePublic { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Protect names referenced from markup"), Description("XAML Click=\"…\" / {Binding Name}, Web Forms OnClick=\"…\", Razor @onclick=\"…\", Ribbon XML onAction=\"…\".")]
+        [Category(UnusedMethods), DisplayName("Protect names referenced from markup"), Description("Methods, members and types named in markup: XAML Click=\"…\" / {Binding Name}, Web Forms OnClick=\"…\", Razor @onclick=\"…\", Ribbon XML onAction=\"…\". For types, configuration files also count.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectMarkupReferences { get; set; } = true;
 
@@ -107,15 +107,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool UnusedMethodsProtectNamingConventions { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect framework entry points"), Description("Controllers, hubs, Razor pages, Blazor components, Web Forms pages, Global.asax, web services, Unity messages and Unity serialized fields.")]
+        [Category(UnusedMethods), DisplayName("Protect framework entry points"), Description("Controllers, hubs, Razor pages, Blazor components, Web Forms pages, Global.asax, web services, Unity messages and Unity serialized fields. Also keeps those types themselves and types named Startup.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectFrameworkEntryPoints { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect elements with attributes"), Description("[TestMethod], [HttpGet], [WebMethod], [SerializeField]… Informative ones ([Obsolete], [SuppressMessage]…) do not protect.")]
+        [Category(UnusedMethods), DisplayName("Protect elements with attributes"), Description("[TestMethod], [HttpGet], [WebMethod], [SerializeField]… on methods, members and types (a type is kept when it or any member has one). Informative ones ([Obsolete], [SuppressMessage]…) do not protect. Turned off, test classes, <Serializable> classes and classes mapped by attributes used only through reflection can be removed.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectAttributed { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect names used in strings"), Description("Reflection (GetMethod(\"Name\")), Invoke(\"Name\"), SelectMethod = \"Name\", DataBindings.Add(\"Text\", obj, \"Name\").")]
+        [Category(UnusedMethods), DisplayName("Protect names used in strings"), Description("Methods, members and types named in a string: reflection (GetMethod(\"Name\")), Invoke(\"Name\"), SelectMethod = \"Name\", DataBindings.Add(\"Text\", obj, \"Name\").")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectStringReferences { get; set; } = true;
 

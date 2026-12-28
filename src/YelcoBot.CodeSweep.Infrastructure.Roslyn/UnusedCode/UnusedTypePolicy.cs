@@ -7,11 +7,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 {
     /// <summary>
     /// Decides which classes, structs, records, VB modules, interfaces, enums and delegates may be removed.
-    /// Fixed exclusions: implicit types (top-level Program, scripts), types that contain Main, framework types
-    /// (controllers, hubs, pages, components, Unity behaviours), types named Startup (OWIN finds them by name),
-    /// types with a meaningful attribute or with a member that has one (tests, [Export], [DataContract]…) and types
-    /// whose name appears in markup or configuration files, in a string, in a cref or in inactive #if code.
-    /// The accessibility checkboxes and the "inherits or implements" protection come from <see cref="SweepOptions"/>.
+    /// Fixed exclusions: implicit types (top-level Program, scripts), types that contain Main (or a nested type does)
+    /// and types whose name appears in a cref or in inactive #if code.
+    /// Each of these protections applies only while its option in <see cref="SweepOptions"/> is on:
+    /// framework types (controllers, hubs, pages, components, Unity behaviours) and types named Startup (OWIN finds
+    /// them by name); types with a meaningful attribute, or with a nested type or member that has one (tests, [Export],
+    /// [DataContract]…); types whose name appears in a string; types whose name appears in markup or configuration
+    /// files; and types that inherit or implement. The accessibility checkboxes also come from the options.
     /// </summary>
     internal static class UnusedTypePolicy
     {
@@ -25,17 +27,23 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         public static bool IsProtected(INamedTypeSymbol type, SweepOptions options, SolutionNames names, ISet<string> typeMarkupNames)
         {
-            if (names.DisabledCodeNames.Contains(type.Name) || names.CrefNames.Contains(type.Name)
-                || names.StringNames.Contains(type.Name) || typeMarkupNames.Contains(type.Name))
+            if (names.DisabledCodeNames.Contains(type.Name) || names.CrefNames.Contains(type.Name) || AllTypes(type).Any(HasMain))
                 return true;
 
-            if (string.Equals(type.Name, "Startup", StringComparison.OrdinalIgnoreCase))
+            if (options.UnusedMethodsProtectStringReferences && names.StringNames.Contains(type.Name))
+                return true;
+
+            if (options.UnusedMethodsProtectMarkupReferences && typeMarkupNames.Contains(type.Name))
+                return true;
+
+            if (options.UnusedMethodsProtectFrameworkEntryPoints
+                && (string.Equals(type.Name, "Startup", StringComparison.OrdinalIgnoreCase) || AllTypes(type).Any(UnusedCodePolicy.IsFrameworkType)))
                 return true;
 
             if (options.UnusedMethodsProtectInheritingTypes && InheritsOrImplements(type))
                 return true;
 
-            return AllTypes(type).Any(t => UnusedCodePolicy.IsFrameworkType(t) || HasAttributeOrMain(t));
+            return options.UnusedMethodsProtectAttributed && AllTypes(type).Any(HasAttribute);
         }
 
         /// <summary>A base list in any part (": Base, IFoo" / Inherits / Implements). An enum's underlying type does not count.</summary>
@@ -71,24 +79,18 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             }
         }
 
-        private static bool HasAttributeOrMain(INamedTypeSymbol type)
+        /// <summary>A static Main method: the program's entry point.</summary>
+        private static bool HasMain(INamedTypeSymbol type)
         {
-            if (UnusedCodePolicy.HasMeaningfulAttribute(type))
-                return true;
+            return type.GetMembers()
+                .Any(m => !m.IsImplicitlyDeclared && m is IMethodSymbol { IsStatic: true } && string.Equals(m.Name, "Main", StringComparison.OrdinalIgnoreCase));
+        }
 
-            foreach (ISymbol member in type.GetMembers())
-            {
-                if (member.IsImplicitlyDeclared)
-                    continue;
-
-                if (member is IMethodSymbol { IsStatic: true } method && string.Equals(method.Name, "Main", StringComparison.OrdinalIgnoreCase))
-                    return true;
-
-                if (UnusedCodePolicy.HasMeaningfulAttribute(member))
-                    return true;
-            }
-
-            return false;
+        /// <summary>The type or one of its declared members has a meaningful attribute.</summary>
+        private static bool HasAttribute(INamedTypeSymbol type)
+        {
+            return UnusedCodePolicy.HasMeaningfulAttribute(type)
+                || type.GetMembers().Any(m => !m.IsImplicitlyDeclared && UnusedCodePolicy.HasMeaningfulAttribute(m));
         }
     }
 }
