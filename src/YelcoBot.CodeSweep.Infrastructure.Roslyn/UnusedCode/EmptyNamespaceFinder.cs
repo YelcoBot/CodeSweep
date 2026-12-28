@@ -58,7 +58,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 INamespaceSymbol current = symbol;
                 for (int level = EmptyNamespaces.NameOf(declaration).Split('.').Length; level > 0 && current != null && !current.IsGlobalNamespace; level--)
                 {
-                    if (IsKeptByImports(current, model.Compilation, context.Names))
+                    if (IsKeptByImports(current, model.Compilation, context.Names.Names))
                         return false;
 
                     current = current.ContainingNamespace;

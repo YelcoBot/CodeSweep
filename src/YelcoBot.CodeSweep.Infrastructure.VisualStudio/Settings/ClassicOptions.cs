@@ -91,11 +91,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(false)]
         public bool UnusedMethodsIncludePublic { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Protect names referenced from markup"), Description("Methods, members and types named in markup: XAML Click=\"…\" / {Binding Name}, Web Forms OnClick=\"…\", Razor @onclick=\"…\", Ribbon XML onAction=\"…\". For types, configuration files also count.")]
+        [Category(UnusedMethods), DisplayName("Protect names referenced from markup"), Description("Methods, members and types named in markup of their own project or of a project that depends on it: XAML Click=\"…\" / {Binding Name}, Web Forms OnClick=\"…\", Razor @onclick=\"…\", Ribbon XML onAction=\"…\". For types, configuration files also count, and so does the full name (App.Plugin) in any project.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectMarkupReferences { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Markup extensions"), Description("Files scanned for names. Separate with ';'.")]
+        [Category(UnusedMethods), DisplayName("Markup extensions"), Description("Files scanned for names. Separate with ';'. A file counts for the project whose folder contains it (the deepest one when folders are nested).")]
         [DefaultValue(SweepOptions.DefaultUnusedMethodsMarkupExtensions)]
         public string UnusedMethodsMarkupExtensions { get; set; } = SweepOptions.DefaultUnusedMethodsMarkupExtensions;
 
@@ -115,7 +115,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(true)]
         public bool UnusedMethodsProtectAttributed { get; set; } = true;
 
-        [Category(UnusedMethods), DisplayName("Protect names used in strings"), Description("Methods, members and types named in a string: reflection (GetMethod(\"Name\")), Invoke(\"Name\"), SelectMethod = \"Name\", DataBindings.Add(\"Text\", obj, \"Name\").")]
+        [Category(UnusedMethods), DisplayName("Protect names used in strings"), Description("Methods, members and types named in a string of their own project or of a project that depends on it: reflection (GetMethod(\"Name\")), Invoke(\"Name\"), SelectMethod = \"Name\", DataBindings.Add(\"Text\", obj, \"Name\"). The full name of a type (App.Name) counts in any project.")]
         [DefaultValue(true)]
         public bool UnusedMethodsProtectStringReferences { get; set; } = true;
 

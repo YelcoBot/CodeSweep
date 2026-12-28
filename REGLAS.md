@@ -70,14 +70,32 @@ Así una cadena repartida en varios archivos (una clase que solo usa un método,
 
 **Protecciones** (una casilla cada una, todas 🟢). Cada una vale solo mientras está marcada y son independientes: si una está apagada y otra activa también cubre el elemento, se conserva.
 
+**Alcance de los nombres.** Las protecciones por nombre (markup, strings) y las reglas fijas por nombre (`#if` inactivo, `cref`, argumentos genéricos y `typeof` / `GetType` de los tipos de datos) solo cuentan en los proyectos que pueden usar el elemento, no en toda la solución:
+
+1. El proyecto donde está declarado.
+2. Los que dependen de él, directa o indirectamente (Web → Negocio → Entidades), en .NET Framework y en .NET moderno.
+3. Los que referencian su DLL por ruta en vez de por proyecto (el nombre del archivo coincide con el nombre de ensamblado), y los que dependen de ellos.
+4. Los que escriben el **nombre completo** del tipo (`Namespace.Tipo`, con el root namespace de VB) en un string, un archivo de markup o uno de configuración, aunque no lo referencien (`Type.GetType("App.Plugin")`, tipos cargados desde `web.config`). Ese proyecto cuenta para el tipo y para sus miembros.
+
+Un archivo de markup pertenece al proyecto cuya carpeta lo contiene (al más profundo si hay carpetas anidadas; a todos si varios comparten carpeta); también se leen los que el proyecto no incluye. Un archivo vinculado a varios proyectos o *target frameworks* usa la unión de los alcances. Si no se puede saber el alcance, cuenta toda la solución. La búsqueda de referencias reales y los namespaces importados siguen siendo de toda la solución.
+
+```text
+Clase Auditoria en SafyrCYT.Entidades
+├─ SafyrCYT.Entidades        -> busca (su propio proyecto)
+├─ SafyrCYT.Datos / Negocio  -> busca (la referencian)
+├─ Web de CYT                -> busca (la referencia)
+├─ Activo (Web, Negocio...)  -> NO busca, salvo que use el nombre completo
+└─ Base                      -> NO busca, salvo que la referencie o use el nombre completo
+```
+
 | Protección | Se aplica a | Qué conserva |
 |---|---|---|
-| Referenciados desde markup | Métodos, miembros y tipos | Métodos y miembros cuyo nombre aparece en un archivo de markup dentro de las carpetas de los proyectos: XAML `Click="…"`, Web Forms `OnClick="…"` / `SelectMethod="…"` / `<%# Metodo() %>`, Razor `@onclick="…"`, Ribbon XML `onAction="…"`; tipos nombrados en markup o en `.config` / `.json` / `.resx` / `.settings` / `.svc` (`Inherits="App.Pagina"`, `type="App.Modulo, App"`). Apagada, las propiedades de un DTO nombrado en markup siguen protegidas (regla de miembros de arriba). Extensiones configurables (por defecto `.aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml`). |
+| Referenciados desde markup | Métodos, miembros y tipos | Métodos y miembros cuyo nombre aparece en un archivo de markup de su alcance (su proyecto y los que dependen de él): XAML `Click="…"`, Web Forms `OnClick="…"` / `SelectMethod="…"` / `<%# Metodo() %>`, Razor `@onclick="…"`, Ribbon XML `onAction="…"`; tipos nombrados en markup o en `.config` / `.json` / `.resx` / `.settings` / `.svc` (`Inherits="App.Pagina"`, `type="App.Modulo, App"`). Apagada, las propiedades de un DTO nombrado en markup siguen protegidas (regla de miembros de arriba). Extensiones configurables (por defecto `.aspx;.ascx;.master;.asax;.ashx;.asmx;.skin;.xaml;.axaml;.cshtml;.vbhtml;.razor;.xml`). |
 | Event handlers | Solo métodos | Firma `(object sender, XxxEventArgs e)` y métodos de VB con `Handles`. |
 | Convenciones de nombres | Solo métodos | `Page_*`, `Application_*`, `Session_*` (Web Forms, `Global.asax`), `OnGet*` / `OnPost*`… (Razor Pages), `ShouldSerializeX` / `ResetX` si existe la propiedad `X`. |
 | Puntos de entrada de frameworks | Métodos, miembros y tipos | Métodos no `private` de controllers (MVC, Web API, POCO `*Controller`), hubs de SignalR, `PageModel`, componentes Blazor, `Page` / `UserControl` / `MasterPage`, `HttpApplication`, `WebService`; mensajes de Unity (`Start`, `Update`, `On*`…). Los propios tipos de framework (o los que anidan uno) y los tipos llamados `Startup` (OWIN los busca por nombre). |
 | Elementos con atributos | Métodos, miembros y tipos | `[TestMethod]`, `[HttpGet]`, `[WebMethod]`, `[JSInvokable]`… Un tipo se conserva si él, un tipo anidado o cualquiera de sus miembros tiene uno. Los informativos (`[Obsolete]`, `[DebuggerStepThrough]`, `[SuppressMessage]`…) no protegen. **Apagada**, se pueden borrar clases de test, `<Serializable>` o mapeadas por atributos que solo se usan por reflexión. |
-| Nombres usados en strings | Métodos, miembros y tipos | Reflexión (`GetMethod("Nombre")`), `Invoke("Nombre")`, `SelectMethod = "Nombre"`, `Type.GetType("App.Nombre")`. |
+| Nombres usados en strings | Métodos, miembros y tipos | Nombres en un string de C# / VB de su alcance. Reflexión (`GetMethod("Nombre")`), `Invoke("Nombre")`, `SelectMethod = "Nombre"`, `Type.GetType("App.Nombre")`. |
 | Tipos que heredan o implementan una interfaz | Solo tipos | Tipos con clase base o interfaces en su declaración (se pueden crear por reflexión, DI o plugins). Los enums no cuentan. |
 
 **Nunca se quitan** (sin casilla, porque romperían la compilación o el contrato del tipo): `override`, `abstract`, `virtual` / `Overridable`, `extern` / `Declare`, `partial`, implementaciones de interfaz (también las explícitas y `Implements`), `Main`, constructores (también `private` y `static`), operadores, conversiones, finalizadores, métodos de patrón (`GetEnumerator`, `Dispose`, `Deconstruct`, `GetAwaiter`, `Add`, `Select`, `Where`…), valores de un enum (el enum entero sí, si nadie lo usa), parámetros (también los posicionales de un record y sus propiedades), campos `WithEvents` y propiedades `Default` de VB, y nombres que aparecen en código `#if` inactivo o en un `cref`. Tampoco se quita el tipo que contiene `Main`, `Startup`, controllers, hubs, páginas, componentes, clases de pruebas ni tipos nombrados en markup, strings, atributos o `#if`.

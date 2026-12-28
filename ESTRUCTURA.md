@@ -68,8 +68,9 @@ CodeSweep/
 │  │  │  ├─ EmptyFiles.cs                            #   A.3: archivos sin nada útil que la solución no necesita para compilar
 │  │  │  ├─ CompilationVerifier.cs                   #   errores nuevos frente a la solución original (también dependientes)
 │  │  │  ├─ SeparatedLists.cs                        #   quita una sola variable de `int a, b, c;` / `Dim a, b As …`
-│  │  │  ├─ MarkupIdentifierIndex.cs                 #   nombres en XAML / Web Forms / Razor / XML (disco, con caché)
-│  │  │  └─ SolutionNameIndex.cs                     #   nombres en strings, #if inactivos, cref, imports y genéricos
+│  │  │  ├─ MarkupIdentifierIndex.cs                 #   nombres en XAML / Web Forms / Razor / XML por proyecto (disco, con caché)
+│  │  │  ├─ NameLookup.cs                            #   alcance de cada elemento: su proyecto y los que dependen de él
+│  │  │  └─ SolutionNameIndex.cs                     #   nombres en strings, #if inactivos, cref, imports y genéricos por proyecto
 │  │  ├─ Layout/                                     # Análisis por lenguaje para BlankLineLayoutRule (C# y VB)
 │  │  ├─ Text/                                       # LinePlan (cambios por línea) + SyntaxTextGuard
 │  │  └─ Engine/                                     # RoslynCodeCleaner: fase 1 código sin usar (global), fase 2 DocumentSweeper (por documento, en paralelo)

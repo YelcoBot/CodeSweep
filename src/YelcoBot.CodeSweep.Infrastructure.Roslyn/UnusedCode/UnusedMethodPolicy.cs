@@ -10,6 +10,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// constructors, operators, finalizers, override, abstract, virtual, extern, partial, interface implementations,
     /// Main, pattern-based methods (GetEnumerator, Dispose, Deconstruct, LINQ query methods…) and names used in inactive #if code.
     /// Everything else depends on the accessibility checkboxes and the protections in <see cref="SweepOptions"/>.
+    /// Names (strings, markup, #if) count only in the projects that can use the method (<see cref="NameLookup"/>).
     /// </summary>
     internal static class UnusedMethodPolicy
     {
@@ -61,9 +62,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         }
 
         /// <summary>The configurable protections (event handlers, conventions, frameworks, attributes, strings, markup).</summary>
-        public static bool IsProtected(IMethodSymbol method, SweepOptions options, SolutionNames solutionNames, ISet<string> markupNames)
+        public static bool IsProtected(IMethodSymbol method, SweepOptions options, NameLookup names)
         {
-            if (solutionNames.DisabledCodeNames.Contains(method.Name))
+            if (names.InDisabledCode(method))
                 return true;
 
             if (options.UnusedMethodsProtectEventHandlers && IsEventHandler(method))
@@ -78,10 +79,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             if (options.UnusedMethodsProtectAttributed && UnusedCodePolicy.HasMeaningfulAttribute(method))
                 return true;
 
-            if (options.UnusedMethodsProtectStringReferences && solutionNames.StringNames.Contains(method.Name))
+            if (options.UnusedMethodsProtectStringReferences && names.InStrings(method))
                 return true;
 
-            return options.UnusedMethodsProtectMarkupReferences && markupNames.Contains(method.Name);
+            return options.UnusedMethodsProtectMarkupReferences && names.InMarkup(method);
         }
 
         private static bool IsEventHandler(IMethodSymbol method)

@@ -9,11 +9,14 @@ using VBSyntax = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 {
     /// <summary>
-    /// Names that the C# / VB code of the solution mentions where Roslyn finds no reference:
+    /// Names that the C# / VB code mentions where Roslyn finds no reference, one set per project:
     /// inside string literals (reflection, Invoke("Name"), SelectMethod = "GetItems"), inside inactive #if blocks and
-    /// inside cref attributes of documentation comments. Also the namespaces imported by using / Imports and the names
-    /// used as generic arguments or in typeof / GetType (DbSet&lt;T&gt;, Deserialize&lt;T&gt;).
-    /// Built once per solution snapshot and shared by every document cleaned in parallel.
+    /// inside cref attributes of documentation comments, the names used as generic arguments or in typeof / GetType
+    /// (DbSet&lt;T&gt;, Deserialize&lt;T&gt;) and the dotted names in strings (Type.GetType("App.Plugin")).
+    /// The namespaces imported by using / Imports are kept for the whole solution.
+    /// Each file is read once per syntax tree (an unchanged file keeps its tree between cycles); the sets are built
+    /// once per solution snapshot and shared by every document cleaned in parallel. <see cref="NameLookup"/> decides
+    /// which projects count for each element.
     /// </summary>
     public sealed class SolutionNameIndex
     {
@@ -21,17 +24,22 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         private readonly ConditionalWeakTable<Solution, Lazy<Task<SolutionNames>>> _cache = new ConditionalWeakTable<Solution, Lazy<Task<SolutionNames>>>();
 
+        private readonly ConditionalWeakTable<SyntaxTree, DocumentNames> _documents = new ConditionalWeakTable<SyntaxTree, DocumentNames>();
+
         public Task<SolutionNames> GetNamesAsync(Solution solution)
         {
             return _cache.GetValue(solution, s => new Lazy<Task<SolutionNames>>(() => Task.Run(() => BuildAsync(s)))).Value;
         }
 
-        private static async Task<SolutionNames> BuildAsync(Solution solution)
+        private async Task<SolutionNames> BuildAsync(Solution solution)
         {
             SolutionNames names = new SolutionNames();
 
             foreach (Project project in solution.Projects.Where(p => p.Language is LanguageNames.CSharp or LanguageNames.VisualBasic))
             {
+                ProjectNames projectNames = new ProjectNames();
+                names.Projects[project.Id] = projectNames;
+
                 if (project.CompilationOptions is VB.VisualBasicCompilationOptions vbOptions)
                 {
                     foreach (VB.GlobalImport import in vbOptions.GlobalImports)
@@ -45,37 +53,51 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
                 foreach (Document document in project.Documents)
                 {
-                    SyntaxNode? root = await document.GetSyntaxRootAsync().ConfigureAwait(false);
-                    if (root == null)
+                    SyntaxTree? tree = await document.GetSyntaxTreeAsync().ConfigureAwait(false);
+                    if (tree == null)
                         continue;
 
-                    foreach (SyntaxNode node in root.DescendantNodes())
-                    {
-                        if (IsStringText(node))
-                        {
-                            names.StringNames.UnionWith(MarkupIdentifierIndex.Tokenize(node.ToString()));
-                        }
-                        else if (GetImportedName(node) is string imported)
-                        {
-                            names.ImportedNamespaces.Add(Normalize(imported));
-                        }
-                        else if (IsTypeArgumentOrTypeOf(node))
-                        {
-                            names.TypeArgumentNames.UnionWith(MarkupIdentifierIndex.Tokenize(node.ToString()));
-                        }
-                    }
+                    DocumentNames documentNames = _documents.GetValue(tree, Read);
+                    projectNames.Add(documentNames);
+                    names.ImportedNamespaces.UnionWith(documentNames.ImportedNamespaces);
+                }
+            }
 
-                    foreach (SyntaxTrivia trivia in root.DescendantTrivia())
-                    {
-                        if (trivia.IsKind(CS.SyntaxKind.DisabledTextTrivia) || trivia.IsKind(VB.SyntaxKind.DisabledTextTrivia))
-                        {
-                            names.DisabledCodeNames.UnionWith(MarkupIdentifierIndex.Tokenize(trivia.ToString()));
-                        }
-                        else if (IsCommentTrivia(trivia))
-                        {
-                            AddCrefNames(trivia.ToFullString(), names.CrefNames);
-                        }
-                    }
+            return names;
+        }
+
+        private static DocumentNames Read(SyntaxTree tree)
+        {
+            DocumentNames names = new DocumentNames();
+            SyntaxNode root = tree.GetRoot();
+
+            foreach (SyntaxNode node in root.DescendantNodes())
+            {
+                if (IsStringText(node))
+                {
+                    string text = node.ToString();
+                    names.StringNames.UnionWith(MarkupIdentifierIndex.Tokenize(text));
+                    names.QualifiedNames.UnionWith(MarkupIdentifierIndex.TokenizeQualified(text));
+                }
+                else if (GetImportedName(node) is string imported)
+                {
+                    names.ImportedNamespaces.Add(Normalize(imported));
+                }
+                else if (IsTypeArgumentOrTypeOf(node))
+                {
+                    names.TypeArgumentNames.UnionWith(MarkupIdentifierIndex.Tokenize(node.ToString()));
+                }
+            }
+
+            foreach (SyntaxTrivia trivia in root.DescendantTrivia())
+            {
+                if (trivia.IsKind(CS.SyntaxKind.DisabledTextTrivia) || trivia.IsKind(VB.SyntaxKind.DisabledTextTrivia))
+                {
+                    names.DisabledCodeNames.UnionWith(MarkupIdentifierIndex.Tokenize(trivia.ToString()));
+                }
+                else if (IsCommentTrivia(trivia))
+                {
+                    AddCrefNames(trivia.ToFullString(), names.CrefNames);
                 }
             }
 
@@ -142,7 +164,23 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         }
     }
 
+    /// <summary>The names of the whole solution: one <see cref="ProjectNames"/> per C# / VB project and the imported namespaces.</summary>
     public sealed class SolutionNames
+    {
+        /// <summary>Namespaces of using / Imports directives and VB project imports, without global:: / Global. Whole solution.</summary>
+        public ISet<string> ImportedNamespaces { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        public Dictionary<ProjectId, ProjectNames> Projects { get; } = new Dictionary<ProjectId, ProjectNames>();
+    }
+
+    /// <summary>The names that the code of one file mentions (see <see cref="ProjectNames"/>).</summary>
+    internal sealed class DocumentNames : ProjectNames
+    {
+        public ISet<string> ImportedNamespaces { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The names that the code of one project mentions where Roslyn finds no reference.</summary>
+    public class ProjectNames
     {
         public ISet<string> StringNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -151,10 +189,19 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         /// <summary>Identifiers inside cref="…" of documentation comments (parsed or not).</summary>
         public ISet<string> CrefNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>Namespaces of using / Imports directives and VB project imports, without global:: / Global.</summary>
-        public ISet<string> ImportedNamespaces { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
         /// <summary>Identifiers used as generic arguments or inside typeof / GetType.</summary>
         public ISet<string> TypeArgumentNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Dotted names inside strings ("App.Plugin", "App.Plugin, App"), with every prefix of two or more parts.</summary>
+        public ISet<string> QualifiedNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        internal void Add(ProjectNames other)
+        {
+            StringNames.UnionWith(other.StringNames);
+            DisabledCodeNames.UnionWith(other.DisabledCodeNames);
+            CrefNames.UnionWith(other.CrefNames);
+            TypeArgumentNames.UnionWith(other.TypeArgumentNames);
+            QualifiedNames.UnionWith(other.QualifiedNames);
+        }
     }
 }
