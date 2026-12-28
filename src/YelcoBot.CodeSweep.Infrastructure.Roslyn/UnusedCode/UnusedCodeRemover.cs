@@ -73,12 +73,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             if ((finders.Count == 0 && !options.IsEmptyFileDeletionEnabled) || targets.Count == 0)
                 return UnusedCodeResult.Unchanged(solution);
 
-            ISet<string> markupNames = options.UnusedMethodsProtectMarkupReferences
-                ? _markupIndex.GetIdentifiers(solution, options.UnusedMethodsMarkupExtensions)
-                : new HashSet<string>();
-            ISet<string> typeMarkupNames = options.EnableUnusedCode && (options.EnableRemoveUnusedTypes || options.EnableRemoveUnusedMembers)
-                ? _typeNameIndex.GetIdentifiers(solution, options.UnusedMethodsMarkupExtensions + ";" + SweepOptions.DefaultUnusedMethodsMarkupExtensions + ";" + ExtraTypeNameExtensions)
-                : new HashSet<string>();
+            MarkupNames markupNames = options.UnusedMethodsProtectMarkupReferences
+                ? _markupIndex.GetNames(solution, options.UnusedMethodsMarkupExtensions)
+                : new MarkupNames();
+            MarkupNames typeMarkupNames = options.EnableUnusedCode && (options.EnableRemoveUnusedTypes || options.EnableRemoveUnusedMembers)
+                ? _typeNameIndex.GetNames(solution, options.UnusedMethodsMarkupExtensions + ";" + SweepOptions.DefaultUnusedMethodsMarkupExtensions + ";" + ExtraTypeNameExtensions)
+                : new MarkupNames();
+            ProjectScopes projectScopes = new ProjectScopes(solution);
 
             Dictionary<string, DocumentId> targetsByPath = targets.ToDictionary(id => solution.GetDocument(id)!.FilePath!, id => id, StringComparer.OrdinalIgnoreCase);
             HashSet<string> targetPaths = new HashSet<string>(targetsByPath.Keys, StringComparer.OrdinalIgnoreCase);
@@ -94,7 +95,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 result.Cycles++;
 
                 SolutionNames names = await _solutionNameIndex.GetNamesAsync(current).ConfigureAwait(false);
-                CycleContext context = new CycleContext(current, options, names, markupNames, typeMarkupNames, targetPaths, blockedKeys);
+                NameLookup lookup = new NameLookup(current, projectScopes, names, markupNames, typeMarkupNames);
+                CycleContext context = new CycleContext(current, options, lookup, targetPaths, blockedKeys);
                 List<DocumentId> active = targets.Where(id => !failures.ContainsKey(id)).ToList();
 
                 List<Removal> removals = await FindRemovalsAsync(context, active, finders, failures, progress, cancellationToken).ConfigureAwait(false);

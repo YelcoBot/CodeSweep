@@ -41,7 +41,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 if (!UnusedCodePolicy.IsAccessibilityIncluded(UnusedCodePolicy.GetEffectiveAccessibility(type), context.Options, hasExternalFriends))
                     continue;
 
-                if (UnusedTypePolicy.IsProtected(type, context.Options, context.Names, context.TypeMarkupNames))
+                if (UnusedTypePolicy.IsProtected(type, context.Options, context.Names))
                     continue;
 
                 string key = ReferenceSearch.KeyOf(RemovalKind.Type, type, node);

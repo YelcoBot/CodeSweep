@@ -168,7 +168,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             if (localFunction.AttributeLists.Count > 0 || localFunction.Modifiers.Any(m => m.IsKind(CS.SyntaxKind.ExternKeyword)))
                 return null;
 
-            if (model.GetDeclaredSymbol(localFunction, cancellationToken) is not IMethodSymbol symbol || context.Names.DisabledCodeNames.Contains(symbol.Name))
+            if (model.GetDeclaredSymbol(localFunction, cancellationToken) is not IMethodSymbol symbol || context.Names.InDisabledCode(localFunction.SyntaxTree, symbol.Name))
                 return null;
 
             if (IsReferencedIn(GetScope(localFunction, root), symbol, localFunction, model, cancellationToken))
@@ -180,7 +180,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         private static Removal? FindUnusedLabel(CSSyntax.LabeledStatementSyntax labeled, SemanticModel model, SyntaxNode root, CycleContext context, CancellationToken cancellationToken)
         {
-            if (model.GetDeclaredSymbol(labeled, cancellationToken) is not ILabelSymbol label || context.Names.DisabledCodeNames.Contains(label.Name))
+            if (model.GetDeclaredSymbol(labeled, cancellationToken) is not ILabelSymbol label || context.Names.InDisabledCode(labeled.SyntaxTree, label.Name))
                 return null;
 
             bool used = GetScope(labeled, root)
@@ -203,7 +203,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         {
             SyntaxNode? scope = label.Ancestors().FirstOrDefault(a => a is VBSyntax.MethodBlockBaseSyntax or VBSyntax.MultiLineLambdaExpressionSyntax);
             string name = label.LabelToken.ValueText;
-            if (scope == null || context.Names.DisabledCodeNames.Contains(name) || !IsAloneOnItsLine(label))
+            if (scope == null || context.Names.InDisabledCode(label.SyntaxTree, name) || !IsAloneOnItsLine(label))
                 return null;
 
             bool usesErrorHandling = scope.DescendantNodes().Any(n =>

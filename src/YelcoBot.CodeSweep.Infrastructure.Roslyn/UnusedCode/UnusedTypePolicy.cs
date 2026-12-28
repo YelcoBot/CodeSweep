@@ -14,6 +14,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// them by name); types with a meaningful attribute, or with a nested type or member that has one (tests, [Export],
     /// [DataContract]…); types whose name appears in a string; types whose name appears in markup or configuration
     /// files; and types that inherit or implement. The accessibility checkboxes also come from the options.
+    /// Names count only in the projects that can use the type (<see cref="NameLookup"/>).
     /// </summary>
     internal static class UnusedTypePolicy
     {
@@ -25,15 +26,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             return type.TypeKind is TypeKind.Class or TypeKind.Struct or TypeKind.Interface or TypeKind.Enum or TypeKind.Delegate or TypeKind.Module;
         }
 
-        public static bool IsProtected(INamedTypeSymbol type, SweepOptions options, SolutionNames names, ISet<string> typeMarkupNames)
+        public static bool IsProtected(INamedTypeSymbol type, SweepOptions options, NameLookup names)
         {
-            if (names.DisabledCodeNames.Contains(type.Name) || names.CrefNames.Contains(type.Name) || AllTypes(type).Any(HasMain))
+            if (names.InDisabledCode(type) || names.InCref(type) || AllTypes(type).Any(HasMain))
                 return true;
 
-            if (options.UnusedMethodsProtectStringReferences && names.StringNames.Contains(type.Name))
+            if (options.UnusedMethodsProtectStringReferences && names.InStrings(type))
                 return true;
 
-            if (options.UnusedMethodsProtectMarkupReferences && typeMarkupNames.Contains(type.Name))
+            if (options.UnusedMethodsProtectMarkupReferences && names.InTypeMarkup(type))
                 return true;
 
             if (options.UnusedMethodsProtectFrameworkEntryPoints

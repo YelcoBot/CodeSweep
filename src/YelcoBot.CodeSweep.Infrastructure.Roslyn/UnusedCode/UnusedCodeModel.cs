@@ -78,17 +78,13 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         public CycleContext(
             Solution solution,
             SweepOptions options,
-            SolutionNames names,
-            ISet<string> markupNames,
-            ISet<string> typeMarkupNames,
+            NameLookup names,
             ISet<string> targetPaths,
             ISet<string> blockedKeys)
         {
             Solution = solution;
             Options = options;
             Names = names;
-            MarkupNames = markupNames;
-            TypeMarkupNames = typeMarkupNames;
             TargetPaths = targetPaths;
             BlockedKeys = blockedKeys;
         }
@@ -97,13 +93,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         public SweepOptions Options { get; }
 
-        public SolutionNames Names { get; }
-
-        /// <summary>Names in the markup files, when the markup protection is on (methods and members).</summary>
-        public ISet<string> MarkupNames { get; }
-
-        /// <summary>Names in markup and configuration files, always scanned for types and data types.</summary>
-        public ISet<string> TypeMarkupNames { get; }
+        /// <summary>
+        /// Names in strings, inactive #if code, crefs, generic arguments, markup (when the markup protection is on) and
+        /// markup or configuration files (always, for types and data types), looked up in the scope of each element.
+        /// </summary>
+        public NameLookup Names { get; }
 
         /// <summary>Paths of the selected files (generated ones excluded): only these change.</summary>
         public ISet<string> TargetPaths { get; }

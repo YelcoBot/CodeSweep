@@ -181,7 +181,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 if (!UnusedCodePolicy.IsAccessibilityIncluded(accessibility, _context.Options, _hasExternalFriends))
                     return null;
 
-                if (UnusedMemberPolicy.IsProtected(member, _context.Options, _context.Names, _context.MarkupNames, _context.TypeMarkupNames))
+                if (UnusedMemberPolicy.IsProtected(member, _context.Options, _context.Names))
                     return null;
 
                 if (initializerRunsCode || !UnusedMemberPolicy.IsSafeInitializer(initializer, _model, _cancellationToken))

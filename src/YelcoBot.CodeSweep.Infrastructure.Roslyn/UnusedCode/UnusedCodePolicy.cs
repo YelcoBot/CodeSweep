@@ -168,13 +168,14 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         /// model binding. Records, DTO-shaped types (properties and no methods), types with serialization or EF
         /// attributes, types used as a generic argument or in typeof (DbSet&lt;T&gt;, Deserialize&lt;T&gt;,
         /// List&lt;T&gt; bound to a grid), types named in markup (@model, ItemType, DataType) and view models.
+        /// Generic arguments and markup count only in the projects that can use the type (<see cref="NameLookup"/>).
         /// </summary>
-        public static bool IsDataType(INamedTypeSymbol type, SolutionNames names, ISet<string> typeMarkupNames)
+        public static bool IsDataType(INamedTypeSymbol type, NameLookup names)
         {
             if (type.IsRecord)
                 return true;
 
-            if (names.TypeArgumentNames.Contains(type.Name) || typeMarkupNames.Contains(type.Name))
+            if (names.InTypeArguments(type) || names.InTypeMarkup(type))
                 return true;
 
             if (type.AllInterfaces.Any(i => DataInterfaceNames.Contains(i.Name)))

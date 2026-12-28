@@ -11,6 +11,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// virtual / extern / partial members, interface implementations, VB WithEvents variables and Default properties,
     /// fields of structs and StructLayout types (also auto-properties and field-like events there), fields and
     /// properties of data types (<see cref="UnusedCodePolicy.IsDataType"/>), names in inactive #if code or in a cref.
+    /// Names count only in the projects that can use the member (<see cref="NameLookup"/>).
     /// </summary>
     internal static class UnusedMemberPolicy
     {
@@ -41,12 +42,12 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         }
 
         /// <summary>The configurable protections (frameworks, attributes, strings, markup) and the fixed ones (#if, cref, data types).</summary>
-        public static bool IsProtected(ISymbol member, SweepOptions options, SolutionNames names, ISet<string> markupNames, ISet<string> typeMarkupNames)
+        public static bool IsProtected(ISymbol member, SweepOptions options, NameLookup names)
         {
-            if (names.DisabledCodeNames.Contains(member.Name) || names.CrefNames.Contains(member.Name))
+            if (names.InDisabledCode(member) || names.InCref(member))
                 return true;
 
-            if (member is not IEventSymbol && UnusedCodePolicy.IsDataType(member.ContainingType, names, typeMarkupNames))
+            if (member is not IEventSymbol && UnusedCodePolicy.IsDataType(member.ContainingType, names))
                 return true;
 
             if (options.UnusedMethodsProtectFrameworkEntryPoints && IsFrameworkMember(member))
@@ -55,10 +56,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             if (options.UnusedMethodsProtectAttributed && UnusedCodePolicy.HasMeaningfulAttribute(member))
                 return true;
 
-            if (options.UnusedMethodsProtectStringReferences && names.StringNames.Contains(member.Name))
+            if (options.UnusedMethodsProtectStringReferences && names.InStrings(member))
                 return true;
 
-            return options.UnusedMethodsProtectMarkupReferences && markupNames.Contains(member.Name);
+            return options.UnusedMethodsProtectMarkupReferences && names.InMarkup(member);
         }
 
         /// <summary>
