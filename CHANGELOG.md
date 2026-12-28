@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.14.0
+
+### Changed
+
+- **The protections now also apply to types.** Under *Unused code (C# and VB)*, four protections used to keep types no matter what: *names referenced from markup*, *framework entry points*, *elements with attributes* and *names used in strings*. Now each one keeps a type only while it is checked, as it already did for methods and members.
+  - Nothing changes if you never unchecked them: all of them are still on by default.
+  - With *Protect elements with attributes* off, an unused class goes with all its content even if it or its members have attributes. This can remove test classes, `<Serializable>` classes and classes mapped by attributes that are only used through reflection.
+  - The protections are independent: if another active protection covers the type, it stays.
+  - Still always kept: types with `Main`, types named in a `cref` or in inactive `#if` code, and types used from outside (the type, a nested type or any member).
+  - Properties of a DTO named in markup stay protected even with *Protect names referenced from markup* off.
+
 ## 1.13.0
 
 ### New
