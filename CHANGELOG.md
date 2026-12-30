@@ -5,7 +5,7 @@
 ### Changed
 
 - **Names now protect code only in the projects that can use it.** Under *Unused code (C# and VB)*, a name in markup, in a string, in inactive `#if` code, in a `cref` or as a generic argument used to protect any element with that name anywhere in the solution. Now it counts only in the element's own project and in the projects that depend on it, directly or not (by project reference or by DLL reference).
-  - Example: an unused class `Auditoria` in `Module.Entities` is now removed even if the word `Auditoria` appears in a page of another module that does not reference that project.
+  - Example: an unused class `Widget` in `Module.Entities` is now removed even if the word `Widget` appears in a page of another module that does not reference that project.
   - A project that writes the full name of the type (`Namespace.Type`, as in `Type.GetType("App.Plugin")` or a `web.config` entry) still keeps it, even without a reference.
   - A markup file counts for the project whose folder contains it (the deepest one when folders are nested). A file linked to several projects uses all of their scopes.
   - No new options: the settings and their defaults are the same.

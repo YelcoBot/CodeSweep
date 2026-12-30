@@ -80,12 +80,12 @@ Así una cadena repartida en varios archivos (una clase que solo usa un método,
 Un archivo de markup pertenece al proyecto cuya carpeta lo contiene (al más profundo si hay carpetas anidadas; a todos si varios comparten carpeta); también se leen los que el proyecto no incluye. Un archivo vinculado a varios proyectos o *target frameworks* usa la unión de los alcances. Si no se puede saber el alcance, cuenta toda la solución. La búsqueda de referencias reales y los namespaces importados siguen siendo de toda la solución.
 
 ```text
-Clase Auditoria en SafyrCYT.Entidades
-├─ SafyrCYT.Entidades        -> busca (su propio proyecto)
-├─ SafyrCYT.Datos / Negocio  -> busca (la referencian)
-├─ Web de CYT                -> busca (la referencia)
-├─ Activo (Web, Negocio...)  -> NO busca, salvo que use el nombre completo
-└─ Base                      -> NO busca, salvo que la referencie o use el nombre completo
+Clase Widget en ModuloA.Entidades
+├─ ModuloA.Entidades        -> busca (su propio proyecto)
+├─ ModuloA.Datos / Negocio  -> busca (la referencian)
+├─ Web del ModuloA          -> busca (la referencia)
+├─ ModuloB (Web, Negocio)   -> NO busca, salvo que use el nombre completo
+└─ Base                     -> NO busca, salvo que la referencie o use el nombre completo
 ```
 
 | Protección | Se aplica a | Qué conserva |
@@ -182,13 +182,13 @@ Dos casillas al final de la sección *Código sin usar*, las dos 🟢, que depen
 - Si el mismo namespace tiene tipos en otro archivo, este bloque vacío se quita. Si es la última declaración del namespace (no queda ningún tipo suyo en el proyecto) y algún archivo lo importa (`using` / `Imports`) o lo importan los Imports del proyecto VB, se conserva.
 - Un comentario antes del namespace (por ejemplo, el encabezado de licencia) se queda en el archivo.
 
-Antes (`RNCargo.vb`, con *Quitar tipos sin usar*):
+Antes (`ClaseA.vb`, con *Quitar tipos sin usar*):
 ```vb
 Namespace General
     ''' <summary>
-    ''' Cargo
+    ''' Ejemplo
     ''' </summary>
-    Public Class RNCargo
+    Public Class ClaseA
     End Class
 End Namespace
 ```
