@@ -65,6 +65,7 @@ CodeSweep/
 │  │  │  ├─ UnusedTypeFinder.cs + UnusedTypePolicy.cs       # clases, structs, módulos, interfaces, enums, delegados
 │  │  │  ├─ TypeGroups.cs                            #   tipos por jerarquía: los que solo se usan entre sí se van juntos
 │  │  │  ├─ MemberGroups.cs                          #   override / abstract / virtual / interfaz: el grupo entero o nada
+│  │  │  ├─ ImportReleases.cs                        #   using / Imports que ya no usan nada del namespace que se vacía
 │  │  │  ├─ DeadCodeFinder.cs                        #   código inalcanzable, funciones locales y etiquetas sin usar
 │  │  │  ├─ EmptyNamespaceFinder.cs                  #   A.3: namespaces vacíos (también los que ya lo estaban)
 │  │  │  ├─ EmptyFiles.cs                            #   A.3: archivos sin nada útil que la solución no necesita para compilar

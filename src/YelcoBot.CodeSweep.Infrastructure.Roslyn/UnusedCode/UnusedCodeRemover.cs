@@ -100,7 +100,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 List<DocumentId> active = targets.Where(id => !failures.ContainsKey(id)).ToList();
 
                 List<Removal> removals = await FindRemovalsAsync(context, active, finders, failures, progress, cancellationToken).ConfigureAwait(false);
-                removals = KeepImportedNamespacesAlive(removals, names);
+                removals = await KeepImportedNamespacesAliveAsync(removals, names, context, cancellationToken).ConfigureAwait(false);
                 if (removals.Count == 0)
                     break;
 
@@ -252,7 +252,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         /// Spans from each #if to its #endif. Code inside one depends on the build configuration, so nothing inside is
         /// removed (it would also leave an empty #if block); removing a whole element that contains the block is fine.
         /// </summary>
-        private static List<TextSpan> ConditionalBlocks(SyntaxNode root)
+        internal static List<TextSpan> ConditionalBlocks(SyntaxNode root)
         {
             List<TextSpan> blocks = new List<TextSpan>();
             Stack<int> open = new Stack<int>();
@@ -281,22 +281,85 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         /// <summary>
         /// Removing every type of a namespace that some file imports (using / Imports) would leave that import empty:
-        /// those types stay.
+        /// those types stay, unless every import of it is a plain directive in a selected file that no longer uses the
+        /// namespace once this cycle's removals are done (<see cref="ImportReleases"/>). Then those directives go too, in
+        /// the same cycle and under one removal key with the types, so the compile check keeps or undoes them together.
+        /// Imports in files that are not selected and VB project imports always keep the types.
         /// </summary>
-        private static List<Removal> KeepImportedNamespacesAlive(List<Removal> removals, SolutionNames names)
+        private static async Task<List<Removal>> KeepImportedNamespacesAliveAsync(List<Removal> removals, SolutionNames names, CycleContext context, CancellationToken cancellationToken)
         {
             HashSet<string> keptKeys = new HashSet<string>(StringComparer.Ordinal);
+            List<(HashSet<string> TypeKeys, string Key, List<SyntaxNode> Directives, string Namespace)> releases = new List<(HashSet<string>, string, List<SyntaxNode>, string)>();
 
             foreach (IGrouping<string, Removal> group in removals.Where(r => r.Kind == RemovalKind.Type && r.Namespace != null).GroupBy(r => r.Namespace!, StringComparer.OrdinalIgnoreCase))
             {
                 int removedTypes = group.Select(r => r.ElementKey).Distinct().Count();
-                if (removedTypes >= group.First().NamespaceMemberCount && names.ImportedNamespaces.Contains(group.Key))
+                if (removedTypes < group.First().NamespaceMemberCount || !names.ImportedNamespaces.Contains(group.Key))
+                    continue;
+
+                HashSet<string> typeKeys = new HashSet<string>(group.Select(r => r.Key), StringComparer.Ordinal);
+                string key = "Imports|" + group.Key + "|" + string.Join("+", typeKeys.OrderBy(k => k, StringComparer.Ordinal));
+                List<SyntaxNode>? directives = context.BlockedKeys.Contains(key)
+                    ? null
+                    : await ImportReleases.FindAsync(group.Key, context, removals, cancellationToken).ConfigureAwait(false);
+
+                if (directives == null)
                 {
-                    keptKeys.UnionWith(group.Select(r => r.Key));
+                    keptKeys.UnionWith(typeKeys);
+                }
+                else
+                {
+                    releases.Add((typeKeys, key, directives, group.Key));
                 }
             }
 
-            return keptKeys.Count == 0 ? removals : removals.Where(r => !keptKeys.Contains(r.Key)).ToList();
+            if (keptKeys.Count == 0 && releases.Count == 0)
+                return removals;
+
+            List<Removal> result = removals.Where(r => !keptKeys.Contains(r.Key)).ToList();
+            Dictionary<string, string> renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach ((HashSet<string> typeKeys, string key, List<SyntaxNode> directives, string ns) in releases.Where(r => !r.TypeKeys.Overlaps(keptKeys)))
+            {
+                string shared = key;
+                foreach (string typeKey in typeKeys.Where(renamed.ContainsKey).ToList())
+                {
+                    string previous = renamed[typeKey];
+                    foreach (string other in renamed.Where(pair => pair.Value == previous).Select(pair => pair.Key).ToList())
+                    {
+                        renamed[other] = shared;
+                    }
+
+                    foreach (Removal removal in result.Where(r => r.Key == previous))
+                    {
+                        removal.Key = shared;
+                    }
+                }
+
+                foreach (string typeKey in typeKeys)
+                {
+                    renamed[typeKey] = shared;
+                }
+
+                foreach (SyntaxNode directive in directives)
+                {
+                    result.Add(new Removal(shared, RemovalKind.Import, directive, ns.Split('.'))
+                    {
+                        ElementKey = RemovalKind.Import + "|" + directive.SyntaxTree.FilePath.ToUpperInvariant() + "|" + ns
+                    });
+                }
+            }
+
+            foreach (Removal removal in result.Where(r => renamed.ContainsKey(r.Key)))
+            {
+                removal.Key = renamed[removal.Key];
+            }
+
+            return result
+                .GroupBy(r => r.Location)
+                .Select(g => g.First())
+                .OrderBy(r => r.FilePath, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(r => r.Span.Start)
+                .ToList();
         }
 
         /// <summary>
@@ -464,7 +527,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                         return UnwrapLabel(labeled);
 
                     SyntaxNode removable = ownLeading.TryGetValue(original, out SyntaxTriviaList leading) ? rewritten.WithLeadingTrivia(leading) : rewritten;
-                    bool keepsLeading = nodes[original].Kind == RemovalKind.Namespace && !removable.GetLeadingTrivia().All(EmptyNamespaces.IsBlank);
+                    bool keepsLeading = nodes[original].Kind is RemovalKind.Namespace or RemovalKind.Import && !removable.GetLeadingTrivia().All(EmptyNamespaces.IsBlank);
                     return removable.WithAdditionalAnnotations(keepsLeading ? RemoveKeepingLeadingMark : RemoveMark);
                 },
                 movedTrivia.Keys,
@@ -665,6 +728,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                             break;
                         case RemovalKind.Type:
                             RemovedTypes++;
+                            break;
+                        case RemovalKind.Import:
                             break;
                         case RemovalKind.Namespace:
                             RemovedNamespaces += removal.NamespaceCount;

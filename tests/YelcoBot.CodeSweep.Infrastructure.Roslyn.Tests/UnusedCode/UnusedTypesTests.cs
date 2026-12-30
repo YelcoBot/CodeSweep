@@ -262,17 +262,21 @@ End Class", LanguageNames.VisualBasic, TypesWithInternal);
         }
 
         [Fact]
-        public async Task CSharp_OnlyTypeOfAnImportedNamespace_IsKept()
+        public async Task CSharp_OnlyTypeOfAnImportedNamespace_IsKeptWhileAFileNotSelectedImportsIt()
         {
             using TestSolution test = TestSolution.Create(LanguageNames.CSharp,
                 ("Lonely.cs", "namespace Lonely { internal class Only { } }"),
                 ("Shared.cs", "namespace Shared { internal class First { } internal class Second { } }"),
                 ("User.cs", "using Lonely;" + Environment.NewLine + "public class User { }"));
 
-            UnusedCodeResult result = await RemoveAsync(test, TypesWithInternal);
+            UnusedCodeResult kept = await RemoveAsync(test, TypesWithInternal, "Lonely.cs", "Shared.cs");
+            UnusedCodeResult released = await RemoveAsync(test, TypesWithInternal);
 
-            (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Lonely.cs"))).Should().Contain("class Only");
-            (await TestSolution.TextOfAsync(result.Solution, test.IdOf("Shared.cs"))).Should().NotContain("First").And.NotContain("Second");
+            (await TestSolution.TextOfAsync(kept.Solution, test.IdOf("Lonely.cs"))).Should().Contain("class Only");
+            (await TestSolution.TextOfAsync(kept.Solution, test.IdOf("Shared.cs"))).Should().NotContain("First").And.NotContain("Second");
+            (await TestSolution.TextOfAsync(released.Solution, test.IdOf("Lonely.cs"))).Should().NotContain("class Only");
+            (await TestSolution.TextOfAsync(released.Solution, test.IdOf("User.cs"))).Should().NotContain("using Lonely").And.Contain("class User");
+            (await ErrorsAsync(released.Solution)).Should().BeEmpty();
         }
 
         [Fact]

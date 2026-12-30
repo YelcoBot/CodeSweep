@@ -13,7 +13,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         Member,
         Type,
         DeadCode,
-        Namespace
+        Namespace,
+
+        /// <summary>A using / Imports directive that only kept alive a namespace whose last types go in the same cycle.</summary>
+        Import
     }
 
     internal enum RemovalAction
@@ -47,7 +50,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         }
 
         /// <summary>The removal key: what the compile check blocks or undoes.</summary>
-        public string Key { get; }
+        public string Key { get; set; }
 
         /// <summary>The element this removal takes out (the key itself unless the element goes in a group).</summary>
         public string ElementKey

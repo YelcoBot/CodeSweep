@@ -18,6 +18,7 @@
   - The whole group stays if any of its members is protected (attribute, name in markup or in a string…), is in a file that is not selected or has compile errors, or has an access level that is not checked.
   - Groups that start in .NET or in a library are never touched: `ToString`, `IDisposable.Dispose`, overrides of `Page` or `Exception` members.
   - Methods follow *Remove unused methods*; properties, indexers and events follow *Remove unused members*. Fields and constants do not change.
+- **A leftover `using` / `Imports` no longer keeps the last type of a namespace.** If the last type of a namespace is unused and the only files that import that namespace are selected files that no longer use anything from it, the type goes and those `using` / `Imports` go with it, in the same cycle. Imports in files that are not selected, aliases, `global using` and VB project imports still keep the type.
 
 ## 1.15.0
 
