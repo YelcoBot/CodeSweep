@@ -661,7 +661,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                             RemovedMethods++;
                             break;
                         case RemovalKind.Member:
-                            RemovedMembers += Math.Max(1, removal.Names.Count);
+                            RemovedMembers += removal.MemberCount ?? Math.Max(1, removal.Names.Count);
                             break;
                         case RemovalKind.Type:
                             RemovedTypes++;

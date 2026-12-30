@@ -343,7 +343,8 @@ public sealed class Sample : Base, IWork, IDisposable
     private IEnumerator GetEnumerator() { return null; }
 }", LanguageNames.CSharp, new SweepOptions { EnableUnusedCode = true, EnableRemoveUnusedMethods = true, UnusedMethodsIncludePublic = true, UnusedMethodsIncludeProtected = true });
 
-            result.Should().Contain("void Work()").And.Contain("void Hook()").And.Contain("Dispose()").And.Contain("Main()").And.Contain("GetEnumerator()");
+            result.Should().Contain("Dispose()").And.Contain("Main()").And.Contain("GetEnumerator()");
+            result.Should().NotContain("Work()").And.NotContain("Hook()").And.NotContain("Virt()");
         }
 
         [Fact]

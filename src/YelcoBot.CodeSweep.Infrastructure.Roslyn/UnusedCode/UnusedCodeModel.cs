@@ -69,6 +69,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         /// <summary>Names a compile error would mention if this removal broke something.</summary>
         public IReadOnlyCollection<string> Names { get; }
 
+        /// <summary>Members counted by this removal; null means one per name (a multi-variable declaration counts each variable).</summary>
+        public int? MemberCount { get; set; }
+
         /// <summary>Types only: full name of the containing namespace (null for the global namespace or a nested type).</summary>
         public string? Namespace { get; set; }
 
@@ -99,7 +102,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             TargetPaths = targetPaths;
             BlockedKeys = blockedKeys;
             TypeGroups = new TypeGroups(this);
+            MemberGroups = new MemberGroups(this);
         }
+
+        /// <summary>Which inherited members go, decided once per group of overrides and implementations in this cycle.</summary>
+        public MemberGroups MemberGroups { get; }
 
         /// <summary>Which types go, decided once per hierarchy in this cycle.</summary>
         public TypeGroups TypeGroups { get; }

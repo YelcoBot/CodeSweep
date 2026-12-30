@@ -10,6 +10,15 @@
   - If the removal breaks the build, the whole group is undone.
   - *Protect types that inherit or implement an interface* still keeps every child while it is on. No new options.
 
+### Changed
+
+- **Unused inherited members are now removed, as a whole group.** `override`, `abstract` and `virtual` methods, properties, indexers and events (`Overrides`, `MustOverride`, `Overridable` in VB), interface members and their implementations used to be kept always. Now the member, all its overrides and all its implementations, at every level and in every project, go together in one cycle when none of them is used.
+  - Interface implementations count in every form: implicit, explicit, VB `Implements` with another name or with several interfaces, and a base-class member that implements the interface of a derived class.
+  - A call through the parent or the interface (`x.Clear()` with `x As ClaseA`) keeps the whole group. A `MyBase.Clear()` inside an override of the group does not count.
+  - The whole group stays if any of its members is protected (attribute, name in markup or in a string…), is in a file that is not selected or has compile errors, or has an access level that is not checked.
+  - Groups that start in .NET or in a library are never touched: `ToString`, `IDisposable.Dispose`, overrides of `Page` or `Exception` members.
+  - Methods follow *Remove unused methods*; properties, indexers and events follow *Remove unused members*. Fields and constants do not change.
+
 ## 1.15.0
 
 ### Changed
