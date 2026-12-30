@@ -45,15 +45,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
         public async Task Type_IsKeptOnlyWhenNamedInItsScope(string language, Place place, bool kept)
         {
             using Modules modules = new Modules(language);
-            modules.Entidades = Code.Class(language, "A.Entidades", "Auditoria", string.Empty);
-            modules.Write(place, "Auditoria");
+            modules.Entidades = Code.Class(language, "A.Entidades", "Widget", string.Empty);
+            modules.Write(place, "Widget");
 
             string result = await modules.CleanEntidadesAsync(Options());
 
             if (kept)
-                result.Should().Contain("Auditoria");
+                result.Should().Contain("Widget");
             else
-                result.Should().NotContain("Auditoria");
+                result.Should().NotContain("Widget");
         }
 
         [Theory]
@@ -89,15 +89,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
         public async Task FullNameInAnotherModule_KeepsTheType(string language, string where)
         {
             using Modules modules = new Modules(language);
-            modules.Entidades = Code.Class(language, "A.Entidades", "Auditoria", string.Empty);
+            modules.Entidades = Code.Class(language, "A.Entidades", "Widget", string.Empty);
             if (where == "config")
-                modules.WriteFile("B.Web", "web.config", "<add type=\"A.Entidades.Auditoria, A.Entidades\" />");
+                modules.WriteFile("B.Web", "web.config", "<add type=\"A.Entidades.Widget, A.Entidades\" />");
             else
-                modules.BWeb = Code.StringHolder(language, "B.Web", "A.Entidades.Auditoria");
+                modules.BWeb = Code.StringHolder(language, "B.Web", "A.Entidades.Widget");
 
             string result = await modules.CleanEntidadesAsync(Options());
 
-            result.Should().Contain("Auditoria");
+            result.Should().Contain("Widget");
         }
 
         [Fact]
@@ -134,17 +134,17 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
         public async Task DllReferenceByPath_CountsAsDependency(string language, bool referenceTheDll)
         {
             using Modules modules = new Modules(language);
-            modules.Entidades = Code.Class(language, "A.Entidades", "Auditoria", string.Empty) + "\n" + Code.Class(language, "A.Entidades", "Otra", string.Empty);
+            modules.Entidades = Code.Class(language, "A.Entidades", "Widget", string.Empty) + "\n" + Code.Class(language, "A.Entidades", "Otra", string.Empty);
             modules.AWebReferencesNegocio = false;
-            modules.AWeb = Code.StringHolder(language, "A.Web", "Auditoria");
+            modules.AWeb = Code.StringHolder(language, "A.Web", "Widget");
             modules.ReferenceEntidadesDll = referenceTheDll;
 
             string result = await modules.CleanEntidadesAsync(Options());
 
             if (referenceTheDll)
-                result.Should().Contain("Auditoria");
+                result.Should().Contain("Widget");
             else
-                result.Should().NotContain("Auditoria");
+                result.Should().NotContain("Widget");
         }
 
         [Theory]
@@ -155,11 +155,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
         public async Task GenericArgument_ProtectsDataTypePropertiesOnlyInScope(string language, string project, bool kept)
         {
             using Modules modules = new Modules(language);
-            modules.Entidades = Code.Class(language, "A.Entidades", "Auditoria", Code.UsedMethodAndUsuario(language))
-                + "\n" + Code.Caller(language, "A.Entidades", "new Auditoria().Registrar()", "Registro");
-            string list = Code.ListOf(language, project == "B.Web" ? "Auditoria" : "A.Entidades.Auditoria");
+            modules.Entidades = Code.Class(language, "A.Entidades", "Widget", Code.UsedMethodAndUsuario(language))
+                + "\n" + Code.Caller(language, "A.Entidades", "new Widget().Registrar()", "Registro");
+            string list = Code.ListOf(language, project == "B.Web" ? "Widget" : "A.Entidades.Widget");
             if (project == "B.Web")
-                modules.BWeb = Code.Class(language, "B.Web", "Auditoria", string.Empty) + "\n" + Code.Caller(language, "B.Web", list);
+                modules.BWeb = Code.Class(language, "B.Web", "Widget", string.Empty) + "\n" + Code.Caller(language, "B.Web", list);
             else
                 modules.Negocio = Code.Caller(language, "A.Negocio", list);
 
@@ -180,8 +180,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
         public async Task InactiveIfCode_ProtectsOnlyInScope(string language, string project, bool kept)
         {
             using Modules modules = new Modules(language);
-            modules.Entidades = Code.Class(language, "A.Entidades", "Auditoria", string.Empty);
-            string code = Code.DisabledCode(language, project, "Auditoria");
+            modules.Entidades = Code.Class(language, "A.Entidades", "Widget", string.Empty);
+            string code = Code.DisabledCode(language, project, "Widget");
             if (project == "B.Web")
                 modules.BWeb = code;
             else
@@ -190,9 +190,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
             string result = await modules.CleanEntidadesAsync(Options());
 
             if (kept)
-                result.Should().Contain("Auditoria");
+                result.Should().Contain("Widget");
             else
-                result.Should().NotContain("Auditoria");
+                result.Should().NotContain("Widget");
         }
 
         [Theory]
@@ -203,8 +203,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
         public async Task Cref_ProtectsOnlyInScope(string language, string project, bool kept)
         {
             using Modules modules = new Modules(language);
-            modules.Entidades = Code.Class(language, "A.Entidades", "Auditoria", string.Empty);
-            string code = Code.Cref(language, project, "Auditoria");
+            modules.Entidades = Code.Class(language, "A.Entidades", "Widget", string.Empty);
+            string code = Code.Cref(language, project, "Widget");
             if (project == "B.Web")
                 modules.BWeb = code;
             else
@@ -213,9 +213,9 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
             string result = await modules.CleanEntidadesAsync(Options());
 
             if (kept)
-                result.Should().Contain("Auditoria");
+                result.Should().Contain("Widget");
             else
-                result.Should().NotContain("Auditoria");
+                result.Should().NotContain("Widget");
         }
 
         [Fact]

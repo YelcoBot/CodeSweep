@@ -19,12 +19,12 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.Tests.UnusedCode
     {
         private const string Folder = @"C:\CodeSweepTests\App";
 
-        private const string RNCargo = @"Namespace General
+        private const string ClaseA = @"Namespace General
     ''' <summary>
-    ''' Cargo
+    ''' Ejemplo
     ''' </summary>
     ''' <remarks></remarks>
-    Public Class RNCargo
+    Public Class ClaseA
     End Class
 End Namespace
 ";
@@ -68,31 +68,31 @@ End Namespace
         }
 
         [Fact]
-        public async Task RNCargo_RemovesTheClass_ThenTheNamespace_AndListsTheFile()
+        public async Task ClaseA_RemovesTheClass_ThenTheNamespace_AndListsTheFile()
         {
-            using TestSolution test = Create(LanguageNames.VisualBasic, ("RNCargo.vb", RNCargo));
+            using TestSolution test = Create(LanguageNames.VisualBasic, ("ClaseA.vb", ClaseA));
 
             UnusedCodeResult result = await RemoveAsync(test, PublicTypes());
 
-            (await TextAsync(result, test, "RNCargo.vb")).Trim().Should().BeEmpty();
+            (await TextAsync(result, test, "ClaseA.vb")).Trim().Should().BeEmpty();
             result.RemovedTypes.Should().Be(1);
             result.RemovedNamespaces.Should().Be(1);
-            result.FilesWithoutTypes.Should().Equal(test.PathOf("RNCargo.vb"));
-            result.EmptyFiles.Should().Equal(test.PathOf("RNCargo.vb"));
+            result.FilesWithoutTypes.Should().Equal(test.PathOf("ClaseA.vb"));
+            result.EmptyFiles.Should().Equal(test.PathOf("ClaseA.vb"));
             (await ErrorsAsync(result.Solution)).Should().BeEmpty();
         }
 
         [Fact]
-        public async Task RNCargo_WithBothOptionsOff_LeavesTheEmptyNamespace_AsBefore()
+        public async Task ClaseA_WithBothOptionsOff_LeavesTheEmptyNamespace_AsBefore()
         {
-            using TestSolution test = Create(LanguageNames.VisualBasic, ("RNCargo.vb", RNCargo));
+            using TestSolution test = Create(LanguageNames.VisualBasic, ("ClaseA.vb", ClaseA));
 
             UnusedCodeResult result = await RemoveAsync(test, PublicTypes(namespaces: false, files: false));
 
-            (await TextAsync(result, test, "RNCargo.vb")).Should().Be("Namespace General\nEnd Namespace\n");
+            (await TextAsync(result, test, "ClaseA.vb")).Should().Be("Namespace General\nEnd Namespace\n");
             result.RemovedNamespaces.Should().Be(0);
             result.EmptyFiles.Should().BeEmpty();
-            result.FilesWithoutTypes.Should().Equal(test.PathOf("RNCargo.vb"));
+            result.FilesWithoutTypes.Should().Equal(test.PathOf("ClaseA.vb"));
         }
 
         [Fact]
@@ -381,13 +381,13 @@ End Namespace
         [Fact]
         public async Task SecondRun_ChangesNothingElse()
         {
-            using TestSolution test = Create(LanguageNames.VisualBasic, ("RNCargo.vb", RNCargo), ("Other.vb", "Namespace B\nEnd Namespace\n"));
+            using TestSolution test = Create(LanguageNames.VisualBasic, ("ClaseA.vb", ClaseA), ("Other.vb", "Namespace B\nEnd Namespace\n"));
 
             UnusedCodeResult first = await RemoveAsync(test, PublicTypes());
             test.Workspace.TryApplyChanges(first.Solution).Should().BeTrue();
             UnusedCodeResult second = await RemoveAsync(test, PublicTypes());
 
-            (await TextAsync(second, test, "RNCargo.vb")).Should().Be(await TextAsync(first, test, "RNCargo.vb"));
+            (await TextAsync(second, test, "ClaseA.vb")).Should().Be(await TextAsync(first, test, "ClaseA.vb"));
             (await TextAsync(second, test, "Other.vb")).Should().Be(await TextAsync(first, test, "Other.vb"));
             second.RemovedTypes.Should().Be(0);
             second.RemovedNamespaces.Should().Be(0);
