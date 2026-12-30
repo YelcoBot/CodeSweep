@@ -63,7 +63,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(false)]
         public bool RemoveUnusedMembers { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references, with all their content. Always keeps types with Main or named in a cref or #if. The markup, framework, attribute, string and inheritance protections also apply to types while they are on. A partial type goes only when all its parts are in the selected files. Empty files are deleted only with \"Delete empty files\", after you confirm.")]
+        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references, with all their content. A use counts only for the type it binds to; the types of one hierarchy that are only used among themselves go together, and a child that stays keeps its parent. Always keeps types with Main or named in a cref or #if. The markup, framework, attribute, string and inheritance protections also apply to types while they are on. A partial type goes only when all its parts are in the selected files. Empty files are deleted only with \"Delete empty files\", after you confirm.")]
         [DefaultValue(false)]
         public bool RemoveUnusedTypes { get; set; } = false;
 

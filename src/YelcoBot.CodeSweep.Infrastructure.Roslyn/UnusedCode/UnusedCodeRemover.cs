@@ -289,7 +289,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
             foreach (IGrouping<string, Removal> group in removals.Where(r => r.Kind == RemovalKind.Type && r.Namespace != null).GroupBy(r => r.Namespace!, StringComparer.OrdinalIgnoreCase))
             {
-                int removedTypes = group.Select(r => r.Key).Distinct().Count();
+                int removedTypes = group.Select(r => r.ElementKey).Distinct().Count();
                 if (removedTypes >= group.First().NamespaceMemberCount && names.ImportedNamespaces.Contains(group.Key))
                 {
                     keptKeys.UnionWith(group.Select(r => r.Key));
@@ -328,6 +328,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 }
 
                 blockedKeys.UnionWith(culprits);
+                blockedKeys.UnionWith(removals.Where(r => culprits.Contains(r.Key)).Select(r => r.ElementKey));
                 result.UndoneRemovals += culprits.Count;
                 removals = removals.Where(r => !culprits.Contains(r.Key)).ToList();
             }
@@ -649,10 +650,10 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
             public List<string> EmptyFiles { get; } = new List<string>();
 
-            /// <summary>A partial type has one removal per part with the same key: it counts once.</summary>
+            /// <summary>A partial type has one removal per part with the same element key: it counts once.</summary>
             public void Count(IEnumerable<Removal> applied)
             {
-                foreach (Removal removal in applied.Where(r => _counted.Add(r.Kind == RemovalKind.Type ? r.Key : r.Key + "@" + r.Location)))
+                foreach (Removal removal in applied.Where(r => _counted.Add(r.Kind == RemovalKind.Type ? r.ElementKey : r.ElementKey + "@" + r.Location)))
                 {
                     switch (removal.Kind)
                     {

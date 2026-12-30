@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.16.0
+
+### Fixed
+
+- **Unused types of one hierarchy are now removed together.** Under *Unused code (C# and VB)*, two children of the same parent that override the same member kept each other: the search for one returned the uses of the other. A parent that called its own abstract member in its constructor also kept all its children.
+  - A use now counts only for the type it binds to. Calling `Valor` of `ClaseC` is not a use of `ClaseB`, and `x.Clear()` with `x As ClaseA` is a use of `ClaseA` only.
+  - The types joined by `Inherits` / `Implements`, at every level, are evaluated together. If nothing uses them, the parent (or the interface) and all its children go in the same cycle. If only one child is used, it and its parent stay and the other children go. If only the parent is used, the children nobody names go.
+  - If the removal breaks the build, the whole group is undone.
+  - *Protect types that inherit or implement an interface* still keeps every child while it is on. No new options.
+
 ## 1.15.0
 
 ### Changed
