@@ -168,13 +168,23 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
             private static Removal Combine(SyntaxNode declaration, List<Removal> parts)
             {
-                return new Removal(string.Join("+", parts.Select(r => r.Key)), RemovalKind.Member, declaration, parts.SelectMany(r => r.Names).ToList());
+                return new Removal(string.Join("+", parts.Select(r => r.Key)), RemovalKind.Member, declaration, parts.SelectMany(r => r.Names).ToList())
+                {
+                    ElementKey = string.Join("+", parts.Select(r => r.ElementKey)),
+                    MemberCount = parts.Count == 1 ? parts[0].MemberCount : null
+                };
             }
 
             private async Task<Removal?> FindAsync(SyntaxNode declaration, SyntaxNode symbolNode, SyntaxNode? initializer, bool initializerRunsCode)
             {
                 ISymbol? member = _model.GetDeclaredSymbol(symbolNode, _cancellationToken);
-                if (member == null || !UnusedMemberPolicy.IsRemovableKind(member))
+                if (member == null)
+                    return null;
+
+                if (MemberGroups.IsInheritanceMember(member))
+                    return await FindGroupRemovalAsync(member, declaration).ConfigureAwait(false);
+
+                if (!UnusedMemberPolicy.IsRemovableKind(member))
                     return null;
 
                 Accessibility accessibility = UnusedCodePolicy.GetEffectiveAccessibility(member);
@@ -194,7 +204,21 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 if (await ReferenceSearch.IsReferencedOutsideAsync(member, new[] { declaration }, _context.Solution, _cancellationToken).ConfigureAwait(false))
                     return null;
 
+                if (await _context.MemberGroups.ImplementsThroughDerivedAsync(member, _cancellationToken).ConfigureAwait(false))
+                    return await FindGroupRemovalAsync(member, declaration).ConfigureAwait(false);
+
                 return new Removal(key, RemovalKind.Member, declaration, new[] { member.Name });
+            }
+
+            /// <summary>A property, indexer or event of an override / implementation group: it goes only with the whole group.</summary>
+            private async Task<Removal?> FindGroupRemovalAsync(ISymbol member, SyntaxNode declaration)
+            {
+                string? groupKey = await _context.MemberGroups.FindRemovalKeyAsync(member, _cancellationToken).ConfigureAwait(false);
+                if (groupKey == null)
+                    return null;
+
+                IReadOnlyCollection<string> names = await _context.MemberGroups.NamesOfAsync(member, _cancellationToken).ConfigureAwait(false);
+                return new Removal(groupKey, RemovalKind.Member, declaration, names) { ElementKey = ReferenceSearch.KeyOf(RemovalKind.Member, member, declaration), MemberCount = 1 };
             }
         }
     }

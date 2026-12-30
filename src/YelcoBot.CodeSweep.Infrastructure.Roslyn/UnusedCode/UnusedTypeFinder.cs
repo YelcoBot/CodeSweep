@@ -6,11 +6,12 @@ using VBSyntax = Microsoft.CodeAnalysis.VisualBasic.Syntax;
 namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 {
     /// <summary>
-    /// Types that nothing outside them references (see <see cref="UnusedTypePolicy"/>). References from inside the
-    /// type itself (all its parts, nested types included) do not count. Before removing a type every member is checked
-    /// too: extension methods, "using static" and VB modules are used without naming the type, so a member used from
-    /// outside keeps the type. A partial type is evaluated once, from the file of its first part, and goes only when
-    /// all its parts are in the selected files, none has compile errors and all of them are in the same projects.
+    /// Types that nothing outside them references (see <see cref="UnusedTypePolicy"/>), decided hierarchy by hierarchy
+    /// (<see cref="TypeGroups"/>). References from inside the type itself (all its parts, nested types included) do not
+    /// count, and a reference counts only for the type it binds to. Every member is checked too: extension methods,
+    /// "using static" and VB modules are used without naming the type, so a member used from outside keeps the type.
+    /// A partial type is evaluated once, from the file of its first part, and goes only when all its parts are in the
+    /// selected files, none has compile errors and all of them are in the same projects.
     /// </summary>
     internal sealed class UnusedTypeFinder : IUnusedCodeFinder
     {
@@ -18,7 +19,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 
         public async Task<IReadOnlyList<Removal>> FindAsync(Document document, SemanticModel model, SyntaxNode root, CycleContext context, CancellationToken cancellationToken)
         {
-            bool hasExternalFriends = UnusedCodePolicy.HasExternalFriends(model.Compilation.Assembly, context.Solution);
             List<Removal> removals = new List<Removal>();
 
             foreach (SyntaxNode node in root.DescendantNodes())
@@ -38,22 +38,11 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 if (parts.Count == 0 || parts[0].SyntaxTree != node.SyntaxTree || parts[0].Span != node.Span)
                     continue;
 
-                if (!UnusedCodePolicy.IsAccessibilityIncluded(UnusedCodePolicy.GetEffectiveAccessibility(type), context.Options, hasExternalFriends))
-                    continue;
-
-                if (UnusedTypePolicy.IsProtected(type, context.Options, context.Names))
+                string? groupKey = await context.TypeGroups.FindRemovalKeyAsync(type, cancellationToken).ConfigureAwait(false);
+                if (groupKey == null)
                     continue;
 
                 string key = ReferenceSearch.KeyOf(RemovalKind.Type, type, node);
-                if (context.BlockedKeys.Contains(key))
-                    continue;
-
-                if (!await ArePartsRemovableAsync(parts, document, context, cancellationToken).ConfigureAwait(false))
-                    continue;
-
-                if (await IsUsedAsync(type, parts, context.Solution, cancellationToken).ConfigureAwait(false))
-                    continue;
-
                 List<string> names = UnusedTypePolicy.AllTypes(type)
                     .SelectMany(t => t.GetMembers().Where(m => !m.IsImplicitlyDeclared).Select(m => m.Name).Prepend(t.Name))
                     .Distinct(StringComparer.Ordinal)
@@ -62,7 +51,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 (string? ns, int namespaceMembers) = GetNamespace(type, model.Compilation);
                 foreach (SyntaxNode part in parts)
                 {
-                    removals.Add(new Removal(key, RemovalKind.Type, part, names) { Namespace = ns, NamespaceMemberCount = namespaceMembers });
+                    removals.Add(new Removal(groupKey, RemovalKind.Type, part, names) { ElementKey = key, Namespace = ns, NamespaceMemberCount = namespaceMembers });
                 }
             }
 
@@ -70,7 +59,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         }
 
         /// <summary>The declaration node of every part, ordered by file and position (the first one owns the decision).</summary>
-        private static List<SyntaxNode> GetPartNodes(INamedTypeSymbol type, CancellationToken cancellationToken)
+        public static List<SyntaxNode> GetPartNodes(INamedTypeSymbol type, CancellationToken cancellationToken)
         {
             return type.DeclaringSyntaxReferences
                 .Select(r => r.GetSyntax(cancellationToken))
@@ -86,7 +75,8 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 .ToList();
         }
 
-        private static async Task<bool> ArePartsRemovableAsync(List<SyntaxNode> parts, Document home, CycleContext context, CancellationToken cancellationToken)
+        /// <summary>Every part is in the selected files, without compile errors and in the same projects as the first one.</summary>
+        public static async Task<bool> ArePartsRemovableAsync(List<SyntaxNode> parts, Document home, CycleContext context, CancellationToken cancellationToken)
         {
             HashSet<ProjectId> homeProjects = GetProjects(home);
 
@@ -117,27 +107,6 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             HashSet<ProjectId> projects = new HashSet<ProjectId>(document.GetLinkedDocumentIds().Select(id => id.ProjectId));
             projects.Add(document.Project.Id);
             return projects;
-        }
-
-        /// <summary>The type, a nested type or any member is referenced from outside the type's declarations.</summary>
-        private static async Task<bool> IsUsedAsync(INamedTypeSymbol type, List<SyntaxNode> parts, Solution solution, CancellationToken cancellationToken)
-        {
-            foreach (INamedTypeSymbol current in UnusedTypePolicy.AllTypes(type))
-            {
-                if (await ReferenceSearch.IsReferencedOutsideAsync(current, parts, solution, cancellationToken).ConfigureAwait(false))
-                    return true;
-
-                foreach (ISymbol member in current.GetMembers())
-                {
-                    if (member.IsImplicitlyDeclared || member is INamedTypeSymbol)
-                        continue;
-
-                    if (await ReferenceSearch.IsReferencedOutsideAsync(member, parts, solution, cancellationToken).ConfigureAwait(false))
-                        return true;
-                }
-            }
-
-            return false;
         }
 
         private static (string? Namespace, int Members) GetNamespace(INamedTypeSymbol type, Compilation compilation)

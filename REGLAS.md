@@ -51,11 +51,43 @@ Es un **paso global** que corre antes que el resto de la limpieza, sobre todos l
 3. **Verificación:** compila en memoria los proyectos cambiados y los que dependen de ellos (también los archivos no seleccionados) y compara los errores con los de antes. Si aparece un error nuevo, deshace las eliminaciones que lo causan y las marca como no borrables en esta ejecución; si no se puede saber cuál fue, descarta el ciclo entero y termina la fase. Nunca se aplica a VS un resultado con errores nuevos.
 4. Vuelve a buscar sobre esa solución nueva, y así hasta que un ciclo no quite nada.
 
-Así una cadena repartida en varios archivos (una clase que solo usa un método, que solo usa un campo, en archivos distintos) sale **en una sola ejecución**, aunque cada elemento se libere en un ciclo distinto. Solo se tocan los archivos seleccionados: lo que se queda sin uso en un archivo no seleccionado sigue ahí hasta que se limpie ese archivo. Un archivo que está en varios proyectos o *target frameworks* pierde algo solo si no se usa en ninguno. No quita elementos que solo se usan entre sí. Se conservan la sangría, los comentarios de lo que queda, los `#region` / `#if` balanceados (un bloque `#if` inactivo pegado a lo que se quita se queda, y no se quita nada que esté dentro de un `#if` … `#endif`, porque depende de la configuración de compilación), la codificación y los saltos de línea.
+Así una cadena repartida en varios archivos (una clase que solo usa un método, que solo usa un campo, en archivos distintos) sale **en una sola ejecución**, aunque cada elemento se libere en un ciclo distinto. Solo se tocan los archivos seleccionados: lo que se queda sin uso en un archivo no seleccionado sigue ahí hasta que se limpie ese archivo. Un archivo que está en varios proyectos o *target frameworks* pierde algo solo si no se usa en ninguno. No quita elementos que solo se usan entre sí, salvo los tipos de una misma jerarquía (ver *Jerarquías*). Se conservan la sangría, los comentarios de lo que queda, los `#region` / `#if` balanceados (un bloque `#if` inactivo pegado a lo que se quita se queda, y no se quita nada que esté dentro de un `#if` … `#endif`, porque depende de la configuración de compilación), la codificación y los saltos de línea.
 
 **Miembros:** una asignación, un inicializador de objeto o `nameof` cuentan como uso. En `int a, b, c;` solo se quita la variable sin usar. No se quitan campos cuyo inicializador ejecuta código (llamadas, `new`, `await`, `As New`), ni campos, auto-propiedades o eventos de structs o tipos con `[StructLayout]`, ni propiedades de tipos de datos (records, tipos con atributos de serialización o EF, `T` de un `DbSet<T>` o de cualquier genérico, `INotifyPropertyChanged`, `DbContext`, DTOs con solo propiedades, tipos nombrados en markup o `.config` / `.json` / `.resx` / `.settings`).
 
-**Tipos:** las referencias dentro del propio tipo no cuentan, pero sí las de sus miembros desde fuera (métodos de extensión, `using static`, módulos de VB) y las de un `cref`. Un tipo `partial` se quita solo si **todas** sus partes están en los archivos seleccionados y ninguna es código generado. Si era el único tipo de su namespace y algún archivo importa ese namespace, se conserva. Un tipo sin uso desde fuera se quita **completo**, con todo su contenido (constructores, propiedades y tipos anidados), salvo que lo cubra una protección **activa** de la tabla de abajo; que sus miembros se usen dentro del propio tipo no cuenta. Siempre se conservan, sin casilla: los tipos con `Main` (o con un tipo anidado que lo tenga) y los nombrados en un `cref` o en código de un `#if` inactivo. Los archivos que quedan sin tipos se listan en el resumen; el namespace vacío y el archivo se tratan en A.3.
+**Tipos:** las referencias dentro del propio tipo no cuentan, pero sí las de sus miembros desde fuera (métodos de extensión, `using static`, módulos de VB) y las de un `cref`. Un tipo `partial` se quita solo si **todas** sus partes están en los archivos seleccionados y ninguna es código generado. Si era el último tipo de su namespace y algún archivo importa ese namespace, se conserva, salvo que todos esos `using` / `Imports` estén en archivos seleccionados y ya no usen nada del namespace (lo que los usaba se quita en el mismo ciclo): entonces el `using` / `Imports` se quita junto con el tipo, y la verificación los conserva o los deshace juntos. Lo retienen siempre un `using` / `Imports` de un archivo no seleccionado, con alias, `global using`, dentro de un `#if` y las importaciones del proyecto de VB. Un tipo sin uso desde fuera se quita **completo**, con todo su contenido (constructores, propiedades y tipos anidados), salvo que lo cubra una protección **activa** de la tabla de abajo; que sus miembros se usen dentro del propio tipo no cuenta. Siempre se conservan, sin casilla: los tipos con `Main` (o con un tipo anidado que lo tenga) y los nombrados en un `cref` o en código de un `#if` inactivo. Los archivos que quedan sin tipos se listan en el resumen; el namespace vacío y el archivo se tratan en A.3.
+
+**Miembros heredados.** Los métodos, propiedades, indexadores y eventos `abstract` / `virtual` / `override` (`MustOverride` / `Overridable` / `Overrides`), los miembros de interfaz y sus implementaciones (implícitas, explícitas, `Implements` de VB con otro nombre o con varias interfaces, y el miembro de una clase base que implementa la interfaz de una derivada) se evalúan en **grupo**: el miembro con todas sus sobrescrituras e implementaciones, en todos los niveles y en todos los proyectos. El grupo se quita **completo y a la vez** solo si todos sus miembros cumplen:
+
+1. Están declarados en la solución. Si el grupo empieza en .NET o en una librería (`ToString`, `IDisposable.Dispose`, un `Overrides` de `Page` o de `Exception`), no se toca.
+2. Están en los archivos seleccionados, sin errores de compilación y en un nivel de acceso marcado (una implementación privada de interfaz cuenta con el nivel del miembro de la interfaz).
+3. Ninguno está protegido: si una protección cubre a uno (atributo, nombre en markup o en un string, tipo de datos…), se quedan todos.
+4. Nadie los usa fuera de las declaraciones del grupo. Una llamada a través del padre o de la interfaz (`x.Clear()` con `x As ClaseA`) conserva el grupo entero; un `MyBase.Clear()` dentro de un `Overrides` del grupo no cuenta.
+5. Ninguno está en un `struct`, es `extern` / `partial`, `Main`, método de patrón, `WithEvents`, propiedad `Default` de VB o tiene un inicializador que ejecuta código.
+
+Si uno no cumple, no se quita ninguno: quitar solo algunos rompería la compilación o cambiaría qué método se ejecuta. Los métodos dependen de *Quitar métodos sin usar*; las propiedades, indexadores y eventos, de *Quitar miembros sin usar*. Los campos y constantes no forman grupos. Todo el grupo comparte la clave de borrado: si la verificación encuentra un error nuevo causado por él, se deshace entero.
+
+```vb
+Public MustInherit Class ClaseA
+    MustOverride Sub Clear()      ' nadie llama a Clear(): se va este,
+End Class
+
+Public Class ClaseB
+    Inherits ClaseA
+    Public Overrides Sub Clear()  ' este
+    End Sub
+End Class                         ' y el de ClaseC, en el mismo ciclo
+```
+
+**Jerarquías de tipos.** Un uso cuenta solo para el tipo al que se enlaza de verdad (se mira con el modelo semántico): llamar a `Valor` de `ClaseC` no es un uso de `ClaseB`, aunque las dos sobrescriban el `Valor` de su padre, y `x.Clear()` con `x As ClaseA` es un uso de `ClaseA`, no de sus hijas. Si no se puede saber a qué se enlaza, cuenta como uso. Los tipos unidos por `Inherits` / `Implements` (`:` en C#), en todos sus niveles, se evalúan juntos: se parte de los que se podrían quitar (nivel de acceso, protecciones, archivos seleccionados sin errores), se sacan los que se usan desde fuera de ese conjunto y se repite hasta que no cambie (una hija que se queda usa a su padre, así que el padre también se queda). Lo que queda se quita junto, en el mismo ciclo, y la verificación de compilación lo deshace entero si hace falta. No aplica a clases sin relación de herencia que solo se usan entre sí. Con *Proteger tipos que heredan o implementan una interfaz* marcada, las hijas no se quitan.
+
+```text
+ClaseA (MustInherit)          Nadie usa nada        -> se van las cinco
+├─ ClaseB                     Solo se usa ClaseD    -> quedan ClaseD, ClaseB y ClaseA; se van ClaseC y ClaseE
+│   └─ ClaseD                 Solo se usa ClaseA    -> queda ClaseA; se van las hijas y las nietas
+└─ ClaseC
+    └─ ClaseE
+```
 
 **Niveles de acceso** (una casilla por nivel, compartidos por métodos, miembros y tipos; habilitados por el check principal). Cuenta el acceso **efectivo**: un método `public` dentro de una clase anidada `private` es `private`, y `protected` en una clase `sealed` / `NotInheritable` es `private`.
 
@@ -98,7 +130,7 @@ Clase Widget en ModuloA.Entidades
 | Nombres usados en strings | Métodos, miembros y tipos | Nombres en un string de C# / VB de su alcance. Reflexión (`GetMethod("Nombre")`), `Invoke("Nombre")`, `SelectMethod = "Nombre"`, `Type.GetType("App.Nombre")`. |
 | Tipos que heredan o implementan una interfaz | Solo tipos | Tipos con clase base o interfaces en su declaración (se pueden crear por reflexión, DI o plugins). Los enums no cuentan. |
 
-**Nunca se quitan** (sin casilla, porque romperían la compilación o el contrato del tipo): `override`, `abstract`, `virtual` / `Overridable`, `extern` / `Declare`, `partial`, implementaciones de interfaz (también las explícitas y `Implements`), `Main`, constructores (también `private` y `static`), operadores, conversiones, finalizadores, métodos de patrón (`GetEnumerator`, `Dispose`, `Deconstruct`, `GetAwaiter`, `Add`, `Select`, `Where`…), valores de un enum (el enum entero sí, si nadie lo usa), parámetros (también los posicionales de un record y sus propiedades), campos `WithEvents` y propiedades `Default` de VB, y nombres que aparecen en código `#if` inactivo o en un `cref`. Tampoco se quita el tipo que contiene `Main`, `Startup`, controllers, hubs, páginas, componentes, clases de pruebas ni tipos nombrados en markup, strings, atributos o `#if`.
+**Nunca se quitan** (sin casilla, porque romperían la compilación o el contrato del tipo): `extern` / `Declare`, `partial`, `Main`, constructores (también `private` y `static`), operadores, conversiones, finalizadores, métodos de patrón (`GetEnumerator`, `Dispose`, `Deconstruct`, `GetAwaiter`, `Add`, `Select`, `Where`…), valores de un enum (el enum entero sí, si nadie lo usa), parámetros (también los posicionales de un record y sus propiedades), campos `WithEvents` y propiedades `Default` de VB, y nombres que aparecen en código `#if` inactivo o en un `cref`. Tampoco se quita el tipo que contiene `Main`, `Startup`, controllers, hubs, páginas, componentes, clases de pruebas ni tipos nombrados en markup, strings, atributos o `#if`.
 
 Antes:
 ```csharp

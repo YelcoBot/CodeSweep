@@ -7,11 +7,12 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
 {
     /// <summary>
     /// Decides which fields, constants, properties, indexers and events may be removed when nothing references them.
-    /// Fixed exclusions: enum values, record parameters and their properties, backing fields, override / abstract /
-    /// virtual / extern / partial members, interface implementations, VB WithEvents variables and Default properties,
+    /// Fixed exclusions: enum values, record parameters and their properties, backing fields, extern / partial members,
+    /// VB WithEvents variables and Default properties,
     /// fields of structs and StructLayout types (also auto-properties and field-like events there), fields and
     /// properties of data types (<see cref="UnusedCodePolicy.IsDataType"/>), names in inactive #if code or in a cref.
-    /// Names count only in the projects that can use the member (<see cref="NameLookup"/>).
+    /// Override, abstract and virtual members, interface members and implementations are not removed one by one: they go
+    /// with their group (<see cref="MemberGroups"/>). Names count only in the projects that can use the member (<see cref="NameLookup"/>).
     /// </summary>
     internal static class UnusedMemberPolicy
     {
@@ -93,7 +94,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
         }
 
         /// <summary>A field, an auto-property (it has a backing field) or a field-like event.</summary>
-        private static bool StoresData(ISymbol member)
+        public static bool StoresData(ISymbol member)
         {
             if (member is IFieldSymbol)
                 return true;
@@ -101,7 +102,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
             return member.ContainingType.GetMembers().OfType<IFieldSymbol>().Any(f => SymbolEqualityComparer.Default.Equals(f.AssociatedSymbol, member));
         }
 
-        private static bool IsDefaultProperty(IPropertySymbol property)
+        public static bool IsDefaultProperty(IPropertySymbol property)
         {
             return property.DeclaringSyntaxReferences
                 .Select(r => r.GetSyntax())

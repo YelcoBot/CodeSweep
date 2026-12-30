@@ -243,11 +243,13 @@ public sealed class Shape : Base, IShape
     private static void Changed2() { }
 }", LanguageNames.CSharp, Everything());
 
-            foreach (string kept in new[] { "Green", "Blue", "int X, int Y", "private Shape()", "static Shape()", "~Shape()", "int Sides", "event EventHandler Changed;",
+            foreach (string kept in new[] { "Green", "Blue", "int X, int Y", "private Shape()", "static Shape()", "~Shape()", "int Sides",
                          "override int Abstract", "override int Virtual", "operator +", "implicit operator", "partial int Declared { get; }", "partial int Declared =>" })
             {
                 result.Should().Contain(kept);
             }
+
+            result.Should().NotContain("event EventHandler Changed");
         }
 
         [Fact]

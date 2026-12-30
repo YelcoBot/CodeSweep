@@ -143,7 +143,7 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
                 or VBSyntax.GetTypeExpressionSyntax;
         }
 
-        private static string Normalize(string name)
+        internal static string Normalize(string name)
         {
             string trimmed = name.Replace(" ", string.Empty);
             return trimmed.StartsWith("global::", StringComparison.Ordinal) ? trimmed.Substring("global::".Length)

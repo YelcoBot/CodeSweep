@@ -7,14 +7,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.Roslyn.UnusedCode
     /// <summary>
     /// Decides which methods may be removed when nothing references them.
     /// Fixed exclusions (never configurable, removing them breaks the build or the type contract):
-    /// constructors, operators, finalizers, override, abstract, virtual, extern, partial, interface implementations,
-    /// Main, pattern-based methods (GetEnumerator, Dispose, Deconstruct, LINQ query methods…) and names used in inactive #if code.
+    /// constructors, operators, finalizers, extern, partial, Main, pattern-based methods (GetEnumerator, Dispose,
+    /// Deconstruct, LINQ query methods…) and names used in inactive #if code. Override, abstract and virtual methods,
+    /// interface members and implementations are not removed one by one: they go with their group (<see cref="MemberGroups"/>).
     /// Everything else depends on the accessibility checkboxes and the protections in <see cref="SweepOptions"/>.
     /// Names (strings, markup, #if) count only in the projects that can use the method (<see cref="NameLookup"/>).
     /// </summary>
     internal static class UnusedMethodPolicy
     {
-        private static readonly HashSet<string> PatternMethodNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        public static readonly HashSet<string> PatternMethodNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "GetEnumerator", "GetAsyncEnumerator", "MoveNext", "MoveNextAsync",
             "GetAwaiter", "GetResult", "OnCompleted", "UnsafeOnCompleted",

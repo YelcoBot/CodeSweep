@@ -55,15 +55,15 @@ namespace YelcoBot.CodeSweep.Infrastructure.VisualStudio.Settings
         [DefaultValue(false)]
         public bool RemoveUnusedLabels { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Remove unused methods"), Description("Removes methods that nothing in the solution references, for the access levels below. Never removes constructors, operators, finalizers, override, abstract, virtual, extern or partial methods, interface implementations, Main or pattern methods. Skipped when the file has compile errors.")]
+        [Category(UnusedMethods), DisplayName("Remove unused methods"), Description("Removes methods that nothing in the solution references, for the access levels below. Override, abstract and virtual methods, interface members and their implementations go only as a whole group, when none of them is used or protected and the group starts in the solution. Never removes constructors, operators, finalizers, extern or partial methods, Main or pattern methods. Skipped when the file has compile errors.")]
         [DefaultValue(false)]
         public bool RemoveUnusedMethods { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Remove unused members"), Description("Fields, constants, properties, indexers and events that nothing references (an assignment, an object initializer or nameof count as a use). Never removes enum values, record parameters, fields whose initializer runs code, fields of structs or StructLayout types, or properties of data types (serialization or EF attributes, DbSet<T>, DTOs).")]
+        [Category(UnusedMethods), DisplayName("Remove unused members"), Description("Fields, constants, properties, indexers and events that nothing references (an assignment, an object initializer or nameof count as a use). Override, abstract and virtual properties, indexers and events and interface implementations go only as a whole group, like methods. Never removes enum values, record parameters, fields whose initializer runs code, fields of structs or StructLayout types, or properties of data types (serialization or EF attributes, DbSet<T>, DTOs).")]
         [DefaultValue(false)]
         public bool RemoveUnusedMembers { get; set; } = false;
 
-        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references, with all their content. Always keeps types with Main or named in a cref or #if. The markup, framework, attribute, string and inheritance protections also apply to types while they are on. A partial type goes only when all its parts are in the selected files. Empty files are deleted only with \"Delete empty files\", after you confirm.")]
+        [Category(UnusedMethods), DisplayName("Remove unused types"), Description("Classes, structs, records, VB modules, interfaces, enums and delegates that nothing outside them references, with all their content. A use counts only for the type it binds to; the types of one hierarchy that are only used among themselves go together, and a child that stays keeps its parent. Always keeps types with Main or named in a cref or #if. The markup, framework, attribute, string and inheritance protections also apply to types while they are on. A partial type goes only when all its parts are in the selected files. Empty files are deleted only with \"Delete empty files\", after you confirm.")]
         [DefaultValue(false)]
         public bool RemoveUnusedTypes { get; set; } = false;
 
